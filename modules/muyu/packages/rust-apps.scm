@@ -1,5 +1,6 @@
 (define-module (muyu packages rust-apps)
   #:use-module (muyu packages rust-crates)
+  #:use-module (gnu packages rust)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (guix build-system cargo)
   #:use-module (guix gexp)
@@ -8,8 +9,8 @@
 
 
 (define-public rmpc
-  (let ((commit "21e420a50140a64a0a23137a133e5b04a6e15474")
-        (revision "0"))
+  (let ((commit "1d32ca69c6909fb872465d6a9695dd1e602fb582")
+        (revision "1"))
     (package
       (name "rmpc")
       (version (git-version "0.10.0" revision commit))
@@ -21,11 +22,12 @@
                  (commit commit)))
           (file-name (git-file-name name version))
           (sha256
-            (base32 "0mccgasyjf4zygl9qfijzizb6fkr0f7dqggsmzksl9f2slnr4sf7"))))
+            (base32 "1m2hswk02cg7yqa0zpnxiz7v6pk5dcn8w8wmwmbhh564mk49d8rn"))))
       (build-system cargo-build-system)
       (inputs (muyu-cargo-inputs 'rmpc))
       (arguments
         (list
+          #:rust rust-1.88
           #:phases
           #~(modify-phases %standard-phases
               (add-after 'install 'install-extras
