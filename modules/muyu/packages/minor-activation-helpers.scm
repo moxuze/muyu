@@ -66,4 +66,4 @@
     (description "A helper used by @code{home-minor-activation-service-type}
 can activate your configured home minor environments by ID.
 DO NOT INSTALL THIS PACKAGE DIRECTLY.")
-    (license gpl3+)))
+    (license license:gpl3+)))

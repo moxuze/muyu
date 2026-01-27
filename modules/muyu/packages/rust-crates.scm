@@ -1,54 +1,33 @@
+;;; SPDX-FileCopyrightText: 2026 moxuze <moxuze@hotmail.com>
+;;;
+;;; SPDX-License-Identifier: GPL-3.0-or-later
+
 (define-module (muyu packages rust-crates)
-  #:use-module (guix build-system cargo)
-  #:use-module (guix download)
-  #:use-module (guix packages)
-  #:use-module (guix utils)
   #:export (lookup-cargo-inputs
-            muyu-cargo-inputs))
+            muyu-cargo-inputs)
 
+  ;; commmon
+  #:use-module ((srfi srfi-26)
+                #:select (cut))
+  ;; frameworks
+  #:use-module ((guix build-system cargo)
+                #:select (cargo-inputs
+                          crate-source
+                          define-cargo-inputs)))
 
-(define* (crate-name->package-name name)
-  (downstream-package-name "rust-" name))
+;;;
+;;; This file is managed by ‘guix import’.  Do NOT add definitions manually.
+;;;
 
+(define muyu-cargo-inputs
+  (cut cargo-inputs <> #:module '(muyu packages rust-crates)))
 
-(define* (crate-source name version hash #:key (patches '()) (snippet #f))
-  (origin
-    (method url-fetch)
-    (uri (crate-uri name version))
-    (file-name
-      (string-append (crate-name->package-name name) "-" version ".tar.gz"))
-    (sha256 (base32 hash))
-    (modules '((guix build utils)))
-    (patches patches)
-    (snippet snippet)))
+;;;
+;;; Rust libraries fetched from crates.io and non-workspace development
+;;; snapshots.
+;;;
 
-
-(define-syntax define-cargo-inputs
-  (syntax-rules (=>)
-    ((_ lookup inputs ...)
-     (define lookup
-       (let ((table (make-hash-table)))
-         (letrec-syntax ((record
-                          (syntax-rules (=>)
-                            ((_) #t)
-                            ((_ (name => lst) rest (... ...))
-                             (begin
-                               (hashq-set! table 'name (filter identity lst))
-                               (record rest (... ...)))))))
-           (record inputs ...)
-           (lambda (name)
-             "Return the inputs for NAME."
-             (hashq-ref table name))))))))
-
-
-(define* (muyu-cargo-inputs name #:key (module '(muyu packages rust-crates)))
-  "Lookup Cargo inputs for NAME defined in MODULE, return an empty list if unavailable."
-  (let ((lookup (module-ref (resolve-interface module) 'lookup-cargo-inputs)))
-    (or (lookup name)
-        (begin
-          (warning (G_ "no Cargo inputs available for '~a'~%") name)
-          '()))))
-
+(define qqqq-separator 'begin-of-crates)
 
 (define rust-adler2-2.0.1
   (crate-source "adler2" "2.0.1"
@@ -1589,6 +1568,12 @@
 (define rust-zune-jpeg-0.5.7
   (crate-source "zune-jpeg" "0.5.7"
                 "0a1zlqyzlyq7b5dhx4ipqry20c0bq5flqa9gbkimyz8fkdr1bnai"))
+
+(define ssss-separator 'end-of-crates)
+
+;;;
+;;; Cargo inputs.
+;;;
 
 (define-cargo-inputs lookup-cargo-inputs
                      (rmpc =>
