@@ -29,11 +29,11 @@
                 #:select (muyu-cargo-inputs)))
 
 (define rmpc
-  (let ((commit   "1d32ca69c6909fb872465d6a9695dd1e602fb582")
-        (revision "1"))
+  (let ((commit   "5ed98dcec3cc18373c4e46973a3f4daffbcde339")
+        (revision "0"))
     (package
       (name "rmpc")
-      (version (git-version "0.10.0" revision commit))
+      (version (git-version "0.11.0" revision commit))
       (source
        (origin
          (method git-fetch)
@@ -42,7 +42,7 @@
                 (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1m2hswk02cg7yqa0zpnxiz7v6pk5dcn8w8wmwmbhh564mk49d8rn"))))
+          (base32 "1kby3m6rhlhv3y3jl1758rj75zrhnvriwr1zajvagllnc3vqhhmm"))))
       (build-system cargo-build-system)
       (inputs (muyu-cargo-inputs 'rmpc))
       (arguments
@@ -54,25 +54,28 @@
               (lambda _
                 (let ((bash-dir (string-append
                                  #$output
-                                 "/share/bash-completion/completions"))
-                      (zsh-dir  (string-append
-                                 #$output
-                                 "/share/zsh/site-functions"))
-                      (fish-dir (string-append
-                                 #$output
-                                 "/share/fish/vendor_completions.d"))
-                      (man-dir  (string-append
-                                 #$output
-                                 "/share/man/man1")))
-                  (begin
-                    (mkdir-p bash-dir)
-                    (copy-file "target/completions/rmpc.bash"
-                               (string-append bash-dir "/rmpc")))
-                  (install-file "target/completions/rmpc.fish" fish-dir)
-                  (install-file "target/completions/_rmpc" zsh-dir)
-                  (install-file "target/man/rmpc.1" man-dir)))))))
+                                 "/share/bash-completion/completions")))
+                  (mkdir-p bash-dir)
+                  (copy-file "target/completions/rmpc.bash"
+                             (string-append bash-dir "/rmpc")))
+                (install-file "target/completions/rmpc.fish"
+                              (string-append
+                               #$output
+                               "/share/fish/vendor_completions.d"))
+                (install-file "target/completions/_rmpc"
+                              (string-append
+                               #$output
+                               "/share/zsh/site-functions"))
+                (install-file "target/man/rmpc.1"
+                              (string-append
+                               #$output
+                               "/share/man/man1"))
+                (install-file "README.md"
+                              (string-append
+                               #$output
+                               "/share/doc/rmpc")))))))
       (home-page "https://mierak.github.io/rmpc")
-      (synopsis "beautiful and configurable TUI client for MPD")
+      (synopsis "A beautiful and configurable TUI client for MPD")
       (description
        "This package provides a beautiful and configurable TUI client for MPD.")
       (license license:bsd-3))))
