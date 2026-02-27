@@ -79,37 +79,36 @@
          (sha256
           (base32 "1kby3m6rhlhv3y3jl1758rj75zrhnvriwr1zajvagllnc3vqhhmm"))))
       (build-system cargo-build-system)
-      (inputs (muyu-cargo-inputs 'rmpc))
       (arguments
-       (list
-        #:install-source? #f
-        #:rust rust-1.88
-        #:phases
-        #~(modify-phases %standard-phases
-            (add-after 'install 'install-extras
-              (lambda _
-                (let ((bash-dir (string-append
-                                 #$output
-                                 "/share/bash-completion/completions")))
-                  (mkdir-p bash-dir)
-                  (copy-file "target/completions/rmpc.bash"
-                             (string-append bash-dir "/rmpc")))
-                (install-file "target/completions/rmpc.fish"
-                              (string-append
-                               #$output
-                               "/share/fish/vendor_completions.d"))
-                (install-file "target/completions/_rmpc"
-                              (string-append
-                               #$output
-                               "/share/zsh/site-functions"))
-                (install-file "target/man/rmpc.1"
-                              (string-append
-                               #$output
-                               "/share/man/man1"))
-                (install-file "README.md"
-                              (string-append
-                               #$output
-                               "/share/doc/rmpc")))))))
+       (list #:install-source? #f
+             #:rust rust-1.88
+             #:phases
+             #~(modify-phases %standard-phases
+                 (add-after 'install 'install-extras
+                   (lambda _
+                     (let ((completions (string-append
+                                         #$output
+                                         "/share/bash-completion/completions")))
+                       (mkdir-p completions)
+                       (copy-file "target/completions/rmpc.bash"
+                                  (string-append completions "/rmpc")))
+                     (install-file "target/completions/rmpc.fish"
+                                   (string-append
+                                    #$output
+                                    "/share/fish/vendor_completions.d"))
+                     (install-file "target/completions/_rmpc"
+                                   (string-append
+                                    #$output
+                                    "/share/zsh/site-functions"))
+                     (install-file "target/man/rmpc.1"
+                                   (string-append
+                                    #$output
+                                    "/share/man/man1"))
+                     (install-file "README.md"
+                                   (string-append
+                                    #$output
+                                    "/share/doc/rmpc")))))))
+      (inputs (muyu-cargo-inputs 'rmpc))
       (home-page "https://mierak.github.io/rmpc")
       (synopsis "A beautiful and configurable TUI client for MPD")
       (description
@@ -136,28 +135,26 @@
          (snippet
           '(substitute* "Cargo.toml"
              ;; https://github.com/alexpasmantier/television/blob/074dc172a599d178d8a6a8fd2e97ce93eff1137b/Cargo.toml#L41
-             (("nucleo = \\{[^}]+\\}")
-              "nucleo = \"*\"")))))
+             (("nucleo = \\{[^}]+\\}") "nucleo = \"*\"")))))
       (build-system cargo-build-system)
-      (inputs (muyu-cargo-inputs 'television))
       (arguments
-       (list
-        #:install-source? #f
-        #:tests? #f
-        #:rust rust-1.90
-        ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
-        #:phases
-        #~(modify-phases %standard-phases
-            (add-after 'install 'install-extras
-              (lambda _
-                (install-file "man/tv.1"
-                              (string-append
-                               #$output
-                               "/share/man/man1"))
-                (install-file "README.md"
-                              (string-append
-                               #$output
-                               "/share/doc/television")))))))
+       (list #:install-source? #f
+             ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
+             #:tests? #f
+             #:rust rust-1.90
+             #:phases
+             #~(modify-phases %standard-phases
+                 (add-after 'install 'install-extras
+                   (lambda _
+                     (install-file "man/tv.1"
+                                   (string-append
+                                    #$output
+                                    "/share/man/man1"))
+                     (install-file "README.md"
+                                   (string-append
+                                    #$output
+                                    "/share/doc/television")))))))
+      (inputs (muyu-cargo-inputs 'television))
       (home-page "https://alexpasmantier.github.io/television")
       (synopsis "A very fast, portable and hackable fuzzy finder")
       (description

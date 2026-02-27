@@ -44,9 +44,8 @@
            (base32 "1lqk4c4v7a18cqs9ng5waahh447kf5k6mchgci37f88qxr5whjgi"))))
        (build-system cargo-build-system)
        (arguments
-        (list
-         #:skip-build? #t
-         #:cargo-package-crates ''("nucleo")))
+        (list #:skip-build? #t
+              #:cargo-package-crates ''("nucleo")))
        (inputs (muyu-cargo-inputs 'rust-nucleo-0.5.0.4a5b53c))
        (home-page "https://github.com/alexpasmantier/nucleo")
        (synopsis "A fast and convenient fuzzy matcher library for rust")
@@ -74,9 +73,8 @@ to fill the same use case as Fzf and Skim.")
            (base32 "1lqk4c4v7a18cqs9ng5waahh447kf5k6mchgci37f88qxr5whjgi"))))
        (build-system cargo-build-system)
        (arguments
-        (list
-         #:skip-build? #t
-         #:cargo-package-crates ''("nucleo-matcher")))
+        (list #:skip-build? #t
+              #:cargo-package-crates ''("nucleo-matcher")))
        (inputs (muyu-cargo-inputs 'rust-nucleo-matcher-0.3.1.4a5b53c))
        (home-page "https://github.com/alexpasmantier/nucleo")
        (synopsis

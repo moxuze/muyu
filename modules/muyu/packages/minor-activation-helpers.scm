@@ -52,15 +52,14 @@
     (source #f)
     (build-system trivial-build-system)
     (arguments
-     (list
-      #:modules '((guix build utils))
-      #:builder
-      #~(begin
-          (use-modules (guix build utils))
-          (let ((bin (string-append #$output "/bin")))
-            (mkdir-p bin)
-            (copy-file #$(computed-guix-home-minor-activate-script)
-                       (string-append bin "/guix-home-minor-activate"))))))
+     (list #:modules '((guix build utils))
+           #:builder
+           #~(begin
+               (use-modules (guix build utils))
+               (let ((bin (string-append #$output "/bin")))
+                 (mkdir-p bin)
+                 (copy-file #$(computed-guix-home-minor-activate-script)
+                            (string-append bin "/guix-home-minor-activate"))))))
     (home-page #f)
     (synopsis "Activate your configured home minor environments by ID")
     (description "A helper used by @code{home-minor-activation-service-type}
