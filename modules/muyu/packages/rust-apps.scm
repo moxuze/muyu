@@ -4,7 +4,8 @@
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (define-module (muyu packages rust-apps)
-  #:export (rmpc
+  #:export (resvg
+            rmpc
             television
             yazi
             ycwd)
@@ -61,6 +62,58 @@
                 #:select (jq))
   #:use-module ((muyu utils cargo)
                 #:select (muyu-cargo-inputs)))
+
+(define resvg
+  (let ((commit   "3a0fdba53ccf2d346b54cc53ba7adf0ee60d0707")
+        (revision "0"))
+    (package
+      (name "resvg")
+      (version (git-version "0.47.0" revision commit))
+      (source
+       (origin
+         (method git-fetch)
+         (uri
+          (git-reference
+           (url "https://github.com/linebender/resvg")
+           (commit commit)))
+         (file-name (git-file-name name version))
+         (sha256
+          (base32 "0b5la42vr991zzviggksvyfp3855qp67w9l7xrkfd945wma269h4"))))
+      (build-system cargo-build-system)
+      (arguments
+       (list #:install-source? #f
+             #:cargo-build-flags
+             ''("--release"
+                "--package=resvg"
+                "--package=resvg-capi"
+                "--package=usvg")
+             #:phases
+             #~(modify-phases %standard-phases
+                 (add-after 'build 'build-documents
+                   (lambda _
+                     (invoke "cargo" "doc"
+                             "--release"
+                             "--no-deps"
+                             "--package" "resvg-capi")))
+                 (replace 'install
+                   (lambda _
+                     (let ((bin (string-append #$output "/bin"))
+                           (lib (string-append #$output "/lib"))
+                           (inc (string-append #$output "/include"))
+                           (doc (string-append #$output "/share/doc/resvg")))
+                       (install-file "target/release/resvg" bin)
+                       (install-file "target/release/usvg" bin)
+                       (install-file "target/release/libresvg.so" lib)
+                       (install-file "crates/c-api/resvg.h" inc)
+                       (mkdir-p doc)
+                       (copy-recursively "target/doc" doc)))))))
+      (inputs (muyu-cargo-inputs 'resvg))
+      (home-page "https://github.com/linebender/resvg")
+      (synopsis "An SVG rendering library")
+      (description
+       "Resvg is an SVG rendering library. It can be used as a Rust library,
+as a C library, and as a CLI application to render static SVG files.")
+      (license (list license:asl2.0 license:expat)))))
 
 (define rmpc
   (let ((commit   "5ed98dcec3cc18373c4e46973a3f4daffbcde339")
