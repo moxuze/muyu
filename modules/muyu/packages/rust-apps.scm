@@ -27,7 +27,7 @@
   #:use-module ((gnu packages rust)
                 #:select (rust-1.88
                           rust-1.90))
-  #:use-module ((muyu cargo)
+  #:use-module ((muyu utils cargo)
                 #:select (muyu-cargo-inputs)))
 
 (define rmpc

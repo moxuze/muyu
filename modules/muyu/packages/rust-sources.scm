@@ -21,8 +21,9 @@
                           hidden-package
                           origin
                           package))
-
-  #:use-module (muyu cargo))
+  ;; packages
+  #:use-module ((muyu utils cargo)
+                #:select (muyu-cargo-inputs)))
 
 (define rust-nucleo-0.5.0.4a5b53c
   (let ((commit "4a5b53c7fa7abb8d777c49dc5850033ae108683e")

@@ -2,7 +2,7 @@
 ;;;
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
-(define-module (muyu cargo)
+(define-module (muyu utils cargo)
   #:export (muyu-cargo-inputs)
 
   ;; commmon
