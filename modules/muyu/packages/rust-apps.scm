@@ -7,7 +7,10 @@
   #:export (resvg
             rmpc
             television
+            %yazi-wrapped-inputs
             yazi
+            yazi-minimal
+            yazi-with-wrapped-inputs
             ycwd)
 
   ;; frameworks
@@ -26,6 +29,9 @@
                 #:select (base32
                           origin
                           package
+                          package/inherit
+                          package-inputs
+                          package-name
                           this-package-input))
   ;; packages
   #:use-module ((gnu packages assembly)
@@ -34,12 +40,18 @@
                 #:select (bash-minimal))
   #:use-module ((gnu packages compression)
                 #:select (7zip))
-  #:use-module ((gnu packages imagemagick)
-                #:select (imagemagick))
+  #:use-module ((gnu packages file)
+                #:select (file))
   #:use-module ((gnu packages image-viewers)
                 #:select (chafa))
+  #:use-module ((gnu packages imagemagick)
+                #:select (imagemagick))
   #:use-module ((gnu packages jemalloc)
                 #:select (jemalloc))
+  #:use-module ((gnu packages pdf)
+                #:select (poppler))
+  #:use-module ((gnu packages pkg-config)
+                #:select (pkg-config))
   #:use-module ((gnu packages rust)
                 #:select (rust-1.88
                           rust-1.90
@@ -52,10 +64,6 @@
                 #:select (fzf))
   #:use-module ((gnu packages textutils)
                 #:select (oniguruma))
-  #:use-module ((gnu packages pkg-config)
-                #:select (pkg-config))
-  #:use-module ((gnu packages pdf)
-                #:select (poppler))
   #:use-module ((gnu packages video)
                 #:select (ffmpeg))
   #:use-module ((gnu packages web)
@@ -217,11 +225,11 @@ git repositories, environment variables, docker containers, and more.")
       (license license:expat))))
 
 ;; https://codeberg.org/guix/guix/pulls/2220/commits/06ffb1c95c57a61a5c9ea62058274b599ca4db4e
-(define yazi
+(define yazi-minimal
   (let ((commit   "884c265de1b4a05c96233fe1d4c37955ff0c032e")
         (revision "0"))
     (package
-      (name "yazi")
+      (name "yazi-minimal")
       (version (git-version "26.1.22" revision commit))
       (source
        (origin
@@ -259,38 +267,51 @@ git repositories, environment variables, docker containers, and more.")
                    (lambda _
                      (let* ((bin
                              (string-append #$output "/bin"))
+                            (libexec
+                             (string-append #$output "/libexec/yazi"))
                             (applications
                              (string-append #$output "/share/applications")))
                        (install-file "target/release/yazi" bin)
                        (install-file "target/release/ya" bin)
+                       (mkdir-p libexec)
                        (install-file "assets/yazi.desktop" applications))))
                  ;; XXX: Remove this tricky phase when imagemagick >= 7.1.1
                  ;; https://codeberg.org/guix/guix/src/commit/8499852a40b7ead6bb232921a2d8a03da9d42fbf/gnu/packages/imagemagick.scm#L65
                  (add-after 'install 'symlink-magick->convert
                    (lambda _
-                     (let ((libexec (string-append #$output "/libexec/yazi")))
-                       (mkdir-p libexec)
-                       (symlink (string-append #$(this-package-input
-                                                  "imagemagick")
-                                               "/bin/convert")
-                                (string-append libexec "/magick")))))
+                     (let ((imagemagick #$(this-package-input "imagemagick")))
+                       (when imagemagick
+                             (symlink (string-append imagemagick
+                                                     "/bin/convert")
+                                      (string-append #$output
+                                                     "/libexec/yazi/magick"))))))
                  (add-after 'install 'wrap-optional
                    (lambda _
                      (wrap-program (string-append #$output "/bin/yazi")
-                       (let ((bin-of ((@ (srfi srfi-26) cut)
-                                      string-append <> "/bin")))
+                       (let ((bin-of (lambda (input)
+                                       (if input
+                                           (string-append input "/bin")
+                                           #f))))
                          `("PATH" ":" prefix
-                           (,(string-append #$output "/libexec/yazi")
-                            ,(bin-of #$(this-package-input "7zip"))
-                            ,(bin-of #$(this-package-input "chafa"))
-                            ,(bin-of #$(this-package-input "fd"))
-                            ,(bin-of #$(this-package-input "ffmpeg"))
-                            ,(bin-of #$(this-package-input "fzf"))
-                            ,(bin-of #$(this-package-input "imagemagick"))
-                            ,(bin-of #$(this-package-input "jq"))
-                            ,(bin-of #$(this-package-input "poppler"))
-                            ,(bin-of #$(this-package-input "ripgrep"))
-                            ,(bin-of #$(this-package-input "zoxide")))))))))))
+                           ,(filter
+                             identity
+                             `(,(string-append #$output "/libexec/yazi")
+                               ,(bin-of #$(this-package-input "7zip"))
+                               ,(bin-of #$(this-package-input "chafa"))
+                               ,(bin-of #$(this-package-input "fd"))
+                               ,(bin-of #$(this-package-input "ffmpeg"))
+                               ,(bin-of #$(this-package-input "file"))
+                               ,(bin-of #$(this-package-input "fzf"))
+                               ,(bin-of #$(this-package-input "imagemagick"))
+                               ,(bin-of #$(this-package-input "jq"))
+                               ,(bin-of #$(this-package-input "poppler"))
+                               ,(bin-of #$(this-package-input "resvg"))
+                               ,(bin-of #$(this-package-input "ripgrep"))
+                               ,(bin-of #$(this-package-input "ueberzugpp"))
+                               ,(bin-of #$(this-package-input "wl-clipboard"))
+                               ,(bin-of #$(this-package-input "xclip"))
+                               ,(bin-of #$(this-package-input "xsel"))
+                               ,(bin-of #$(this-package-input "zoxide"))))))))))))
       (native-inputs
        (list nasm
              pkg-config))
@@ -298,18 +319,6 @@ git repositories, environment variables, docker containers, and more.")
        (cons* bash-minimal ; for wrap-program
               jemalloc
               oniguruma
-              ;; Optional dependencies (to be wrapped)
-              7zip
-              chafa
-              fd
-              ffmpeg
-              fzf
-              imagemagick
-              jq
-              poppler
-              ;; TODO: add resvg
-              ripgrep
-              zoxide
               (muyu-cargo-inputs 'yazi)))
       (home-page "https://yazi-rs.github.io")
       (synopsis "Blazing fast terminal file manager")
@@ -318,6 +327,35 @@ git repositories, environment variables, docker containers, and more.")
 based on non-blocking async I/O. It aims to provide an efficient,
 user-friendly, and customizable file management experience.")
       (license license:expat))))
+
+(define* (yazi-with-wrapped-inputs inputs #:key (name "yazi-minimal"))
+  (package/inherit yazi-minimal
+    (name name)
+    (inputs
+     (append (package-inputs yazi-minimal)
+             (map
+              (lambda (input)
+                (list (package-name input) input))
+              inputs)))))
+
+(define %yazi-wrapped-inputs
+  (list 7zip
+        chafa
+        fd
+        ffmpeg
+        file
+        fzf
+        imagemagick
+        jq
+        poppler
+        resvg
+        ripgrep
+        zoxide))
+
+(define yazi
+  (yazi-with-wrapped-inputs
+   %yazi-wrapped-inputs
+   #:name "yazi"))
 
 (define ycwd
   (let ((commit   "5676dafe3700ac76e071424a47407186a08d1c77")
