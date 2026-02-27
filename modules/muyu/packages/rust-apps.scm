@@ -1,10 +1,12 @@
 ;;; SPDX-FileCopyrightText: 2026 moxuze <moxuze@hotmail.com>
+;;; SPDX-FileCopyrightText: 2025 Murilo <murilo@disroot.org>
 ;;;
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (define-module (muyu packages rust-apps)
   #:export (rmpc
             television
+            yazi
             ycwd)
 
   ;; frameworks
@@ -22,11 +24,41 @@
   #:use-module ((guix packages)
                 #:select (base32
                           origin
-                          package))
+                          package
+                          this-package-input))
   ;; packages
+  #:use-module ((gnu packages assembly)
+                #:select (nasm))
+  #:use-module ((gnu packages bash)
+                #:select (bash-minimal))
+  #:use-module ((gnu packages compression)
+                #:select (7zip))
+  #:use-module ((gnu packages imagemagick)
+                #:select (imagemagick))
+  #:use-module ((gnu packages image-viewers)
+                #:select (chafa))
+  #:use-module ((gnu packages jemalloc)
+                #:select (jemalloc))
   #:use-module ((gnu packages rust)
                 #:select (rust-1.88
-                          rust-1.90))
+                          rust-1.90
+                          rust-1.92))
+  #:use-module ((gnu packages rust-apps)
+                #:select (fd
+                          ripgrep
+                          zoxide))
+  #:use-module ((gnu packages terminals)
+                #:select (fzf))
+  #:use-module ((gnu packages textutils)
+                #:select (oniguruma))
+  #:use-module ((gnu packages pkg-config)
+                #:select (pkg-config))
+  #:use-module ((gnu packages pdf)
+                #:select (poppler))
+  #:use-module ((gnu packages video)
+                #:select (ffmpeg))
+  #:use-module ((gnu packages web)
+                #:select (jq))
   #:use-module ((muyu utils cargo)
                 #:select (muyu-cargo-inputs)))
 
@@ -130,6 +162,109 @@
        "Television is a fast, portable fuzzy finder for the terminal. It lets
 you search in real-time through any kind of data source such as files, text,
 git repositories, environment variables, docker containers, and more.")
+      (license license:expat))))
+
+;; https://codeberg.org/guix/guix/pulls/2220/commits/06ffb1c95c57a61a5c9ea62058274b599ca4db4e
+(define yazi
+  (let ((commit   "884c265de1b4a05c96233fe1d4c37955ff0c032e")
+        (revision "0"))
+    (package
+      (name "yazi")
+      (version (git-version "26.1.22" revision commit))
+      (source
+       (origin
+         (method git-fetch)
+         (uri
+          (git-reference
+           (url "https://github.com/sxyazi/yazi")
+           (commit commit)))
+         (file-name (git-file-name name version))
+         (sha256
+          (base32 "1226xg6g9f64s9j0b20f8b2yrvynn3gcgwmgnfngqq3w2v0fcbzq"))))
+      (build-system cargo-build-system)
+      (arguments
+       (list #:install-source? #f
+             #:rust rust-1.92
+             #:phases
+             #~(modify-phases %standard-phases
+                 (add-after 'unpack 'set-env
+                   (lambda _
+                     ;; Generate completions
+                     (setenv
+                      "YAZI_GEN_COMPLETIONS"
+                      "1")
+                     ;; This flag is needed when not using the bundled jemalloc.
+                     ;; https://github.com/tikv/jemallocator/issues/19
+                     (setenv
+                      "CARGO_FEATURE_UNPREFIXED_MALLOC_ON_SUPPORTED_PLATFORMS"
+                      "1")
+                     ;; Override jemalloc
+                     (setenv
+                      "JEMALLOC_OVERRIDE"
+                      (string-append #$(this-package-input "jemalloc")
+                                     "/lib/libjemalloc.so"))))
+                 (replace 'install
+                   (lambda _
+                     (let* ((bin
+                             (string-append #$output "/bin"))
+                            (applications
+                             (string-append #$output "/share/applications")))
+                       (install-file "target/release/yazi" bin)
+                       (install-file "target/release/ya" bin)
+                       (install-file "assets/yazi.desktop" applications))))
+                 ;; XXX: Remove this tricky phase when imagemagick >= 7.1.1
+                 ;; https://codeberg.org/guix/guix/src/commit/8499852a40b7ead6bb232921a2d8a03da9d42fbf/gnu/packages/imagemagick.scm#L65
+                 (add-after 'install 'symlink-magick->convert
+                   (lambda _
+                     (let ((libexec (string-append #$output "/libexec/yazi")))
+                       (mkdir-p libexec)
+                       (symlink (string-append #$(this-package-input
+                                                  "imagemagick")
+                                               "/bin/convert")
+                                (string-append libexec "/magick")))))
+                 (add-after 'install 'wrap-optional
+                   (lambda _
+                     (wrap-program (string-append #$output "/bin/yazi")
+                       (let ((bin-of ((@ (srfi srfi-26) cut)
+                                      string-append <> "/bin")))
+                         `("PATH" ":" prefix
+                           (,(string-append #$output "/libexec/yazi")
+                            ,(bin-of #$(this-package-input "7zip"))
+                            ,(bin-of #$(this-package-input "chafa"))
+                            ,(bin-of #$(this-package-input "fd"))
+                            ,(bin-of #$(this-package-input "ffmpeg"))
+                            ,(bin-of #$(this-package-input "fzf"))
+                            ,(bin-of #$(this-package-input "imagemagick"))
+                            ,(bin-of #$(this-package-input "jq"))
+                            ,(bin-of #$(this-package-input "poppler"))
+                            ,(bin-of #$(this-package-input "ripgrep"))
+                            ,(bin-of #$(this-package-input "zoxide")))))))))))
+      (native-inputs
+       (list nasm
+             pkg-config))
+      (inputs
+       (cons* bash-minimal ; for wrap-program
+              jemalloc
+              oniguruma
+              ;; Optional dependencies (to be wrapped)
+              7zip
+              chafa
+              fd
+              ffmpeg
+              fzf
+              imagemagick
+              jq
+              poppler
+              ;; TODO: add resvg
+              ripgrep
+              zoxide
+              (muyu-cargo-inputs 'yazi)))
+      (home-page "https://yazi-rs.github.io")
+      (synopsis "Blazing fast terminal file manager")
+      (description
+       "Yazi (duck in Chinese) is a terminal file manager written in Rust,
+based on non-blocking async I/O. It aims to provide an efficient,
+user-friendly, and customizable file management experience.")
       (license license:expat))))
 
 (define ycwd
