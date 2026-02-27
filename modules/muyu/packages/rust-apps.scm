@@ -82,6 +82,7 @@
       (inputs (muyu-cargo-inputs 'rmpc))
       (arguments
        (list
+        #:install-source? #f
         #:rust rust-1.88
         #:phases
         #~(modify-phases %standard-phases
@@ -141,9 +142,10 @@
       (inputs (muyu-cargo-inputs 'television))
       (arguments
        (list
+        #:install-source? #f
+        #:tests? #f
         #:rust rust-1.90
         ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
-        #:tests? #f
         #:phases
         #~(modify-phases %standard-phases
             (add-after 'install 'install-extras
