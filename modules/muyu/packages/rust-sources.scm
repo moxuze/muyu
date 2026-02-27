@@ -1,0 +1,86 @@
+;;; SPDX-FileCopyrightText: 2026 moxuze <moxuze@hotmail.com>
+;;;
+;;; SPDX-License-Identifier: GPL-3.0-or-later
+
+(define-module (muyu packages rust-sources)
+  #:export (rust-nucleo-0.5.0.4a5b53c
+            rust-nucleo-matcher-0.3.1.4a5b53c)
+
+  ;; frameworks
+  #:use-module ((guix build-system cargo)
+                #:select (cargo-build-system))
+  #:use-module ((guix git-download)
+                #:select (git-fetch
+                          git-file-name
+                          git-reference
+                          git-version))
+  #:use-module ((guix licenses)
+                #:prefix license:)
+  #:use-module ((guix packages)
+                #:select (base32
+                          hidden-package
+                          origin
+                          package))
+
+  #:use-module (muyu cargo))
+
+(define rust-nucleo-0.5.0.4a5b53c
+  (let ((commit "4a5b53c7fa7abb8d777c49dc5850033ae108683e")
+        (revision "0"))
+    (hidden-package
+     (package
+       (name "rust-nucleo")
+       (version (git-version "0.5.0" revision commit))
+       (source
+        (origin
+          (method git-fetch)
+          (uri
+           (git-reference
+            (url "https://github.com/alexpasmantier/nucleo")
+            (commit commit)))
+          (file-name (git-file-name name version))
+          (sha256
+           (base32 "1lqk4c4v7a18cqs9ng5waahh447kf5k6mchgci37f88qxr5whjgi"))))
+       (build-system cargo-build-system)
+       (arguments
+        (list
+         #:skip-build? #t
+         #:cargo-package-crates ''("nucleo")))
+       (inputs (muyu-cargo-inputs 'rust-nucleo-0.5.0.4a5b53c))
+       (home-page "https://github.com/alexpasmantier/nucleo")
+       (synopsis "A fast and convenient fuzzy matcher library for rust")
+       (description
+        "Nucleo is a highly performant fuzzy matcher written in Rust. It aims
+to fill the same use case as Fzf and Skim.")
+       (license license:mpl2.0)))))
+
+(define rust-nucleo-matcher-0.3.1.4a5b53c
+  (let ((commit "4a5b53c7fa7abb8d777c49dc5850033ae108683e")
+        (revision "0"))
+    (hidden-package
+     (package
+       (name "rust-nucleo-matcher")
+       (version (git-version "0.3.1" revision commit))
+       (source
+        (origin
+          (method git-fetch)
+          (uri
+           (git-reference
+            (url "https://github.com/alexpasmantier/nucleo")
+            (commit commit)))
+          (file-name (git-file-name name version))
+          (sha256
+           (base32 "1lqk4c4v7a18cqs9ng5waahh447kf5k6mchgci37f88qxr5whjgi"))))
+       (build-system cargo-build-system)
+       (arguments
+        (list
+         #:skip-build? #t
+         #:cargo-package-crates ''("nucleo-matcher")))
+       (inputs (muyu-cargo-inputs 'rust-nucleo-matcher-0.3.1.4a5b53c))
+       (home-page "https://github.com/alexpasmantier/nucleo")
+       (synopsis
+        "A fast and convenient fuzzy matcher library for rust (matcher part)")
+       (description
+        "Nucleo (matcher part) is a highly performant fuzzy matcher written in
+Rust. It aims to fill the same use case as Fzf and Skim.")
+       (license license:mpl2.0)))))

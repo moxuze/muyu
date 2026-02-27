@@ -4,6 +4,7 @@
 
 (define-module (muyu packages rust-apps)
   #:export (rmpc
+            television
             ycwd)
 
   ;; frameworks
@@ -24,8 +25,9 @@
                           package))
   ;; packages
   #:use-module ((gnu packages rust)
-                #:select (rust-1.88))
-  #:use-module ((muyu packages rust-crates)
+                #:select (rust-1.88
+                          rust-1.90))
+  #:use-module ((muyu cargo)
                 #:select (muyu-cargo-inputs)))
 
 (define rmpc
@@ -80,6 +82,55 @@
       (description
        "This package provides a beautiful and configurable TUI client for MPD.")
       (license license:bsd-3))))
+
+(define television
+  (let ((commit   "074dc172a599d178d8a6a8fd2e97ce93eff1137b")
+        (revision "0"))
+    (package
+      (name "television")
+      (version (git-version "0.15.2" revision commit))
+      (source
+       (origin
+         (method git-fetch)
+         (uri
+          (git-reference
+           (url "https://github.com/alexpasmantier/television")
+           (commit commit)))
+         (file-name (git-file-name name version))
+         (sha256
+          (base32 "12jmn562sqa7cpb3in7730lrpppz7la2jghxhm8fbwi2m0z7zm4y"))
+         (modules '((guix build utils)))
+         (snippet
+          '(substitute* "Cargo.toml"
+             ;; https://github.com/alexpasmantier/television/blob/074dc172a599d178d8a6a8fd2e97ce93eff1137b/Cargo.toml#L41
+             (("nucleo = \\{[^}]+\\}")
+              "nucleo = \"*\"")))))
+      (build-system cargo-build-system)
+      (inputs (muyu-cargo-inputs 'television))
+      (arguments
+       (list
+        #:rust rust-1.90
+        ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
+        #:tests? #f
+        #:phases
+        #~(modify-phases %standard-phases
+            (add-after 'install 'install-extras
+              (lambda _
+                (install-file "man/tv.1"
+                              (string-append
+                               #$output
+                               "/share/man/man1"))
+                (install-file "README.md"
+                              (string-append
+                               #$output
+                               "/share/doc/television")))))))
+      (home-page "https://alexpasmantier.github.io/television")
+      (synopsis "A very fast, portable and hackable fuzzy finder")
+      (description
+       "Television is a fast, portable fuzzy finder for the terminal. It lets
+you search in real-time through any kind of data source such as files, text,
+git repositories, environment variables, docker containers, and more.")
+      (license license:expat))))
 
 (define ycwd
   (let ((commit   "5676dafe3700ac76e071424a47407186a08d1c77")
