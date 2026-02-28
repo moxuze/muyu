@@ -7,17 +7,22 @@
   #:export (resvg
             rmpc
             television
-            %yazi-wrapped-inputs
+            %yazi-available-optional-input-names
+            %yazi-default-optional-inputs
+            wrap-yazi
             yazi
             yazi-minimal
-            yazi-with-wrapped-inputs
             ycwd)
 
+  ;; common
+  #:use-module ((srfi srfi-1)
+                #:select (filter-map))
   ;; frameworks
   #:use-module ((guix build-system cargo)
                 #:select (cargo-build-system))
   #:use-module ((guix gexp)
-                #:select (gexp))
+                #:select (file-append
+                          gexp))
   #:use-module ((guix git-download)
                 #:select (git-fetch
                           git-file-name
@@ -29,10 +34,13 @@
                 #:select (base32
                           origin
                           package
-                          package/inherit
+                          package-arguments
                           package-inputs
                           package-name
+                          package/inherit
                           this-package-input))
+  #:use-module ((guix utils)
+                #:select (substitute-keyword-arguments))
   ;; packages
   #:use-module ((gnu packages assembly)
                 #:select (nasm))
@@ -266,59 +274,18 @@ git repositories, environment variables, docker containers, and more.")
                                      "/lib/libjemalloc.so"))))
                  (replace 'install
                    (lambda _
-                     (let* ((bin
-                             (string-append #$output "/bin"))
-                            (libexec
-                             (string-append #$output "/libexec/yazi"))
-                            (applications
-                             (string-append #$output "/share/applications")))
+                     (let ((bin
+                            (string-append #$output "/bin"))
+                           (applications
+                            (string-append #$output "/share/applications")))
                        (install-file "target/release/yazi" bin)
                        (install-file "target/release/ya" bin)
-                       (mkdir-p libexec)
-                       (install-file "assets/yazi.desktop" applications))))
-                 ;; XXX: Remove this tricky phase when imagemagick >= 7.1.1
-                 ;; https://codeberg.org/guix/guix/src/commit/8499852a40b7ead6bb232921a2d8a03da9d42fbf/gnu/packages/imagemagick.scm#L65
-                 (add-after 'install 'symlink-magick->convert
-                   (lambda _
-                     (let ((imagemagick #$(this-package-input "imagemagick")))
-                       (when imagemagick
-                             (symlink (string-append imagemagick
-                                                     "/bin/convert")
-                                      (string-append #$output
-                                                     "/libexec/yazi/magick"))))))
-                 (add-after 'install 'wrap-optional
-                   (lambda _
-                     (wrap-program (string-append #$output "/bin/yazi")
-                       (let ((bin-of (lambda (input)
-                                       (if input
-                                           (string-append input "/bin")
-                                           #f))))
-                         `("PATH" ":" prefix
-                           ,(filter
-                             identity
-                             `(,(string-append #$output "/libexec/yazi")
-                               ,(bin-of #$(this-package-input "7zip"))
-                               ,(bin-of #$(this-package-input "chafa"))
-                               ,(bin-of #$(this-package-input "fd"))
-                               ,(bin-of #$(this-package-input "ffmpeg"))
-                               ,(bin-of #$(this-package-input "file"))
-                               ,(bin-of #$(this-package-input "fzf"))
-                               ,(bin-of #$(this-package-input "imagemagick"))
-                               ,(bin-of #$(this-package-input "jq"))
-                               ,(bin-of #$(this-package-input "poppler"))
-                               ,(bin-of #$(this-package-input "resvg"))
-                               ,(bin-of #$(this-package-input "ripgrep"))
-                               ,(bin-of #$(this-package-input "ueberzugpp"))
-                               ,(bin-of #$(this-package-input "wl-clipboard"))
-                               ,(bin-of #$(this-package-input "xclip"))
-                               ,(bin-of #$(this-package-input "xsel"))
-                               ,(bin-of #$(this-package-input "zoxide"))))))))))))
+                       (install-file "assets/yazi.desktop" applications)))))))
       (native-inputs
        (list nasm
              pkg-config))
       (inputs
-       (cons* bash-minimal ; for wrap-program
-              jemalloc
+       (cons* jemalloc
               oniguruma
               (muyu-cargo-inputs 'yazi)))
       (home-page "https://yazi-rs.github.io")
@@ -329,17 +296,65 @@ based on non-blocking async I/O. It aims to provide an efficient,
 user-friendly, and customizable file management experience.")
       (license license:expat))))
 
-(define* (yazi-with-wrapped-inputs inputs #:key (name "yazi-minimal"))
+(define* (wrap-yazi inputs #:key (name "yazi"))
   (package/inherit yazi-minimal
     (name name)
+    (arguments
+     (substitute-keyword-arguments (package-arguments yazi-minimal)
+       ((#:phases phases)
+        #~(modify-phases #$phases
+            ;; XXX: Remove /libexec and this phase when imagemagick >= 7.1.1
+            ;; https://codeberg.org/guix/guix/src/commit/8499852a40b7ead6bb232921a2d8a03da9d42fbf/gnu/packages/imagemagick.scm#L65
+            (add-after 'install 'symlink-magick->convert
+              (lambda _
+                ((@ (srfi srfi-2) and-let*)
+                     ((imagemagick #$(this-package-input "imagemagick"))
+                      (libexec     (string-append #$output "/libexec/yazi"))
+                      (link-source (string-append imagemagick "/bin/convert"))
+                      (link-target (string-append libexec "/magick")))
+                  (mkdir-p libexec)
+                  (symlink link-source link-target))))
+            (add-after 'install 'wrap-with-optional-inputs
+              (lambda _
+                (wrap-program (string-append #$output "/bin/yazi")
+                  `("PATH" ":" prefix
+                    ,(append (if #$(this-package-input "imagemagick")
+                                 (list (string-append #$output "/libexec/yazi"))
+                                 '())
+                             '#$(filter-map
+                                 (lambda (name)
+                                   (let ((input (this-package-input name)))
+                                     (if input
+                                         (file-append input "/bin")
+                                         #f)))
+                                 %yazi-available-optional-input-names))))))))))
     (inputs
      (append (package-inputs yazi-minimal)
              (map
               (lambda (input)
                 (list (package-name input) input))
-              inputs)))))
+              (cons bash-minimal ; for wrap-program
+                    inputs))))))
 
-(define %yazi-wrapped-inputs
+(define %yazi-available-optional-input-names
+  '("7zip"
+    "chafa"
+    "fd"
+    "ffmpeg"
+    "file"
+    "fzf"
+    "imagemagick"
+    "jq"
+    "poppler"
+    "resvg"
+    "ripgrep"
+    "ueberzugpp"
+    "wl-clipboard"
+    "xclip"
+    "xsel"
+    "zoxide"))
+
+(define %yazi-default-optional-inputs
   (list 7zip
         chafa
         fd
@@ -354,9 +369,7 @@ user-friendly, and customizable file management experience.")
         zoxide))
 
 (define yazi
-  (yazi-with-wrapped-inputs
-   %yazi-wrapped-inputs
-   #:name "yazi"))
+  (wrap-yazi %yazi-default-optional-inputs))
 
 (define ycwd
   (let ((commit   "5676dafe3700ac76e071424a47407186a08d1c77")
