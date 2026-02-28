@@ -6,6 +6,7 @@
 (define-module (muyu packages rust-apps)
   #:export (resvg
             rmpc
+            steel
             television
             %yazi-available-optional-input-names
             %yazi-default-optional-inputs
@@ -39,6 +40,8 @@
                           package-name
                           package/inherit
                           this-package-input))
+  #:use-module ((guix search-paths)
+                #:select (search-path-specification))
   #:use-module ((guix utils)
                 #:select (substitute-keyword-arguments))
   ;; packages
@@ -58,6 +61,8 @@
                 #:select (jemalloc))
   #:use-module ((gnu packages pdf)
                 #:select (poppler))
+  #:use-module ((gnu packages perl)
+                #:select (perl))
   #:use-module ((gnu packages pkg-config)
                 #:select (pkg-config))
   #:use-module ((gnu packages rust)
@@ -185,6 +190,162 @@ as a C library, and as a CLI application to render static SVG files.")
       (description
        "This package provides a beautiful and configurable TUI client for MPD.")
       (license license:bsd-3))))
+
+(define steel
+  (let ((commit   "57bcc84f7102162e541dbed7965a28a729ff11ed")
+        (revision "0"))
+    (package
+      (name "steel")
+      (version (git-version "0.8.2" revision commit))
+      (source
+       (origin
+         (method git-fetch)
+         (uri
+          (git-reference
+           (url "https://github.com/mattwparas/steel")
+           (commit commit)))
+         (file-name (git-file-name name version))
+         (sha256
+          (base32 "0ign2qm7qszgqdgxnahg5crvbhb8rnbi0h03lcwxvb0gphz72mj2"))))
+      (build-system cargo-build-system)
+      (arguments
+       (list #:install-source? #f
+             ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/st/steel/package.nix#L69
+             #:tests? #f
+             #:cargo-build-flags
+             ''("--release"
+                "--package=cargo-steel-lib"
+                "--package=steel-forge"
+                "--package=steel-interpreter"
+                "--package=steel-language-server")
+             #:phases
+             #~(modify-phases %standard-phases
+                 (add-after 'unpack 'patch
+                   (lambda _
+                     (substitute* "crates/forge/installer/download.scm"
+                       (("\"cargo-steel-lib\"")
+                        (string-append "\""
+                                       #$output
+                                       "/bin/cargo-steel-lib\"")))))
+                 (add-after 'unpack 'set-env
+                   (lambda _
+                     (setenv
+                      "STEEL_HOME"
+                      (string-append #$output "/lib/steel"))))
+                 ;; XXX: For low memory, this phase can be removed safely
+                 (replace 'build
+                   (lambda _
+                     (for-each
+                      (lambda (package)
+                        (invoke "cargo" "build"
+                                "--offline"
+                                "--jobs" (number->string (parallel-job-count))
+                                "--release"
+                                (string-append "--package=" package)))
+                      '("cargo-steel-lib"
+                        "steel-forge"
+                        "steel-interpreter"
+                        "steel-language-server"))))
+                 (replace 'install
+                   (lambda _
+                     (let ((bin (string-append #$output "/bin")))
+                       (for-each
+                        (lambda (file)
+                          (install-file
+                           (string-append "target/release/" file)
+                           bin))
+                        '("cargo-steel-lib"
+                          "forge"
+                          "steel"
+                          "steel-language-server")))))
+                 (add-after 'install 'wrap-with-steel-home
+                   (lambda _
+                     (for-each
+                      (lambda (file)
+                        (let* ((bin
+                                (string-append #$output "/bin"))
+                               (target
+                                (string-append bin "/" file))
+                               (real
+                                (string-append bin "/." file "-real"))
+                               (steel-home
+                                (string-append #$output "/lib/steel")))
+                          (rename-file target real)
+                          (call-with-output-file target
+                            (lambda (port)
+                              (format
+                               port
+                               "#!~a~%~a~%exec -a \"${0##*/}\" \"~a\" \"$@\"~%"
+                               (string-append #$bash-minimal "/bin/bash")
+                               (string-append "export STEEL_HOME=\""
+                                              "${STEEL_HOME:-" steel-home "}\"")
+                               real)))
+                          (chmod target #o755)))
+                      '("cargo-steel-lib"
+                        "forge"
+                        "steel"
+                        "steel-language-server"))))
+                 (add-after 'install 'install-lib
+                   (lambda _
+                     (let* ((bin
+                             (string-append #$output "/bin"))
+                            (steel
+                             (string-append bin "/steel"))
+                            (steel-home
+                             (string-append #$output "/lib/steel"))
+                            (repl-connect
+                             (string-append steel-home "/bin/repl-connect")))
+                       (mkdir-p steel-home)
+                       (with-directory-excursion "cogs"
+                         (invoke steel "install.scm"))
+                       (substitute* repl-connect
+                         (("^#!/usr/bin/env steel$")
+                          (string-append "#!" #$output "/bin/steel")))
+                       (symlink
+                        repl-connect
+                        (string-append bin "/repl-connect")))))
+                 (add-after 'install 'install-shell-completions
+                   (lambda _
+                     (let ((steel (string-append #$output "/bin/steel"))
+                           (share (string-append #$output "/share")))
+                       (for-each
+                        (lambda (task)
+                          (let ((shell
+                                 (assq-ref task 'shell))
+                                (dir
+                                 (string-append share (assq-ref task 'dir)))
+                                (file
+                                 (assq-ref task 'file)))
+                            (mkdir-p dir)
+                            (with-output-to-file (string-append dir file)
+                              (lambda ()
+                                (invoke steel "completions" shell)))))
+                        '(((shell . "bash")
+                           (dir   . "/bash-completion/completions")
+                           (file  . "/steel"))
+                          ((shell . "elvish")
+                           (dir   . "/elvish/lib")
+                           (file  . "/steel.elv"))
+                          ((shell . "fish")
+                           (dir   . "/fish/vendor_completions.d")
+                           (file  . "/steel.fish"))
+                          ((shell . "zsh")
+                           (dir   . "/zsh/site-functions")
+                           (file  . "/_steel"))))))))))
+      (native-inputs (list perl))
+      (inputs (cons bash-minimal ; for wrapping with STEEL_HOME
+                    (muyu-cargo-inputs 'steel)))
+      (native-search-paths
+       (list (search-path-specification
+              (variable "STEEL_SEARCH_PATHS")
+              (files '("lib/steel/cogs")))))
+      (home-page "https://github.com/mattwparas/steel")
+      (synopsis "An embeddable and extensible scheme dialect built in Rust")
+      (description
+       "Steel is an embeddable scheme interpreter, with a standalone
+interpreter/REPL included as well. The language is implemented as a bytecode
+virtual machine.")
+      (license (list license:asl2.0 license:expat)))))
 
 (define television
   (let ((commit   "074dc172a599d178d8a6a8fd2e97ce93eff1137b")
