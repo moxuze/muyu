@@ -160,24 +160,25 @@ as a C library, and as a CLI application to render static SVG files.")
                                          #$output
                                          "/share/bash-completion/completions")))
                        (mkdir-p completions)
-                       (copy-file "target/completions/rmpc.bash"
-                                  (string-append completions "/rmpc")))
-                     (install-file "target/completions/rmpc.fish"
-                                   (string-append
-                                    #$output
-                                    "/share/fish/vendor_completions.d"))
-                     (install-file "target/completions/_rmpc"
-                                   (string-append
-                                    #$output
-                                    "/share/zsh/site-functions"))
-                     (install-file "target/man/rmpc.1"
-                                   (string-append
-                                    #$output
-                                    "/share/man/man1"))
-                     (install-file "README.md"
-                                   (string-append
-                                    #$output
-                                    "/share/doc/rmpc")))))))
+                       (copy-file
+                        "target/completions/rmpc.bash"
+                        (string-append completions "/rmpc")))
+                     (install-file
+                      "target/completions/rmpc.fish"
+                      (string-append #$output
+                                     "/share/fish/vendor_completions.d"))
+                     (install-file
+                      "target/completions/_rmpc"
+                      (string-append #$output
+                                     "/share/zsh/site-functions"))
+                     (install-file
+                      "target/man/rmpc.1"
+                      (string-append #$output
+                                     "/share/man/man1"))
+                     (install-file
+                      "README.md"
+                      (string-append #$output
+                                     "/share/doc/rmpc")))))))
       (inputs (muyu-cargo-inputs 'rmpc))
       (home-page "https://mierak.github.io/rmpc")
       (synopsis "A beautiful and configurable TUI client for MPD")
@@ -216,14 +217,14 @@ as a C library, and as a CLI application to render static SVG files.")
              #~(modify-phases %standard-phases
                  (add-after 'install 'install-extras
                    (lambda _
-                     (install-file "man/tv.1"
-                                   (string-append
-                                    #$output
-                                    "/share/man/man1"))
-                     (install-file "README.md"
-                                   (string-append
-                                    #$output
-                                    "/share/doc/television")))))))
+                     (install-file
+                      "man/tv.1"
+                      (string-append #$output
+                                     "/share/man/man1"))
+                     (install-file
+                      "README.md"
+                      (string-append #$output
+                                     "/share/doc/television")))))))
       (inputs (muyu-cargo-inputs 'television))
       (home-page "https://alexpasmantier.github.io/television")
       (synopsis "A very fast, portable and hackable fuzzy finder")
