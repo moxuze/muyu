@@ -88,6 +88,7 @@
          (sha256
           (base32 "0b5la42vr991zzviggksvyfp3855qp67w9l7xrkfd945wma269h4"))))
       (build-system cargo-build-system)
+      (outputs '("out" "lib" "doc"))
       (arguments
        (list #:install-source? #f
              #:cargo-build-flags
@@ -106,9 +107,9 @@
                  (replace 'install
                    (lambda _
                      (let ((bin (string-append #$output "/bin"))
-                           (lib (string-append #$output "/lib"))
-                           (inc (string-append #$output "/include"))
-                           (doc (string-append #$output "/share/doc/resvg")))
+                           (lib (string-append #$output:lib "/lib"))
+                           (inc (string-append #$output:lib "/include"))
+                           (doc (string-append #$output:doc "/share/doc/resvg")))
                        (install-file "target/release/resvg" bin)
                        (install-file "target/release/usvg" bin)
                        (install-file "target/release/libresvg.so" lib)
