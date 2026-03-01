@@ -192,8 +192,8 @@ as a C library, and as a CLI application to render static SVG files.")
       (license license:bsd-3))))
 
 (define steel
-  (let ((commit   "57bcc84f7102162e541dbed7965a28a729ff11ed")
-        (revision "0"))
+  (let ((commit   "f911d37fe13f0d7de0785e8139f85e84af5cadc2")
+        (revision "1"))
     (package
       (name "steel")
       (version (git-version "0.8.2" revision commit))
@@ -206,7 +206,7 @@ as a C library, and as a CLI application to render static SVG files.")
            (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "0ign2qm7qszgqdgxnahg5crvbhb8rnbi0h03lcwxvb0gphz72mj2"))))
+          (base32 "1s679m7m2211zy5hirizh88hlm0jcj4fvmnm1g5bihhy5gs528b8"))))
       (build-system cargo-build-system)
       (arguments
        (list #:install-source? #f
@@ -229,112 +229,89 @@ as a C library, and as a CLI application to render static SVG files.")
                                        "/bin/cargo-steel-lib\"")))))
                  (add-after 'unpack 'set-env
                    (lambda _
-                     (setenv
-                      "STEEL_HOME"
-                      (string-append #$output "/lib/steel"))))
-                 ;; XXX: For low memory, this phase can be removed safely
-                 (replace 'build
-                   (lambda _
-                     (for-each
-                      (lambda (package)
-                        (invoke "cargo" "build"
-                                "--offline"
-                                "--jobs" (number->string (parallel-job-count))
-                                "--release"
-                                (string-append "--package=" package)))
-                      '("cargo-steel-lib"
-                        "steel-forge"
-                        "steel-interpreter"
-                        "steel-language-server"))))
+                     (let ((lib (string-append #$output "/lib/steel")))
+                       (setenv "STEEL_HOME" lib))))
                  (replace 'install
-                   (lambda _
+                   (lambda* (#:key cargo-build-flags #:allow-other-keys)
                      (let ((bin (string-append #$output "/bin")))
                        (for-each
-                        (lambda (file)
-                          (install-file
-                           (string-append "target/release/" file)
-                           bin))
-                        '("cargo-steel-lib"
-                          "forge"
-                          "steel"
-                          "steel-language-server")))))
-                 (add-after 'install 'wrap-with-steel-home
-                   (lambda _
-                     (for-each
-                      (lambda (file)
-                        (let* ((bin
-                                (string-append #$output "/bin"))
-                               (target
-                                (string-append bin "/" file))
-                               (real
-                                (string-append bin "/." file "-real"))
-                               (steel-home
-                                (string-append #$output "/lib/steel")))
-                          (rename-file target real)
-                          (call-with-output-file target
-                            (lambda (port)
-                              (format
-                               port
-                               "#!~a~%~a~%exec -a \"${0##*/}\" \"~a\" \"$@\"~%"
-                               (string-append #$bash-minimal "/bin/bash")
-                               (string-append "export STEEL_HOME=\""
-                                              "${STEEL_HOME:-" steel-home "}\"")
-                               real)))
-                          (chmod target #o755)))
-                      '("cargo-steel-lib"
-                        "forge"
-                        "steel"
-                        "steel-language-server"))))
+                        (lambda (item)
+                          (let* ((flag (assq-ref item 'flag))
+                                 (dir  (assq-ref item 'dir))
+                                 (file (assq-ref item 'file))
+                                 (path (string-append dir "/" file)))
+                            (when (member flag cargo-build-flags)
+                                  (install-file path bin))))
+                        '(((flag . "--package=cargo-steel-lib")
+                           (dir  . "target/release")
+                           (file . "cargo-steel-lib"))
+                          ((flag . "--package=steel-forge")
+                           (dir  . "target/release")
+                           (file . "forge"))
+                          ((flag . "--package=steel-interpreter")
+                           (dir  . "target/release")
+                           (file . "steel"))
+                          ((flag . "--package=steel-language-server")
+                           (dir  . "target/release")
+                           (file . "steel-language-server")))))))
                  (add-after 'install 'install-lib
                    (lambda _
-                     (let* ((bin
-                             (string-append #$output "/bin"))
-                            (steel
-                             (string-append bin "/steel"))
-                            (steel-home
-                             (string-append #$output "/lib/steel"))
-                            (repl-connect
-                             (string-append steel-home "/bin/repl-connect")))
-                       (mkdir-p steel-home)
+                     (let* ((bin   (string-append #$output "/bin"))
+                            (lib   (string-append #$output "/lib/steel"))
+                            (steel (string-append bin "/steel")))
+                       (mkdir-p lib)
                        (with-directory-excursion "cogs"
-                         (invoke steel "install.scm"))
-                       (substitute* repl-connect
-                         (("^#!/usr/bin/env steel$")
-                          (string-append "#!" #$output "/bin/steel")))
-                       (symlink
-                        repl-connect
-                        (string-append bin "/repl-connect")))))
-                 (add-after 'install 'install-shell-completions
+                         (invoke steel "install.scm")))))
+                 (add-after 'install-lib 'patch-lib/bin
+                   (lambda _
+                     (let* ((bin     (string-append #$output "/bin"))
+                            (lib     (string-append #$output "/lib/steel"))
+                            (lib/bin (string-append lib "/bin"))
+                            (steel (string-append bin "/steel")))
+                       (substitute* (string-append lib/bin "/repl-connect")
+                         (("^#!/usr/bin/env steel")
+                          (string-append "#!" steel))))))
+                 (add-after 'patch-lib/bin 'symlink-lib/bin->bin
+                   (lambda _
+                     (let* ((bin     (string-append #$output "/bin"))
+                            (lib     (string-append #$output "/lib/steel"))
+                            (lib/bin (string-append lib "/bin")))
+                       (for-each
+                        (lambda (file)
+                          (symlink
+                           file
+                           (string-append bin "/" (basename file))))
+                        (find-files lib/bin)))))
+                 (add-after 'install 'install-extras
                    (lambda _
                      (let ((steel (string-append #$output "/bin/steel"))
                            (share (string-append #$output "/share")))
                        (for-each
-                        (lambda (task)
-                          (let ((shell
-                                 (assq-ref task 'shell))
-                                (dir
-                                 (string-append share (assq-ref task 'dir)))
-                                (file
-                                 (assq-ref task 'file)))
-                            (mkdir-p dir)
-                            (with-output-to-file (string-append dir file)
+                        (lambda (item)
+                          (let* ((shell  (assq-ref item 'shell))
+                                 (dir    (assq-ref item 'dir))
+                                 (file   (assq-ref item 'file))
+                                 (parent (string-append share "/" dir))
+                                 (path   (string-append parent "/" file)))
+                            (mkdir-p parent)
+                            (with-output-to-file (string-append parent "/" file)
                               (lambda ()
                                 (invoke steel "completions" shell)))))
                         '(((shell . "bash")
-                           (dir   . "/bash-completion/completions")
-                           (file  . "/steel"))
+                           (dir   . "bash-completion/completions")
+                           (file  . "steel"))
                           ((shell . "elvish")
-                           (dir   . "/elvish/lib")
-                           (file  . "/steel.elv"))
+                           (dir   . "elvish/lib")
+                           (file  . "steel.elv"))
                           ((shell . "fish")
-                           (dir   . "/fish/vendor_completions.d")
-                           (file  . "/steel.fish"))
+                           (dir   . "fish/vendor_completions.d")
+                           (file  . "steel.fish"))
                           ((shell . "zsh")
-                           (dir   . "/zsh/site-functions")
-                           (file  . "/_steel"))))))))))
-      (native-inputs (list perl))
-      (inputs (cons bash-minimal ; for wrapping with STEEL_HOME
-                    (muyu-cargo-inputs 'steel)))
+                           (dir   . "zsh/site-functions")
+                           (file  . "_steel"))))))))))
+      ;; https://github.com/NixOS/nixpkgs/blob/dd9b079222d43e1943b6ebd802f04fd959dc8e61/pkgs/by-name/st/steel/package.nix#L41
+      (native-inputs (list perl)) ; for bundled openssl
+      (inputs (muyu-cargo-inputs 'steel))
       (native-search-paths
        (list (search-path-specification
               (variable "STEEL_SEARCH_PATHS")
