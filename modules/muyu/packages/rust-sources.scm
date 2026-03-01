@@ -4,7 +4,10 @@
 
 (define-module (muyu packages rust-sources)
   #:export (rust-nucleo-0.5.0.4a5b53c
-            rust-nucleo-matcher-0.3.1.4a5b53c)
+            rust-nucleo-matcher-0.3.1.4a5b53c
+
+            %steel-values
+            rust-steel-0.8.2.5587687)
 
   ;; frameworks
   #:use-module ((guix build-system cargo)
@@ -83,3 +86,63 @@ to fill the same use case as Fzf and Skim.")
         "Nucleo (matcher part) is a highly performant fuzzy matcher written in
 Rust. It aims to fill the same use case as Fzf and Skim.")
        (license license:mpl2.0)))))
+
+(define %steel-values
+  (let* ((commit
+          "55876877a61ec1ed199346a9ff754ab731fef91b")
+         (uri
+          (git-reference
+           (url "https://github.com/mattwparas/steel")
+           (commit commit)))
+         (version
+          (git-version "0.8.2" "2" commit))
+         (source
+          (lambda (name)
+            (origin
+             (method git-fetch)
+             (uri uri)
+             (file-name (git-file-name name version))
+             (sha256
+              (base32
+               "0kcixrm33jmslgmwv1j6jvy3p67rplhcg8yrnhmkk5q319n5jh89")))))
+         (home-page
+          "https://github.com/mattwparas/steel")
+         (synopsis
+          "An embeddable and extensible scheme dialect built in Rust")
+         (description
+          "Steel is an embeddable scheme interpreter, with a standalone
+interpreter/REPL included as well. The language is implemented as a bytecode
+virtual machine.")
+         (license
+          (list license:asl2.0 license:expat)))
+    `((uri . ,uri)
+      (version . ,version)
+      (source . ,source)
+      (home-page . ,home-page)
+      (synopsis . ,synopsis)
+      (description . ,description)
+      (license . ,license))))
+
+(define rust-steel-0.8.2.5587687
+  (hidden-package
+   (package
+     (name "rust-steel")
+     (version (assq-ref %steel-values 'version))
+     (source ((assq-ref %steel-values 'source) name))
+     (build-system cargo-build-system)
+     (arguments
+      (list #:skip-build? #t
+            #:cargo-package-crates
+            ''("cargo-steel-lib"
+               "steel-derive"
+               "steel-gen"
+               "steel-parser"
+               "steel-rc"
+               "steel-quickscope"
+               "steel-core"
+               "steel-doc")))
+     (inputs (muyu-cargo-inputs 'steel))
+     (home-page (assq-ref %steel-values 'home-page))
+     (synopsis (assq-ref %steel-values 'synopsis))
+     (description (assq-ref %steel-values 'description))
+     (license (assq-ref %steel-values 'license)))))
