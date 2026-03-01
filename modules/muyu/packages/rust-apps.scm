@@ -192,8 +192,8 @@ as a C library, and as a CLI application to render static SVG files.")
       (license license:bsd-3))))
 
 (define steel
-  (let ((commit   "f911d37fe13f0d7de0785e8139f85e84af5cadc2")
-        (revision "1"))
+  (let ((commit   "55876877a61ec1ed199346a9ff754ab731fef91b")
+        (revision "2"))
     (package
       (name "steel")
       (version (git-version "0.8.2" revision commit))
@@ -206,12 +206,10 @@ as a C library, and as a CLI application to render static SVG files.")
            (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1s679m7m2211zy5hirizh88hlm0jcj4fvmnm1g5bihhy5gs528b8"))))
+          (base32 "0kcixrm33jmslgmwv1j6jvy3p67rplhcg8yrnhmkk5q319n5jh89"))))
       (build-system cargo-build-system)
       (arguments
        (list #:install-source? #f
-             ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/st/steel/package.nix#L69
-             #:tests? #f
              #:cargo-build-flags
              ''("--release"
                 "--package=cargo-steel-lib"
@@ -231,6 +229,15 @@ as a C library, and as a CLI application to render static SVG files.")
                    (lambda _
                      (let ((lib (string-append #$output "/lib/steel")))
                        (setenv "STEEL_HOME" lib))))
+                 ;; Tests may use files in the $STEEL_HOME=/path/to/lib/steel
+                 (add-after 'build 'install-lib
+                   (lambda _
+                     (let ((lib   (string-append #$output "/lib/steel"))
+                           (steel (string-append (canonicalize-path ".")
+                                                 "/target/release/steel")))
+                       (mkdir-p lib)
+                       (with-directory-excursion "cogs"
+                         (invoke steel "install.scm")))))
                  (replace 'install
                    (lambda* (#:key cargo-build-flags #:allow-other-keys)
                      (let ((bin (string-append #$output "/bin")))
@@ -254,15 +261,7 @@ as a C library, and as a CLI application to render static SVG files.")
                           ((flag . "--package=steel-language-server")
                            (dir  . "target/release")
                            (file . "steel-language-server")))))))
-                 (add-after 'install 'install-lib
-                   (lambda _
-                     (let* ((bin   (string-append #$output "/bin"))
-                            (lib   (string-append #$output "/lib/steel"))
-                            (steel (string-append bin "/steel")))
-                       (mkdir-p lib)
-                       (with-directory-excursion "cogs"
-                         (invoke steel "install.scm")))))
-                 (add-after 'install-lib 'patch-lib/bin
+                 (add-after 'install 'patch-lib/bin
                    (lambda _
                      (let* ((bin     (string-append #$output "/bin"))
                             (lib     (string-append #$output "/lib/steel"))
