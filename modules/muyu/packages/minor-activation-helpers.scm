@@ -22,7 +22,7 @@
   #:use-module ((gnu packages guile)
                 #:select (guile-3.0)))
 
-(define (computed-guix-home-minor-activate-script)
+(define (computed-guix-home-minor-activate-script guile)
   (program-file
    "guix-home-minor-activate"
    (with-imported-modules (source-module-closure '(guix profiles))
@@ -43,7 +43,7 @@
            (format
             #t
             "Usage: guix-home-minor-activate [home-minor-environment-id]~%")))))
-   #:guile guile-3.0))
+   #:guile guile))
 
 (define guix-home-minor-activate
   (package
@@ -58,7 +58,8 @@
                (use-modules (guix build utils))
                (let ((bin (string-append #$output "/bin")))
                  (mkdir-p bin)
-                 (copy-file #$(computed-guix-home-minor-activate-script)
+                 (copy-file #$(computed-guix-home-minor-activate-script
+                               guile-3.0)
                             (string-append bin "/guix-home-minor-activate"))))))
     (home-page #f)
     (synopsis "Activate your configured home minor environments by ID")
