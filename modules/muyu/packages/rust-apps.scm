@@ -37,8 +37,14 @@
                           origin
                           package
                           package-arguments
+                          package-description
+                          package-home-page
                           package-inputs
+                          package-license
                           package-name
+                          package-source
+                          package-synopsis
+                          package-version
                           package/inherit
                           this-package-input))
   #:use-module ((guix search-paths)
@@ -86,7 +92,7 @@
   #:use-module ((gnu packages web)
                 #:select (jq))
   #:use-module ((muyu packages rust-sources)
-                #:select (%steel-values))
+                #:select (rust-steel-for-any))
   #:use-module ((muyu utils cargo)
                 #:select (muyu-cargo-inputs)))
 
@@ -229,8 +235,8 @@ as a C library, and as a CLI application to render static SVG files.")
 (define steel
   (package
     (name "steel")
-    (version (assq-ref %steel-values 'version))
-    (source ((assq-ref %steel-values 'source) name))
+    (version (package-version rust-steel-for-any))
+    (source (package-source rust-steel-for-any))
     (build-system cargo-build-system)
     (arguments
      (list #:install-source? #f
@@ -334,15 +340,15 @@ as a C library, and as a CLI application to render static SVG files.")
                          (file  . "_steel"))))))))))
     ;; https://github.com/NixOS/nixpkgs/blob/dd9b079222d43e1943b6ebd802f04fd959dc8e61/pkgs/by-name/st/steel/package.nix#L41
     (native-inputs (list perl)) ; for bundled openssl
-    (inputs (muyu-cargo-inputs 'steel))
+    (inputs (package-inputs rust-steel-for-any))
     (native-search-paths
      (list (search-path-specification
             (variable "STEEL_SEARCH_PATHS")
             (files '("lib/steel/cogs")))))
-    (home-page (assq-ref %steel-values 'home-page))
-    (synopsis (assq-ref %steel-values 'synopsis))
-    (description (assq-ref %steel-values 'description))
-    (license (assq-ref %steel-values 'license))))
+    (home-page (package-home-page rust-steel-for-any))
+    (synopsis (package-synopsis rust-steel-for-any))
+    (description (package-description rust-steel-for-any))
+    (license (package-license rust-steel-for-any))))
 
 (define television
   (let ((commit   "074dc172a599d178d8a6a8fd2e97ce93eff1137b")
