@@ -351,11 +351,11 @@ as a C library, and as a CLI application to render static SVG files.")
     (license (package-license rust-steel-for-any))))
 
 (define television
-  (let ((commit   "074dc172a599d178d8a6a8fd2e97ce93eff1137b")
+  (let ((commit   "3681431cd4677f5c93a9c4ad9c0a0164788bc488")
         (revision "0"))
     (package
       (name "television")
-      (version (git-version "0.15.2" revision commit))
+      (version (git-version "0.15.3" revision commit))
       (source
        (origin
          (method git-fetch)
@@ -365,7 +365,7 @@ as a C library, and as a CLI application to render static SVG files.")
            (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "12jmn562sqa7cpb3in7730lrpppz7la2jghxhm8fbwi2m0z7zm4y"))
+          (base32 "1b2dk2zvlffly1ws9j1n9n43ds70r1xsvxcp5dqkiis57ndwjgyr"))
          (modules '((guix build utils)))
          (snippet
           '(substitute* "Cargo.toml"

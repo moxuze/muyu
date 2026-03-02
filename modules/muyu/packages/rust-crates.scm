@@ -6873,7 +6873,7 @@
                                   rust-block2-0.6.2
                                   rust-bumpalo-3.19.0
                                   rust-bytemuck-1.24.0
-                                  rust-bytes-1.11.0
+                                  rust-bytes-1.11.1
                                   rust-cast-0.3.0
                                   rust-castaway-0.2.4
                                   rust-cc-1.2.48
@@ -7002,7 +7002,7 @@
                                   rust-nu-ansi-term-0.50.3
                                   rust-nucleo-0.5.0.4a5b53c
                                   rust-nucleo-matcher-0.3.1.4a5b53c
-                                  rust-num-conv-0.1.0
+                                  rust-num-conv-0.2.0
                                   rust-num-derive-0.4.2
                                   rust-num-traits-0.2.19
                                   rust-num-threads-0.1.7
@@ -7127,9 +7127,9 @@
                                   rust-thiserror-impl-1.0.69
                                   rust-thiserror-impl-2.0.17
                                   rust-thread-local-1.1.9
-                                  rust-time-0.3.44
-                                  rust-time-core-0.1.6
-                                  rust-time-macros-0.2.24
+                                  rust-time-0.3.47
+                                  rust-time-core-0.1.8
+                                  rust-time-macros-0.2.27
                                   rust-tinytemplate-1.2.1
                                   rust-tokio-1.48.0
                                   rust-tokio-macros-2.6.0
