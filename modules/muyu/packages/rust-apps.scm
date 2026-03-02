@@ -400,8 +400,8 @@ git repositories, environment variables, docker containers, and more.")
 
 ;; https://codeberg.org/guix/guix/pulls/2220/commits/06ffb1c95c57a61a5c9ea62058274b599ca4db4e
 (define yazi-minimal
-  (let ((commit   "884c265de1b4a05c96233fe1d4c37955ff0c032e")
-        (revision "0"))
+  (let ((commit   "0a83f0bd270593ed3892888c46dfbd091810caaa")
+        (revision "1"))
     (package
       (name "yazi-minimal")
       (version (git-version "26.1.22" revision commit))
@@ -414,7 +414,7 @@ git repositories, environment variables, docker containers, and more.")
            (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1226xg6g9f64s9j0b20f8b2yrvynn3gcgwmgnfngqq3w2v0fcbzq"))))
+          (base32 "1saxhv9qj8nbxf7fz0pmayrypk5lj99f5q83v9mhn54rjc0nbfhw"))))
       (build-system cargo-build-system)
       (arguments
        (list #:install-source? #f

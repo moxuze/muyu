@@ -2646,6 +2646,10 @@
   (crate-source "objc2" "0.6.3"
                 "01ccrb558qav2rqrmk0clzqzdd6r1rmicqnf55xqam7cw2f5khmp"))
 
+(define rust-objc2-0.6.4
+  (crate-source "objc2" "0.6.4"
+                "17x8qpl512frscfqbmgjr20kg3y4r0xdqxphja17dz5f0znsh4is"))
+
 (define rust-objc2-cloud-kit-0.3.2
   (crate-source "objc2-cloud-kit" "0.3.2"
                 "0714xrydi9wvh25s2110sjfpx9mv4xs9p4ys71q8fhxvh3c79bbk"))
@@ -3126,6 +3130,10 @@
   (crate-source "pxfm" "0.1.27"
                 "1a76ydn3wpl2dvyzplv3c6fkx4mkjc9ns60xas9l7alk4n1d71ki"))
 
+(define rust-pxfm-0.1.28
+  (crate-source "pxfm" "0.1.28"
+                "17bbi6r9jiz9rmlj9zwjcf3qrivr33l8vwjmj9y812ysagkl385m"))
+
 (define rust-qoi-0.4.1
   (crate-source "qoi" "0.4.1"
                 "00c0wkb112annn2wl72ixyd78mf56p4lxkhlmsggx65l3v3n8vbz"))
@@ -3473,6 +3481,10 @@
 (define rust-russh-0.57.0
   (crate-source "russh" "0.57.0"
                 "10np5lh25b3fipx82bgjiss5f0x4p26mn7cp989w2f8f1b8j5zh1"))
+
+(define rust-russh-0.57.1
+  (crate-source "russh" "0.57.1"
+                "0mk931cydz22q1vdhrrva1ygjpxrhda516abl5qls7sal0qjdrmg"))
 
 (define rust-russh-cryptovec-0.52.0
   (crate-source "russh-cryptovec" "0.52.0"
@@ -4696,6 +4708,10 @@
   (crate-source "wasm-bindgen-futures" "0.4.63"
                 "06j4hyxvlfvas7lhvgai44vh8izd59774wv5m8hla3kp1djz92ca"))
 
+(define rust-wasm-bindgen-futures-0.4.64
+  (crate-source "wasm-bindgen-futures" "0.4.64"
+                "1f3xnr40wwims4zhvh119dhwmffz4h4x82cffi118ri878mm5ig9"))
+
 (define rust-wasm-bindgen-macro-0.2.100
   (crate-source "wasm-bindgen-macro" "0.2.100"
                 "01xls2dvzh38yj17jgrbiib1d3nyad7k2yw9s0mpklwys333zrkz"))
@@ -4787,6 +4803,10 @@
 (define rust-web-sys-0.3.90
   (crate-source "web-sys" "0.3.90"
                 "15wsyn0bmhgf4nkgl23l9fzcqml029jxdlavcbw304lhrsscwpkh"))
+
+(define rust-web-sys-0.3.91
+  (crate-source "web-sys" "0.3.91"
+                "1y91r8f4dy4iqgrr03swdzqffz6wmllrgninp8kgpaq4n5xs2jw5"))
 
 (define rust-webpki-0.22.4
   (crate-source "webpki" "0.22.4"
@@ -7440,7 +7460,7 @@
                             rust-itertools-0.14.0
                             rust-itoa-1.0.17
                             rust-jobserver-0.1.34
-                            rust-js-sys-0.3.90
+                            rust-js-sys-0.3.91
                             rust-kasuari-0.4.11
                             rust-kqueue-1.1.1
                             rust-kqueue-sys-1.0.4
@@ -7457,7 +7477,7 @@
                             rust-libcrux-traits-0.0.4
                             rust-libfuzzer-sys-0.4.12
                             rust-libm-0.2.16
-                            rust-libredox-0.1.12
+                            rust-libredox-0.1.14
                             rust-line-clipping-0.3.5
                             rust-linux-raw-sys-0.4.15
                             rust-linux-raw-sys-0.12.1
@@ -7502,7 +7522,7 @@
                             rust-num-cpus-1.17.0
                             rust-num-threads-0.1.7
                             rust-numtoa-0.2.4
-                            rust-objc2-0.6.3
+                            rust-objc2-0.6.4
                             rust-objc2-encode-4.1.0
                             rust-objc2-foundation-0.3.2
                             rust-object-0.37.3
@@ -7540,7 +7560,7 @@
                             rust-phf-generator-0.11.3
                             rust-phf-macros-0.11.3
                             rust-phf-shared-0.11.3
-                            rust-pin-project-lite-0.2.16
+                            rust-pin-project-lite-0.2.17
                             rust-pkcs1-0.8.0-rc.4
                             rust-pkcs5-0.7.1
                             rust-pkcs8-0.10.2
@@ -7560,7 +7580,7 @@
                             rust-proc-macro2-1.0.106
                             rust-profiling-1.0.17
                             rust-profiling-procmacros-1.0.17
-                            rust-pxfm-0.1.27
+                            rust-pxfm-0.1.28
                             rust-qoi-0.4.1
                             rust-quantette-0.5.1
                             rust-quick-error-2.0.1
@@ -7597,7 +7617,7 @@
                             rust-rgb-0.8.53
                             rust-ring-0.17.14
                             rust-rsa-0.10.0-rc.12
-                            rust-russh-0.57.0
+                            rust-russh-0.57.1
                             rust-russh-cryptovec-0.52.0
                             rust-russh-util-0.52.0
                             rust-rustc-demangle-0.1.27
@@ -7719,15 +7739,15 @@
                             rust-wasi-0.11.1+wasi-snapshot-preview1
                             rust-wasip2-1.0.2+wasi-0.2.9
                             rust-wasip3-0.4.0+wasi-0.3.0-rc-2026-01-06
-                            rust-wasm-bindgen-0.2.113
-                            rust-wasm-bindgen-futures-0.4.63
-                            rust-wasm-bindgen-macro-0.2.113
-                            rust-wasm-bindgen-macro-support-0.2.113
-                            rust-wasm-bindgen-shared-0.2.113
+                            rust-wasm-bindgen-0.2.114
+                            rust-wasm-bindgen-futures-0.4.64
+                            rust-wasm-bindgen-macro-0.2.114
+                            rust-wasm-bindgen-macro-support-0.2.114
+                            rust-wasm-bindgen-shared-0.2.114
                             rust-wasm-encoder-0.244.0
                             rust-wasm-metadata-0.244.0
                             rust-wasmparser-0.244.0
-                            rust-web-sys-0.3.90
+                            rust-web-sys-0.3.91
                             rust-weezl-0.1.12
                             rust-wezterm-bidi-0.2.3
                             rust-wezterm-blob-leases-0.1.1
@@ -7790,8 +7810,8 @@
                             rust-wyz-0.5.1
                             rust-y4m-0.8.0
                             rust-yazi-prebuilt-0.1.0
-                            rust-zerocopy-0.8.39
-                            rust-zerocopy-derive-0.8.39
+                            rust-zerocopy-0.8.40
+                            rust-zerocopy-derive-0.8.40
                             rust-zeroize-1.8.2
                             rust-zeroize-derive-1.4.3
                             rust-zmij-1.0.21
