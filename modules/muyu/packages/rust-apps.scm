@@ -13,7 +13,7 @@
             %yazi-default-optional-inputs
             wrap-yazi
             yazi
-            yazi-minimal
+            yazi/wrapped
             ycwd)
 
   ;; common
@@ -417,11 +417,11 @@ git repositories, environment variables, docker containers, and more.")
       (license license:expat))))
 
 ;; https://codeberg.org/guix/guix/pulls/2220/commits/06ffb1c95c57a61a5c9ea62058274b599ca4db4e
-(define yazi-minimal
+(define yazi
   (let ((commit   "0a83f0bd270593ed3892888c46dfbd091810caaa")
         (revision "1"))
     (package
-      (name "yazi-minimal")
+      (name "yazi")
       (version (git-version "26.1.22" revision commit))
       (source
        (origin
@@ -479,11 +479,11 @@ based on non-blocking async I/O. It aims to provide an efficient,
 user-friendly, and customizable file management experience.")
       (license license:expat))))
 
-(define* (wrap-yazi inputs #:key (name "yazi"))
-  (package/inherit yazi-minimal
+(define* (wrap-yazi inputs #:key (name "yazi-wrapped"))
+  (package/inherit yazi
     (name name)
     (arguments
-     (substitute-keyword-arguments (package-arguments yazi-minimal)
+     (substitute-keyword-arguments (package-arguments yazi)
        ((#:phases phases)
         #~(modify-phases #$phases
             ;; XXX: Remove /libexec and this phase when imagemagick >= 7.1.1
@@ -512,7 +512,7 @@ user-friendly, and customizable file management experience.")
                                          #f)))
                                  %yazi-available-optional-input-names))))))))))
     (inputs
-     (append (package-inputs yazi-minimal)
+     (append (package-inputs yazi)
              (map
               (lambda (input)
                 (list (package-name input) input))
@@ -551,7 +551,7 @@ user-friendly, and customizable file management experience.")
         ripgrep
         zoxide))
 
-(define yazi
+(define yazi/wrapped
   (wrap-yazi %yazi-default-optional-inputs))
 
 (define ycwd
