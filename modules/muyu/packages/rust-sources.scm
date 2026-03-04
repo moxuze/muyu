@@ -72,7 +72,11 @@ to fill the same use case as Fzf and Skim.")
             (commit commit)))
           (file-name (git-file-name name version))
           (sha256
-           (base32 "0kcixrm33jmslgmwv1j6jvy3p67rplhcg8yrnhmkk5q319n5jh89"))))
+           (base32 "0kcixrm33jmslgmwv1j6jvy3p67rplhcg8yrnhmkk5q319n5jh89"))
+          (modules '((guix build utils)))
+          (snippet
+           '(substitute* "crates/steel-core/Cargo.toml"
+              ((",?\\s*\"vendored-openssl\"") "")))))
        (build-system cargo-build-system)
        (arguments
         (list #:skip-build? #t

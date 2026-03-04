@@ -9,9 +9,13 @@
   #:use-module ((guix build-system cargo)
                 #:select (crate-source
                           define-cargo-inputs))
+  #:use-module ((guix gexp)
+                #:select (gexp))
   ;; packages
+  #:use-module ((gnu packages rust-sources)
+                #:prefix guix:package:)
   #:use-module ((muyu packages rust-sources)
-                #:prefix sources:))
+                #:prefix package:))
 
 ;;;
 ;;; This file is managed by ‘guix import’.  Do NOT add definitions manually.
@@ -54,11 +58,13 @@
 
 (define rust-aes-0.8.4
   (crate-source "aes" "0.8.4"
-                "1853796anlwp4kqim0s6wm1srl4ib621nm0cl2h3c8klsjkgfsdi"))
+                "1853796anlwp4kqim0s6wm1srl4ib621nm0cl2h3c8klsjkgfsdi"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-aes-gcm-0.10.3
   (crate-source "aes-gcm" "0.10.3"
-                "1lgaqgg1gh9crg435509lqdhajg1m2vgma6f7fdj1qa2yyh10443"))
+                "1lgaqgg1gh9crg435509lqdhajg1m2vgma6f7fdj1qa2yyh10443"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-ahash-0.8.12
   (crate-source "ahash" "0.8.12"
@@ -253,9 +259,10 @@
                 "0mnjgaxq63ysafpw9ixq9h2ybfswrpg5lbfck43id33ax50n2yvv"))
 
 (define rust-aws-lc-sys-0.37.1
-  ;; TODO REVIEW: Check bundled sources.
+  ;; TODO: Unbundle aws-lc.
   (crate-source "aws-lc-sys" "0.37.1"
-                "0j85hjk6jh1cfgqnj9fw61zmm3hiqara5dqx264149lh80hzx4mh"))
+                "0j85hjk6jh1cfgqnj9fw61zmm3hiqara5dqx264149lh80hzx4mh"
+                #:snippet '(delete-file-recursively "builder/prebuilt-nasm")))
 
 (define rust-axum-0.6.20
   (crate-source "axum" "0.6.20"
@@ -359,7 +366,8 @@
 
 (define rust-bitstream-io-4.9.0
   (crate-source "bitstream-io" "4.9.0"
-                "0mqpwqy8cqnaqr4wkpk7qy7fjp4x6vxaf8z2hprbvimj3nfvvm30"))
+                "0mqpwqy8cqnaqr4wkpk7qy7fjp4x6vxaf8z2hprbvimj3nfvvm30"
+                #:snippet '(for-each delete-file-recursively '("examples" "tests"))))
 
 (define rust-bitvec-1.0.1
   (crate-source "bitvec" "1.0.1"
@@ -367,7 +375,8 @@
 
 (define rust-blake2-0.10.6
   (crate-source "blake2" "0.10.6"
-                "1zlf7w7gql12v61d9jcbbswa3dw8qxsjglylsiljp9f9b3a2ll26"))
+                "1zlf7w7gql12v61d9jcbbswa3dw8qxsjglylsiljp9f9b3a2ll26"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-block-buffer-0.10.4
   (crate-source "block-buffer" "0.10.4"
@@ -387,7 +396,8 @@
 
 (define rust-blowfish-0.9.1
   (crate-source "blowfish" "0.9.1"
-                "1mw7bvj3bg5w8vh9xw9xawqh7ixk2xwsxkj34ph96b9b1z6y44p4"))
+                "1mw7bvj3bg5w8vh9xw9xawqh7ixk2xwsxkj34ph96b9b1z6y44p4"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-bon-3.8.2
   (crate-source "bon" "3.8.2"
@@ -499,7 +509,8 @@
 
 (define rust-cbc-0.1.2
   (crate-source "cbc" "0.1.2"
-                "19l9y9ccv1ffg6876hshd123f2f8v7zbkc4nkckqycxf8fajmd96"))
+                "19l9y9ccv1ffg6876hshd123f2f8v7zbkc4nkckqycxf8fajmd96"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-cc-1.2.10
   (crate-source "cc" "1.2.10"
@@ -535,7 +546,8 @@
 
 (define rust-chacha20-0.9.1
   (crate-source "chacha20" "0.9.1"
-                "0678wipx6kghp71hpzhl2qvx80q7caz3vm8vsvd07b1fpms3yqf3"))
+                "0678wipx6kghp71hpzhl2qvx80q7caz3vm8vsvd07b1fpms3yqf3"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-chardetng-0.1.17
   (crate-source "chardetng" "0.1.17"
@@ -723,7 +735,8 @@
 
 (define rust-content-inspector-0.2.4
   (crate-source "content_inspector" "0.2.4"
-                "0f1gwv4axxw9wck4a4jxlkm7xjjakb3616isll2k0s4chmpadgdp"))
+                "0f1gwv4axxw9wck4a4jxlkm7xjjakb3616isll2k0s4chmpadgdp"
+                #:snippet '(delete-file-recursively "testdata")))
 
 (define rust-convert-case-0.10.0
   (crate-source "convert_case" "0.10.0"
@@ -746,7 +759,6 @@
                 "13zvbbj07yk3b61b8fhwfzhy35535a583irf23vlcg59j7h9bqci"))
 
 (define rust-core-foundation-sys-0.8.7
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "core-foundation-sys" "0.8.7"
                 "12w8j73lazxmr1z0h98hf3z623kl8ms7g07jch7n4p8f9nwlhdkp"))
 
@@ -896,11 +908,13 @@
 
 (define rust-crossterm-0.28.1
   (crate-source "crossterm" "0.28.1"
-                "1im9vs6fvkql0sr378dfr4wdm1rrkrvr22v4i8byz05k1dd9b7c2"))
+                "1im9vs6fvkql0sr378dfr4wdm1rrkrvr22v4i8byz05k1dd9b7c2"
+                #:snippet '(delete-file-recursively "docs")))
 
 (define rust-crossterm-0.29.0
   (crate-source "crossterm" "0.29.0"
-                "0yzqxxd90k7d2ac26xq1awsznsaq0qika2nv1ik3p0vzqvjg5ffq"))
+                "0yzqxxd90k7d2ac26xq1awsznsaq0qika2nv1ik3p0vzqvjg5ffq"
+                #:snippet '(delete-file-recursively "docs")))
 
 (define rust-crossterm-winapi-0.9.1
   (crate-source "crossterm_winapi" "0.9.1"
@@ -940,7 +954,8 @@
 
 (define rust-ctr-0.9.2
   (crate-source "ctr" "0.9.2"
-                "0d88b73waamgpfjdml78icxz45d95q7vi2aqa604b0visqdfws83"))
+                "0d88b73waamgpfjdml78icxz45d95q7vi2aqa604b0visqdfws83"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-ctrlc-3.5.2
   (crate-source "ctrlc" "3.5.2"
@@ -955,9 +970,9 @@
                 "1g7dcrh4mwkn2q0iiga7vc8i68pd5jdby5aparpa6yxqs1nkpz3r"))
 
 (define rust-curl-sys-0.4.85+curl-8.18.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "curl-sys" "0.4.85+curl-8.18.0"
-                "1nrzryl8hw1br69bagr774wrv2w8yim9x8zasgv0bk2y5caadvy0"))
+                "1nrzryl8hw1br69bagr774wrv2w8yim9x8zasgv0bk2y5caadvy0"
+                #:snippet '(delete-file-recursively "curl")))
 
 (define rust-curve25519-dalek-4.1.3
   (crate-source "curve25519-dalek" "4.1.3"
@@ -1037,11 +1052,13 @@
 
 (define rust-deltae-0.3.2
   (crate-source "deltae" "0.3.2"
-                "1d3hw9hpvicl9x0x34jr2ybjk5g5ym1lhbyz6zj31110gq8zaaap"))
+                "1d3hw9hpvicl9x0x34jr2ybjk5g5ym1lhbyz6zj31110gq8zaaap"
+                #:snippet '(delete-file-recursively "docs")))
 
 (define rust-der-0.7.10
   (crate-source "der" "0.7.10"
-                "1jyxacyxdx6mxbkfw99jz59dzvcd9k17rq01a7xvn1dr6wl87hg7"))
+                "1jyxacyxdx6mxbkfw99jz59dzvcd9k17rq01a7xvn1dr6wl87hg7"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-der-0.8.0
   (crate-source "der" "0.8.0"
@@ -1108,7 +1125,6 @@
                 "0knfikii29761g22pwfrb8d0nqpbgw77sni9h2224haisyaams63"))
 
 (define rust-dirs-sys-0.5.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "dirs-sys" "0.5.0"
                 "1aqzpgq6ampza6v012gm2dppx9k35cdycbj54808ksbys9k366p0"))
 
@@ -1146,11 +1162,13 @@
 
 (define rust-ed25519-2.2.3
   (crate-source "ed25519" "2.2.3"
-                "0lydzdf26zbn82g7xfczcac9d7mzm3qgx934ijjrd5hjpjx32m8i"))
+                "0lydzdf26zbn82g7xfczcac9d7mzm3qgx934ijjrd5hjpjx32m8i"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-ed25519-dalek-2.2.0
   (crate-source "ed25519-dalek" "2.2.0"
-                "1agcwij1z687hg26ngzwhnmpz29b2w56m8z1ap3pvrnfh709drvh"))
+                "1agcwij1z687hg26ngzwhnmpz29b2w56m8z1ap3pvrnfh709drvh"
+                #:snippet '(for-each delete-file-recursively '("docs" "tests"))))
 
 (define rust-either-1.13.0
   (crate-source "either" "1.13.0"
@@ -1162,7 +1180,8 @@
 
 (define rust-elliptic-curve-0.13.8
   (crate-source "elliptic-curve" "0.13.8"
-                "0ixx4brgnzi61z29r3g1606nh2za88hzyz8c5r3p6ydzhqq09rmm"))
+                "0ixx4brgnzi61z29r3g1606nh2za88hzyz8c5r3p6ydzhqq09rmm"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-encode-unicode-1.0.0
   (crate-source "encode_unicode" "1.0.0"
@@ -1314,7 +1333,8 @@
 
 (define rust-fdeflate-0.3.7
   (crate-source "fdeflate" "0.3.7"
-                "130ga18vyxbb5idbgi07njymdaavvk6j08yh1dfarm294ssm6s0y"))
+                "130ga18vyxbb5idbgi07njymdaavvk6j08yh1dfarm294ssm6s0y"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-fdlimit-0.3.0
   (crate-source "fdlimit" "0.3.0"
@@ -1322,7 +1342,8 @@
 
 (define rust-fern-0.7.1
   (crate-source "fern" "0.7.1"
-                "0a9v59vcq2fgd6bwgbfl7q6b0zzgxn85y6g384z728wvf1gih5j3"))
+                "0a9v59vcq2fgd6bwgbfl7q6b0zzgxn85y6g384z728wvf1gih5j3"
+                #:snippet '(delete-file-recursively "examples")))
 
 (define rust-ff-0.13.1
   (crate-source "ff" "0.13.1"
@@ -1366,15 +1387,18 @@
 
 (define rust-flate2-1.1.5
   (crate-source "flate2" "1.1.5"
-                "1yrvxgxyg7mzksmmcd9i7vc3023kbv3zhdsf8mkjm8c5ivfkxqxz"))
+                "1yrvxgxyg7mzksmmcd9i7vc3023kbv3zhdsf8mkjm8c5ivfkxqxz"
+                #:snippet '(for-each delete-file-recursively '("examples" "tests"))))
 
 (define rust-flate2-1.1.8
   (crate-source "flate2" "1.1.8"
-                "0sgkq8z9ldz06qxl704sm9akfy2r70zp1ixi4mghl2cqbd3dcxdk"))
+                "0sgkq8z9ldz06qxl704sm9akfy2r70zp1ixi4mghl2cqbd3dcxdk"
+                #:snippet '(for-each delete-file-recursively '("examples" "tests"))))
 
 (define rust-flate2-1.1.9
   (crate-source "flate2" "1.1.9"
-                "0g2pb7cxnzcbzrj8bw4v6gpqqp21aycmf6d84rzb6j748qkvlgw4"))
+                "0g2pb7cxnzcbzrj8bw4v6gpqqp21aycmf6d84rzb6j748qkvlgw4"
+                #:snippet '(for-each delete-file-recursively '("examples" "tests"))))
 
 (define rust-flexi-logger-0.31.8
   (crate-source "flexi_logger" "0.31.8"
@@ -1402,7 +1426,8 @@
 
 (define rust-fontdb-0.23.0
   (crate-source "fontdb" "0.23.0"
-                "0199vry9x8zn9ix4x4rqvv53dy2ryhy68l53jwr580hj7ndphzj5"))
+                "0199vry9x8zn9ix4x4rqvv53dy2ryhy68l53jwr580hj7ndphzj5"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-form-urlencoded-1.2.2
   (crate-source "form_urlencoded" "1.2.2"
@@ -1413,7 +1438,6 @@
                 "075i25z70j2mz9r7i9p9r521y8xdj81q7skslyb7zhqnnw33fw22"))
 
 (define rust-fsevent-sys-4.1.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "fsevent-sys" "4.1.0"
                 "1liz67v8b0gcs8r31vxkvm2jzgl9p14i78yfqx81c8sdv817mvkn"))
 
@@ -1843,11 +1867,13 @@
 
 (define rust-hkdf-0.12.4
   (crate-source "hkdf" "0.12.4"
-                "1xxxzcarz151p1b858yn5skmhyrvn8fs4ivx5km3i1kjmnr8wpvv"))
+                "1xxxzcarz151p1b858yn5skmhyrvn8fs4ivx5km3i1kjmnr8wpvv"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-hmac-0.12.1
   (crate-source "hmac" "0.12.1"
-                "0pmbr069sfg76z7wsssfk5ddcqd9ncp79fyz6zcm6yn115yc6jbc"))
+                "0pmbr069sfg76z7wsssfk5ddcqd9ncp79fyz6zcm6yn115yc6jbc"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-home-0.5.11
   (crate-source "home" "0.5.11"
@@ -2054,7 +2080,6 @@
                 "1wq8m657rl085cg59p38sc5y62xy9yhhpvxbkd7n1awi4zzwqzgk"))
 
 (define rust-inotify-sys-0.1.5
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "inotify-sys" "0.1.5"
                 "1syhjgvkram88my04kv03s0zwa66mdwa5v7ddja3pzwvx2sh4p70"))
 
@@ -2136,7 +2161,8 @@
 
 (define rust-jiff-tzdb-0.1.5
   (crate-source "jiff-tzdb" "0.1.5"
-                "1hm5xn3q092zac6apjy4492ddid473mwa0d64z5f5f95yyzix5v8"))
+                "1hm5xn3q092zac6apjy4492ddid473mwa0d64z5f5f95yyzix5v8"
+                #:snippet '(delete-file "concatenated-zoneinfo.dat")))
 
 (define rust-jiff-tzdb-platform-0.1.3
   (crate-source "jiff-tzdb-platform" "0.1.3"
@@ -2147,22 +2173,18 @@
                 "0cwx0fllqzdycqn4d6nb277qx5qwnmjdxdl0lxkkwssx77j3vyws"))
 
 (define rust-js-sys-0.3.77
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "js-sys" "0.3.77"
                 "13x2qcky5l22z4xgivi59xhjjx4kxir1zg7gcj0f1ijzd4yg7yhw"))
 
 (define rust-js-sys-0.3.83
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "js-sys" "0.3.83"
                 "1n71vpxrzclly0530lwkcsx6mg73lipam2ak3rr1ypzmqw4kfjj6"))
 
 (define rust-js-sys-0.3.85
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "js-sys" "0.3.85"
                 "1csmb42fxjmzjdgc790bgw77sf1cb9ydm5rdsnh5qj4miszjx54c"))
 
 (define rust-js-sys-0.3.91
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "js-sys" "0.3.91"
                 "171rzgq33wc1nxkgnvhlqqwwnrifs13mg3jjpjj5nf1z0yvib5xl"))
 
@@ -2175,7 +2197,6 @@
                 "0sjrsnza8zxr1zfpv6sa0zapd54kx9wlijrz9apqvs6wsw303hza"))
 
 (define rust-kqueue-sys-1.0.4
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "kqueue-sys" "1.0.4"
                 "12w3wi90y4kwis4k9g6fp0kqjdmc6l00j16g8mgbhac7vbzjb5pd"))
 
@@ -2272,27 +2293,29 @@
                 "0d6hmni134258w9is81kvqxbvrg9z9xi4d8fwjwzcq6qg67dbpws"))
 
 (define rust-libfuzzer-sys-0.4.12
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "libfuzzer-sys" "0.4.12"
-                "13ghagfsynmqda1pkpalila6kf0llqxh3214ynzi5knqgldnhapi"))
+                "13ghagfsynmqda1pkpalila6kf0llqxh3214ynzi5knqgldnhapi"
+                #:snippet '(delete-file-recursively "libfuzzer")))
 
 (define rust-libfuzzer-sys-0.4.9
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "libfuzzer-sys" "0.4.9"
-                "0xfwg8shqvysl2bma2lyfcswbbdljajphflp795diwhc80nzay6g"))
+                "0xfwg8shqvysl2bma2lyfcswbbdljajphflp795diwhc80nzay6g"
+                #:snippet '(delete-file-recursively "libfuzzer")))
 
 (define rust-libgit2-sys-0.18.3+1.9.2
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "libgit2-sys" "0.18.3+1.9.2"
-                "11rlbyihj3k35mnkxxz4yvsnlx33a4r9srl66c5vp08pp72arcy9"))
+                "11rlbyihj3k35mnkxxz4yvsnlx33a4r9srl66c5vp08pp72arcy9"
+                #:snippet '(delete-file-recursively "libgit2")))
 
 (define rust-libloading-0.7.4
   (crate-source "libloading" "0.7.4"
-                "17wbccnjvhjd9ibh019xcd8kjvqws8lqgq86lqkpbgig7gyq0wxn"))
+                "17wbccnjvhjd9ibh019xcd8kjvqws8lqgq86lqkpbgig7gyq0wxn"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-libloading-0.8.9
   (crate-source "libloading" "0.8.9"
-                "0mfwxwjwi2cf0plxcd685yxzavlslz7xirss3b9cbrzyk4hv1i6p"))
+                "0mfwxwjwi2cf0plxcd685yxzavlslz7xirss3b9cbrzyk4hv1i6p"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-libm-0.2.15
   (crate-source "libm" "0.2.15"
@@ -2303,14 +2326,30 @@
                 "10brh0a3qjmbzkr5mf5xqi887nhs5y9layvnki89ykz9xb1wxlmn"))
 
 (define rust-libmimalloc-sys-0.1.44
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "libmimalloc-sys" "0.1.44"
-                "0w4q14nfpvwa8q4ygz72syd1cv3rj4nmhz1mqxmzr7gj43n4yzv6"))
+                "0w4q14nfpvwa8q4ygz72syd1cv3rj4nmhz1mqxmzr7gj43n4yzv6"
+                #:snippet
+                '(begin
+                   (delete-file-recursively "c_src")
+                   (delete-file "build.rs")
+                   (with-output-to-file "build.rs"
+                     (lambda _
+                       (format #t "fn main() {~@
+                        println!(\"cargo:rustc-link-lib=mimalloc\");~@
+                        }~%"))))))
 
 (define rust-libnghttp2-sys-0.1.11+1.64.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "libnghttp2-sys" "0.1.11+1.64.0"
-                "1i0klzhn5s5y2v0am948qrk2wj7sfzakknhrf7xcyrviibj28v0v"))
+                "1i0klzhn5s5y2v0am948qrk2wj7sfzakknhrf7xcyrviibj28v0v"
+                #:snippet
+                '(begin
+                   (delete-file-recursively "nghttp2")
+                   (delete-file "build.rs")
+                   (with-output-to-file "build.rs"
+                     (lambda _
+                       (format #t "fn main() {~@
+                        println!(\"cargo:rustc-link-lib=nghttp2\");~@
+                        }~%"))))))
 
 (define rust-libredox-0.1.10
   (crate-source "libredox" "0.1.10"
@@ -2321,19 +2360,23 @@
                 "02p3pxlqf54znf1jhiyyjs0i4caf8ckrd5l8ygs4i6ba3nfy6i0p"))
 
 (define rust-libsqlite3-sys-0.30.1
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "libsqlite3-sys" "0.30.1"
-                "0jcikvgbj84xc7ikdmpc8m4y5lyqgrb9aqblphwk67kv95xgp69f"))
+                "0jcikvgbj84xc7ikdmpc8m4y5lyqgrb9aqblphwk67kv95xgp69f"
+                #:snippet
+                '(for-each delete-file
+                           (append
+                            (find-files "sqlcipher" "\\.(c|h)$")
+                            (find-files "sqlite3" "\\.(c|h)$")))))
 
 (define rust-libssh2-sys-0.3.1
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "libssh2-sys" "0.3.1"
-                "1f8i31h3666rl6sq7v64ajdq03hmylkh6c1vaf9828aaml2ly3i2"))
+                "1f8i31h3666rl6sq7v64ajdq03hmylkh6c1vaf9828aaml2ly3i2"
+                #:snippet '(delete-file-recursively "libssh2")))
 
 (define rust-libz-sys-1.1.23
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "libz-sys" "1.1.23"
-                "1xy0l46gmhfyk28r9pm7njl0h7dh8l2vpiqw67kn043pyfxiil8m"))
+                "1xy0l46gmhfyk28r9pm7njl0h7dh8l2vpiqw67kn043pyfxiil8m"
+                #:snippet '(for-each delete-file-recursively '("src/zlib" "src/zlib-ng"))))
 
 (define rust-line-clipping-0.3.5
   (crate-source "line-clipping" "0.3.5"
@@ -2344,17 +2387,14 @@
                 "03vpgw7x507g524nx5i1jf5dl8k3kv0fzg8v3ip6qqwbpkqww5q7"))
 
 (define rust-linux-raw-sys-0.11.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "linux-raw-sys" "0.11.0"
                 "0fghx0nn8nvbz5yzgizfcwd6ap2pislp68j8c1bwyr6sacxkq7fz"))
 
 (define rust-linux-raw-sys-0.12.1
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "linux-raw-sys" "0.12.1"
                 "0lwasljrqxjjfk9l2j8lyib1babh2qjlnhylqzl01nihw14nk9ij"))
 
 (define rust-linux-raw-sys-0.4.15
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "linux-raw-sys" "0.4.15"
                 "1aq7r2g7786hyxhv40spzf2nhag5xbw2axxc1k8z5k1dsgdm4v6j"))
 
@@ -2403,12 +2443,10 @@
                 "18aym1qfgyaf9f9504yz911gssck5rv190izzr3hdqbal12gssy6"))
 
 (define rust-lua-src-550.0.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "lua-src" "550.0.0"
                 "1yx40j02a0835z2q95iz7r1n7l97va43l022ryywj1k8w65dqdp8"))
 
 (define rust-luajit-src-210.6.6+707c12b
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "luajit-src" "210.6.6+707c12b"
                 "159jlsf39jv6957rfhrxlv8sbmyhvdjwfnvzmqk0ag85shjwjv58"))
 
@@ -2438,7 +2476,8 @@
 
 (define rust-md-5-0.10.6
   (crate-source "md-5" "0.10.6"
-                "1kvq5rnpm4fzwmyv5nmnxygdhhb2369888a06gdc9pxyrzh7x7nq"))
+                "1kvq5rnpm4fzwmyv5nmnxygdhhb2369888a06gdc9pxyrzh7x7nq"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-md5-0.7.0
   (crate-source "md5" "0.7.0"
@@ -2446,7 +2485,8 @@
 
 (define rust-memchr-2.7.4
   (crate-source "memchr" "2.7.4"
-                "18z32bhxrax0fnjikv475z7ii718hq457qwmaryixfxsl2qrmjkq"))
+                "18z32bhxrax0fnjikv475z7ii718hq457qwmaryixfxsl2qrmjkq"
+                #:snippet '(delete-file-recursively "src/tests")))
 
 (define rust-memchr-2.7.6
   (crate-source "memchr" "2.7.6"
@@ -2513,7 +2553,6 @@
                 "1cnfvd2pbiwj56xc0zggld7jhjqxgklm0cjl1fsv6kjca7gdsns6"))
 
 (define rust-mlua-sys-0.10.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "mlua-sys" "0.10.0"
                 "1j6zqgr8agiv21gfqflxnjr9xcx35ym91za9wbn2f0jqqxzkl70g"))
 
@@ -2543,11 +2582,13 @@
 
 (define rust-nix-0.28.0
   (crate-source "nix" "0.28.0"
-                "1r0rylax4ycx3iqakwjvaa178jrrwiiwghcw95ndzy72zk25c8db"))
+                "1r0rylax4ycx3iqakwjvaa178jrrwiiwghcw95ndzy72zk25c8db"
+                #:snippet '(delete-file-recursively "test")))
 
 (define rust-nix-0.29.0
   (crate-source "nix" "0.29.0"
-                "0ikvn7s9r2lrfdm3mx1h7nbfjvcc6s9vxdzw7j5xfkd2qdnp9qki"))
+                "0ikvn7s9r2lrfdm3mx1h7nbfjvcc6s9vxdzw7j5xfkd2qdnp9qki"
+                #:snippet '(delete-file-recursively "test")))
 
 (define rust-nix-0.30.1
   (crate-source "nix" "0.30.1"
@@ -2598,14 +2639,14 @@
                 "1m1rq0cp02hk31z7jsn2inqcpy9a1j8gfvxcqm32c74jji6ayqjj"))
 
 (define rust-nucleo-0.5.0.4a5b53c
-  sources:rust-nucleo-for-television)
+  package:rust-nucleo-for-television)
 
 (define rust-nucleo-matcher-0.3.1
   (crate-source "nucleo-matcher" "0.3.1"
                 "11dc5kfin1n561qdcg0x9aflvw876a8vldmqjhs5l6ixfcwgacxz"))
 
 (define rust-nucleo-matcher-0.3.1.4a5b53c
-  sources:rust-nucleo-for-television)
+  package:rust-nucleo-for-television)
 
 (define rust-num-bigint-0.4.6
   (crate-source "num-bigint" "0.4.6"
@@ -2740,9 +2781,9 @@
                 "1w63vbzamn2v9jpnlj3wkglapqss0fcvhhd8pqafzkis8iirqsrk"))
 
 (define rust-onig-sys-69.9.1
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "onig_sys" "69.9.1"
-                "1p17cxzqnpqzpzamh7aqwpagxlnbhzs6myxw4dgz2v9xxxp6ry67"))
+                "1p17cxzqnpqzpzamh7aqwpagxlnbhzs6myxw4dgz2v9xxxp6ry67"
+                #:snippet '(delete-file-recursively "oniguruma")))
 
 (define rust-oorandom-11.1.5
   (crate-source "oorandom" "11.1.5"
@@ -2760,15 +2801,22 @@
   (crate-source "openssl-probe" "0.1.6"
                 "0bl52x55laalqb707k009h8kfawliwp992rlsvkzy49n47p2fpnh"))
 
-(define rust-openssl-src-300.5.5+3.5.5
-  ;; TODO REVIEW: Check bundled sources.
-  (crate-source "openssl-src" "300.5.5+3.5.5"
-                "02gpasd6j7iv0pw8jxzvqpn993njy1jsgl2gjfkrfdg06gaqf5rz"))
+(define rust-openssl-src-300.5.5+3.5.5 #f)
 
 (define rust-openssl-sys-0.9.111
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "openssl-sys" "0.9.111"
-                "08f3mpsabivfi3fd0qv9231qidqy68lr8a4qi32y6xda43av5jl2"))
+                "08f3mpsabivfi3fd0qv9231qidqy68lr8a4qi32y6xda43av5jl2"
+                #:snippet
+                #~(begin
+                    ;; Remove dependency on boringssl and vendor openssl source.
+                    (substitute* "Cargo.toml.orig"
+                      (("vendored = .*") "vendored = []\n")
+                      ((".*bssl.*") "")
+                      ((".*openssl-src.*") "")
+                      ;; Allow any version of bindgen.
+                      (("(bindgen = \\{ version =) \".*\"," all bindgen)
+                       (string-append bindgen "\"*\",")))
+                    (copy-file "Cargo.toml.orig" "Cargo.toml"))))
 
 (define rust-option-ext-0.2.0
   (crate-source "option-ext" "0.2.0"
@@ -2792,15 +2840,18 @@
 
 (define rust-p256-0.13.2
   (crate-source "p256" "0.13.2"
-                "0jyd3c3k239ybs59ixpnl7dqkmm072fr1js8kh7ldx58bzc3m1n9"))
+                "0jyd3c3k239ybs59ixpnl7dqkmm072fr1js8kh7ldx58bzc3m1n9"
+                #:snippet '(for-each delete-file-recursively '("src/test_vectors" "tests"))))
 
 (define rust-p384-0.13.1
   (crate-source "p384" "0.13.1"
-                "1dnnp133mbpp72mfss3fhm8wx3yp3p3abdhlix27v92j19kz2hpy"))
+                "1dnnp133mbpp72mfss3fhm8wx3yp3p3abdhlix27v92j19kz2hpy"
+                #:snippet '(delete-file-recursively "src/test_vectors")))
 
 (define rust-p521-0.13.3
   (crate-source "p521" "0.13.3"
-                "1cl5y2aypa1vxg181a0na3abndz1981pfdp2zkyml88z3wbf5j8g"))
+                "1cl5y2aypa1vxg181a0na3abndz1981pfdp2zkyml88z3wbf5j8g"
+                #:snippet '(delete-file-recursively "src/test_vectors")))
 
 (define rust-page-size-0.6.0
   (crate-source "page_size" "0.6.0"
@@ -2852,7 +2903,8 @@
 
 (define rust-pem-rfc7468-0.7.0
   (crate-source "pem-rfc7468" "0.7.0"
-                "04l4852scl4zdva31c1z6jafbak0ni5pi0j38ml108zwzjdrrcw8"))
+                "04l4852scl4zdva31c1z6jafbak0ni5pi0j38ml108zwzjdrrcw8"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-pem-rfc7468-1.0.0
   (crate-source "pem-rfc7468" "1.0.0"
@@ -2960,7 +3012,8 @@
 
 (define rust-pkcs8-0.10.2
   (crate-source "pkcs8" "0.10.2"
-                "1dx7w21gvn07azszgqd3ryjhyphsrjrmq5mmz1fbxkj5g0vv4l7r"))
+                "1dx7w21gvn07azszgqd3ryjhyphsrjrmq5mmz1fbxkj5g0vv4l7r"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-pkcs8-0.11.0-rc.11
   (crate-source "pkcs8" "0.11.0-rc.11"
@@ -3008,7 +3061,8 @@
 
 (define rust-poly1305-0.8.0
   (crate-source "poly1305" "0.8.0"
-                "1grs77skh7d8vi61ji44i8gpzs3r9x7vay50i6cg8baxfa8bsnc1"))
+                "1grs77skh7d8vi61ji44i8gpzs3r9x7vay50i6cg8baxfa8bsnc1"
+                #:snippet '(delete-file-recursively "src/fuzz")))
 
 (define rust-polyval-0.6.2
   (crate-source "polyval" "0.6.2"
@@ -3056,7 +3110,8 @@
 
 (define rust-pretty-assertions-1.4.1
   (crate-source "pretty_assertions" "1.4.1"
-                "0v8iq35ca4rw3rza5is3wjxwsf88303ivys07anc5yviybi31q9s"))
+                "0v8iq35ca4rw3rza5is3wjxwsf88303ivys07anc5yviybi31q9s"
+                #:snippet '(delete-file-recursively "examples")))
 
 (define rust-prettyplease-0.2.37
   (crate-source "prettyplease" "0.2.37"
@@ -3116,7 +3171,8 @@
 
 (define rust-psm-0.1.28
   (crate-source "psm" "0.1.28"
-                "00ad2j9vbsy79civwnc86wylgibpfckjzi8vhp1gvnmpqgnjy7yi"))
+                "00ad2j9vbsy79civwnc86wylgibpfckjzi8vhp1gvnmpqgnjy7yi"
+                #:snippet '(delete-file "src/arch/wasm32.o")))
 
 (define rust-ptr-meta-0.3.1
   (crate-source "ptr_meta" "0.3.1"
@@ -3148,7 +3204,8 @@
 
 (define rust-qoi-0.4.1
   (crate-source "qoi" "0.4.1"
-                "00c0wkb112annn2wl72ixyd78mf56p4lxkhlmsggx65l3v3n8vbz"))
+                "00c0wkb112annn2wl72ixyd78mf56p4lxkhlmsggx65l3v3n8vbz"
+                #:snippet '(delete-file-recursively "doc")))
 
 (define rust-quantette-0.5.1
   (crate-source "quantette" "0.5.1"
@@ -3439,10 +3496,12 @@
                 "1i0c55whln68zs6f5qqrkbg1mzai0p3qk1mwkwzdgr9i3dw4pcs7"))
 
 (define rust-ring-0.16.20
+  ;; TODO REVIEW: Check bundled sources.
   (crate-source "ring" "0.16.20"
                 "1z682xp7v38ayq9g9nkbhhfpj6ygralmlx7wdmsfv8rnw99cylrh"))
 
 (define rust-ring-0.17.14
+  ;; TODO REVIEW: Check bundled sources.
   (crate-source "ring" "0.17.14"
                 "1dw32gv19ccq4hsx3ribhpdzri1vnrlcfqb2vj41xn4l49n9ws54"))
 
@@ -3556,7 +3615,8 @@
 
 (define rust-rustls-pemfile-1.0.4
   (crate-source "rustls-pemfile" "1.0.4"
-                "1324n5bcns0rnw6vywr5agff3rwfvzphi7rmbyzwnv6glkhclx0w"))
+                "1324n5bcns0rnw6vywr5agff3rwfvzphi7rmbyzwnv6glkhclx0w"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-rustls-pki-types-1.13.1
   (crate-source "rustls-pki-types" "1.13.1"
@@ -3624,7 +3684,8 @@
 
 (define rust-schannel-0.1.28
   (crate-source "schannel" "0.1.28"
-                "1qb6s5gyxfz2inz753a4z3mc1d266mwvz0c5w7ppd3h44swq27c9"))
+                "1qb6s5gyxfz2inz753a4z3mc1d266mwvz0c5w7ppd3h44swq27c9"
+                #:snippet '(delete-file-recursively "test")))
 
 (define rust-schemars-0.9.0
   (crate-source "schemars" "0.9.0"
@@ -3648,18 +3709,19 @@
 
 (define rust-sct-0.7.1
   (crate-source "sct" "0.7.1"
-                "056lmi2xkzdg1dbai6ha3n57s18cbip4pnmpdhyljli3m99n216s"))
+                "056lmi2xkzdg1dbai6ha3n57s18cbip4pnmpdhyljli3m99n216s"
+                #:snippet '(delete-file-recursively "src/testdata")))
 
 (define rust-sec1-0.7.3
   (crate-source "sec1" "0.7.3"
-                "1p273j8c87pid6a1iyyc7vxbvifrw55wbxgr0dh3l8vnbxb7msfk"))
+                "1p273j8c87pid6a1iyyc7vxbvifrw55wbxgr0dh3l8vnbxb7msfk"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-security-framework-2.11.1
   (crate-source "security-framework" "2.11.1"
                 "00ldclwx78dm61v7wkach9lcx76awlrv0fdgjdwch4dmy12j4yw9"))
 
 (define rust-security-framework-sys-2.15.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "security-framework-sys" "2.15.0"
                 "1h6mijxnfrwvl1y4dzwn3m877j6dqp9qn3g37i954j5czazhq7yc"))
 
@@ -3745,7 +3807,8 @@
 
 (define rust-sha1-0.10.6
   (crate-source "sha1" "0.10.6"
-                "1fnnxlfg08xhkmwf2ahv634as30l1i3xhlhkvxflmasi5nd85gz3"))
+                "1fnnxlfg08xhkmwf2ahv634as30l1i3xhlhkvxflmasi5nd85gz3"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-sha1-0.11.0-rc.5
   (crate-source "sha1" "0.11.0-rc.5"
@@ -3753,11 +3816,13 @@
 
 (define rust-sha1-checked-0.10.0
   (crate-source "sha1-checked" "0.10.0"
-                "08s4h1drgwxzfn1mk11rn0r9i0rbjra1m0l2c0fbngij1jn9kxc9"))
+                "08s4h1drgwxzfn1mk11rn0r9i0rbjra1m0l2c0fbngij1jn9kxc9"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-sha2-0.10.9
   (crate-source "sha2" "0.10.9"
-                "10xjj843v31ghsksd9sl9y12qfc48157j1xpb8v1ml39jy0psl57"))
+                "10xjj843v31ghsksd9sl9y12qfc48157j1xpb8v1ml39jy0psl57"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-sha2-0.11.0-rc.5
   (crate-source "sha2" "0.11.0-rc.5"
@@ -3896,7 +3961,7 @@
                 "0jp747vc68cin4iym59rwjyw68ss1ba5kh7flbca9pwz119p2cgb"))
 
 (define rust-snmalloc-sys-0.3.8
-  ;; TODO REVIEW: Check bundled sources.
+  ;; TODO: Unbundle snmalloc.
   (crate-source "snmalloc-sys" "0.3.8"
                 "1sjrwpk9x2343l5kdvfhpxp23rgjj6qnqinadk1ppdrbsd9ylpq6"))
 
@@ -3934,11 +3999,13 @@
 
 (define rust-spki-0.7.3
   (crate-source "spki" "0.7.3"
-                "17fj8k5fmx4w9mp27l970clrh5qa7r5sjdvbsln987xhb34dc7nr"))
+                "17fj8k5fmx4w9mp27l970clrh5qa7r5sjdvbsln987xhb34dc7nr"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-spki-0.8.0-rc.4
   (crate-source "spki" "0.8.0-rc.4"
-                "105a9nac2gaas5gljjnxqxl2nmz1800l8d7cg0cnkl2fyf4gzblb"))
+                "105a9nac2gaas5gljjnxqxl2nmz1800l8d7cg0cnkl2fyf4gzblb"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-ssh-cipher-0.2.0
   (crate-source "ssh-cipher" "0.2.0"
@@ -3961,29 +4028,29 @@
                 "0gsl6xmw10gvn3zs1rv99laj5ig7ylffnh71f9l34js4nr4r7sx2"))
 
 (define rust-steel-core-0.8.2.5587687
-  sources:rust-steel-for-any)
+  package:rust-steel-for-any)
 
 (define rust-steel-derive-0.8.2.5587687
-  sources:rust-steel-for-any)
+  package:rust-steel-for-any)
 
 (define rust-steel-doc-0.8.2.5587687
-  sources:rust-steel-for-any)
+  package:rust-steel-for-any)
 
 (define rust-steel-gen-0.8.2.5587687
-  sources:rust-steel-for-any)
+  package:rust-steel-for-any)
 
 (define rust-steel-imbl-7.1.0
   (crate-source "steel-imbl" "7.1.0"
                 "07fif1skvjihwfqi4j74bl8bjk3jqr0hfb19pqzgcx4iaswkipzr"))
 
 (define rust-steel-parser-0.8.2.5587687
-  sources:rust-steel-for-any)
+  package:rust-steel-for-any)
 
 (define rust-steel-quickscope-0.3.2.5587687
-  sources:rust-steel-for-any)
+  package:rust-steel-for-any)
 
 (define rust-steel-rc-0.8.2.5587687
-  sources:rust-steel-for-any)
+  package:rust-steel-for-any)
 
 (define rust-str-indices-0.4.4
   (crate-source "str_indices" "0.4.4"
@@ -4053,9 +4120,7 @@
   (crate-source "synstructure" "0.13.2"
                 "1lh9lx3r3jb18f8sbj29am5hm9jymvbwh6jb1izsnnxgvgrp12kj"))
 
-(define rust-syntect-5.3.0
-  (crate-source "syntect" "5.3.0"
-                "09f9j0hlsz5zmc0fkjdp64sjnyzcvp86pvxfk51p19cmbp04asv5"))
+(define rust-syntect-5.3.0 guix:package:rust-syntect-5.3)
 
 (define rust-sys-info-0.9.1
   (crate-source "sys-info" "0.9.1"
@@ -4099,7 +4164,8 @@
 
 (define rust-terminfo-0.9.0
   (crate-source "terminfo" "0.9.0"
-                "0qp6rrzkxcg08vjzsim2bw7mid3vi29mizrg70dzbycj0q7q3snl"))
+                "0qp6rrzkxcg08vjzsim2bw7mid3vi29mizrg70dzbycj0q7q3snl"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-termini-1.0.0
   (crate-source "termini" "1.0.0"
@@ -4175,13 +4241,14 @@
 
 (define rust-tiff-0.10.3
   (crate-source "tiff" "0.10.3"
-                "0vrkdk9cdk07rh7iifcxpn6m8zv3wz695mizhr8rb3gfgzg0b5mg"))
+                "0vrkdk9cdk07rh7iifcxpn6m8zv3wz695mizhr8rb3gfgzg0b5mg"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "tikv-jemalloc-sys"
                 "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
-                "0frahmfl05hppiy1sz9g14qb5jv2q4wr323d83xcx8l6mfrab2nd"))
+                "0frahmfl05hppiy1sz9g14qb5jv2q4wr323d83xcx8l6mfrab2nd"
+                #:snippet '(delete-file-recursively "jemalloc")))
 
 (define rust-tikv-jemallocator-0.6.1
   (crate-source "tikv-jemallocator" "0.6.1"
@@ -4397,7 +4464,8 @@
 
 (define rust-ttf-parser-0.25.1
   (crate-source "ttf-parser" "0.25.1"
-                "0cbgqglcwwjg3hirwq6xlza54w04mb5x02kf7zx4hrw50xmr1pyj"))
+                "0cbgqglcwwjg3hirwq6xlza54w04mb5x02kf7zx4hrw50xmr1pyj"
+                #:snippet '(for-each delete-file-recursively '("examples" "tests" "testing-tools"))))
 
 (define rust-tungstenite-0.18.0
   (crate-source "tungstenite" "0.18.0"
@@ -4469,7 +4537,8 @@
 
 (define rust-unicode-ident-1.0.22
   (crate-source "unicode-ident" "1.0.22"
-                "1x8xrz17vqi6qmkkcqr8cyf0an76ig7390j9cnqnk47zyv2gf4lk"))
+                "1x8xrz17vqi6qmkkcqr8cyf0an76ig7390j9cnqnk47zyv2gf4lk"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-unicode-ident-1.0.23
   (crate-source "unicode-ident" "1.0.23"
@@ -4541,7 +4610,8 @@
 
 (define rust-untrusted-0.9.0
   (crate-source "untrusted" "0.9.0"
-                "1ha7ib98vkc538x0z60gfn0fc5whqdd85mb87dvisdcaifi6vjwf"))
+                "1ha7ib98vkc538x0z60gfn0fc5whqdd85mb87dvisdcaifi6vjwf"
+                #:snippet '(delete-file-recursively "mk")))
 
 (define rust-ureq-2.12.1
   (crate-source "ureq" "2.12.1"
@@ -4605,7 +4675,8 @@
 
 (define rust-vcpkg-0.2.15
   (crate-source "vcpkg" "0.2.15"
-                "09i4nf5y8lig6xgj3f7fyrvzd3nlaw4znrihw8psidvv5yk4xkdc"))
+                "09i4nf5y8lig6xgj3f7fyrvzd3nlaw4znrihw8psidvv5yk4xkdc"
+                #:snippet '(delete-file-recursively "test-data")))
 
 (define rust-vergen-9.1.0
   (crate-source "vergen" "9.1.0"
@@ -4637,7 +4708,8 @@
 
 (define rust-vte-0.15.0
   (crate-source "vte" "0.15.0"
-                "1g9xgnw7q7zdwgfqa6zfcfsp92wn0j0h13kzsqy0dq3c80c414m5"))
+                "1g9xgnw7q7zdwgfqa6zfcfsp92wn0j0h13kzsqy0dq3c80c414m5"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-vtparse-0.6.2
   (crate-source "vtparse" "0.6.2"
@@ -4653,7 +4725,8 @@
 
 (define rust-walkdir-2.5.0
   (crate-source "walkdir" "2.5.0"
-                "0jsy7a710qv8gld5957ybrnc07gavppp963gs32xk4ag8130jy99"))
+                "0jsy7a710qv8gld5957ybrnc07gavppp963gs32xk4ag8130jy99"
+                #:snippet '(for-each delete-file-recursively '("compare" "src/tests"))))
 
 (define rust-want-0.3.1
   (crate-source "want" "0.3.1"
@@ -4772,35 +4845,36 @@
                 "0ja5zqr1bp5z8wv928y670frnxlj71v6x75g3sg6d6iyaallsgrj"))
 
 (define rust-web-sys-0.3.83
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "web-sys" "0.3.83"
                 "1b1pw450ig62xr0cy1wfjlbahvmi725jl64d150j0hacfy6q4clv"))
 
 (define rust-web-sys-0.3.85
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "web-sys" "0.3.85"
                 "1645c202gyw21m6kxw4ya81vrapl40hlb8m9iqhjj8fra7jk4bii"))
 
 (define rust-web-sys-0.3.91
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "web-sys" "0.3.91"
                 "1y91r8f4dy4iqgrr03swdzqffz6wmllrgninp8kgpaq4n5xs2jw5"))
 
 (define rust-webpki-0.22.4
   (crate-source "webpki" "0.22.4"
-                "0lwv7jdlcqjjqqhxcrapnyk5bz4lvr12q444b50gzl3krsjswqzd"))
+                "0lwv7jdlcqjjqqhxcrapnyk5bz4lvr12q444b50gzl3krsjswqzd"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-webpki-roots-0.26.11
   (crate-source "webpki-roots" "0.26.11"
-                "1agpayg5zzf7m1a01q30jahlgmn5nwggbabdhq0in008pf5c66sj"))
+                "1agpayg5zzf7m1a01q30jahlgmn5nwggbabdhq0in008pf5c66sj"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-webpki-roots-1.0.4
   (crate-source "webpki-roots" "1.0.4"
-                "07jp2zgj3hjb60m1nwrasixdwazmzhh9y4bryy66wz6457q8x1xj"))
+                "07jp2zgj3hjb60m1nwrasixdwazmzhh9y4bryy66wz6457q8x1xj"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-webpki-roots-1.0.6
   (crate-source "webpki-roots" "1.0.6"
-                "1v8brkarm4spqkjs6y5b67xixnz4zlg33d1wwxigz4rr0qyazkr2"))
+                "1v8brkarm4spqkjs6y5b67xixnz4zlg33d1wwxigz4rr0qyazkr2"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-weezl-0.1.12
   (crate-source "weezl" "0.1.12"
@@ -4852,7 +4926,8 @@
 
 (define rust-winapi-i686-pc-windows-gnu-0.4.0
   (crate-source "winapi-i686-pc-windows-gnu" "0.4.0"
-                "1dmpa6mvcvzz16zg6d5vrfy4bxgg541wxrcip7cnshi06v38ffxc"))
+                "1dmpa6mvcvzz16zg6d5vrfy4bxgg541wxrcip7cnshi06v38ffxc"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-winapi-util-0.1.11
   (crate-source "winapi-util" "0.1.11"
@@ -4864,7 +4939,8 @@
 
 (define rust-winapi-x86-64-pc-windows-gnu-0.4.0
   (crate-source "winapi-x86_64-pc-windows-gnu" "0.4.0"
-                "0gqq64czqb64kskjryj8isp62m2sgvx25yyj3kpc2myh85w24bki"))
+                "0gqq64czqb64kskjryj8isp62m2sgvx25yyj3kpc2myh85w24bki"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-0.56.0
   (crate-source "windows" "0.56.0"
@@ -4880,27 +4956,33 @@
 
 (define rust-windows-aarch64-gnullvm-0.48.5
   (crate-source "windows_aarch64_gnullvm" "0.48.5"
-                "1n05v7qblg1ci3i567inc7xrkmywczxrs1z3lj3rkkxw18py6f1b"))
+                "1n05v7qblg1ci3i567inc7xrkmywczxrs1z3lj3rkkxw18py6f1b"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-aarch64-gnullvm-0.52.6
   (crate-source "windows_aarch64_gnullvm" "0.52.6"
-                "1lrcq38cr2arvmz19v32qaggvj8bh1640mdm9c2fr877h0hn591j"))
+                "1lrcq38cr2arvmz19v32qaggvj8bh1640mdm9c2fr877h0hn591j"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-aarch64-gnullvm-0.53.1
   (crate-source "windows_aarch64_gnullvm" "0.53.1"
-                "0lqvdm510mka9w26vmga7hbkmrw9glzc90l4gya5qbxlm1pl3n59"))
+                "0lqvdm510mka9w26vmga7hbkmrw9glzc90l4gya5qbxlm1pl3n59"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-aarch64-msvc-0.48.5
   (crate-source "windows_aarch64_msvc" "0.48.5"
-                "1g5l4ry968p73g6bg6jgyvy9lb8fyhcs54067yzxpcpkf44k2dfw"))
+                "1g5l4ry968p73g6bg6jgyvy9lb8fyhcs54067yzxpcpkf44k2dfw"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-aarch64-msvc-0.52.6
   (crate-source "windows_aarch64_msvc" "0.52.6"
-                "0sfl0nysnz32yyfh773hpi49b1q700ah6y7sacmjbqjjn5xjmv09"))
+                "0sfl0nysnz32yyfh773hpi49b1q700ah6y7sacmjbqjjn5xjmv09"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-aarch64-msvc-0.53.1
   (crate-source "windows_aarch64_msvc" "0.53.1"
-                "01jh2adlwx043rji888b22whx4bm8alrk3khjpik5xn20kl85mxr"))
+                "01jh2adlwx043rji888b22whx4bm8alrk3khjpik5xn20kl85mxr"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-collections-0.3.1
   (crate-source "windows-collections" "0.3.1"
@@ -4940,35 +5022,43 @@
 
 (define rust-windows-i686-gnu-0.48.5
   (crate-source "windows_i686_gnu" "0.48.5"
-                "0gklnglwd9ilqx7ac3cn8hbhkraqisd0n83jxzf9837nvvkiand7"))
+                "0gklnglwd9ilqx7ac3cn8hbhkraqisd0n83jxzf9837nvvkiand7"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-i686-gnu-0.52.6
   (crate-source "windows_i686_gnu" "0.52.6"
-                "02zspglbykh1jh9pi7gn8g1f97jh1rrccni9ivmrfbl0mgamm6wf"))
+                "02zspglbykh1jh9pi7gn8g1f97jh1rrccni9ivmrfbl0mgamm6wf"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-i686-gnu-0.53.1
   (crate-source "windows_i686_gnu" "0.53.1"
-                "18wkcm82ldyg4figcsidzwbg1pqd49jpm98crfz0j7nqd6h6s3ln"))
+                "18wkcm82ldyg4figcsidzwbg1pqd49jpm98crfz0j7nqd6h6s3ln"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-i686-gnullvm-0.52.6
   (crate-source "windows_i686_gnullvm" "0.52.6"
-                "0rpdx1537mw6slcpqa0rm3qixmsb79nbhqy5fsm3q2q9ik9m5vhf"))
+                "0rpdx1537mw6slcpqa0rm3qixmsb79nbhqy5fsm3q2q9ik9m5vhf"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-i686-gnullvm-0.53.1
   (crate-source "windows_i686_gnullvm" "0.53.1"
-                "030qaxqc4salz6l4immfb6sykc6gmhyir9wzn2w8mxj8038mjwzs"))
+                "030qaxqc4salz6l4immfb6sykc6gmhyir9wzn2w8mxj8038mjwzs"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-i686-msvc-0.48.5
   (crate-source "windows_i686_msvc" "0.48.5"
-                "01m4rik437dl9rdf0ndnm2syh10hizvq0dajdkv2fjqcywrw4mcg"))
+                "01m4rik437dl9rdf0ndnm2syh10hizvq0dajdkv2fjqcywrw4mcg"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-i686-msvc-0.52.6
   (crate-source "windows_i686_msvc" "0.52.6"
-                "0rkcqmp4zzmfvrrrx01260q3xkpzi6fzi2x2pgdcdry50ny4h294"))
+                "0rkcqmp4zzmfvrrrx01260q3xkpzi6fzi2x2pgdcdry50ny4h294"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-i686-msvc-0.53.1
   (crate-source "windows_i686_msvc" "0.53.1"
-                "1hi6scw3mn2pbdl30ji5i4y8vvspb9b66l98kkz350pig58wfyhy"))
+                "1hi6scw3mn2pbdl30ji5i4y8vvspb9b66l98kkz350pig58wfyhy"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-implement-0.56.0
   (crate-source "windows-implement" "0.56.0"
@@ -5035,32 +5125,26 @@
                 "14bhng9jqv4fyl7lqjz3az7vzh8pw0w4am49fsqgcz67d67x0dvq"))
 
 (define rust-windows-sys-0.48.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "windows-sys" "0.48.0"
                 "1aan23v5gs7gya1lc46hqn9mdh8yph3fhxmhxlw36pn6pqc28zb7"))
 
 (define rust-windows-sys-0.52.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "windows-sys" "0.52.0"
                 "0gd3v4ji88490zgb6b5mq5zgbvwv7zx1ibn8v3x83rwcdbryaar8"))
 
 (define rust-windows-sys-0.59.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "windows-sys" "0.59.0"
                 "0fw5672ziw8b3zpmnbp9pdv1famk74f1l9fcbc3zsrzdg56vqf0y"))
 
 (define rust-windows-sys-0.60.2
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "windows-sys" "0.60.2"
                 "1jrbc615ihqnhjhxplr2kw7rasrskv9wj3lr80hgfd42sbj01xgj"))
 
 (define rust-windows-sys-0.61.0
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "windows-sys" "0.61.0"
                 "1ajpwsmzfcsa1r7i0dxzvfn24dp3525rcd7aq95ydvdj8171h0g2"))
 
 (define rust-windows-sys-0.61.2
-  ;; TODO REVIEW: Check bundled sources.
   (crate-source "windows-sys" "0.61.2"
                 "1z7k3y9b6b5h52kid57lvmvm05362zv1v8w0gc7xyv5xphlp44xf"))
 
@@ -5090,39 +5174,48 @@
 
 (define rust-windows-x86-64-gnu-0.48.5
   (crate-source "windows_x86_64_gnu" "0.48.5"
-                "13kiqqcvz2vnyxzydjh73hwgigsdr2z1xpzx313kxll34nyhmm2k"))
+                "13kiqqcvz2vnyxzydjh73hwgigsdr2z1xpzx313kxll34nyhmm2k"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-x86-64-gnu-0.52.6
   (crate-source "windows_x86_64_gnu" "0.52.6"
-                "0y0sifqcb56a56mvn7xjgs8g43p33mfqkd8wj1yhrgxzma05qyhl"))
+                "0y0sifqcb56a56mvn7xjgs8g43p33mfqkd8wj1yhrgxzma05qyhl"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-x86-64-gnu-0.53.1
   (crate-source "windows_x86_64_gnu" "0.53.1"
-                "16d4yiysmfdlsrghndr97y57gh3kljkwhfdbcs05m1jasz6l4f4w"))
+                "16d4yiysmfdlsrghndr97y57gh3kljkwhfdbcs05m1jasz6l4f4w"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-x86-64-gnullvm-0.48.5
   (crate-source "windows_x86_64_gnullvm" "0.48.5"
-                "1k24810wfbgz8k48c2yknqjmiigmql6kk3knmddkv8k8g1v54yqb"))
+                "1k24810wfbgz8k48c2yknqjmiigmql6kk3knmddkv8k8g1v54yqb"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-x86-64-gnullvm-0.52.6
   (crate-source "windows_x86_64_gnullvm" "0.52.6"
-                "03gda7zjx1qh8k9nnlgb7m3w3s1xkysg55hkd1wjch8pqhyv5m94"))
+                "03gda7zjx1qh8k9nnlgb7m3w3s1xkysg55hkd1wjch8pqhyv5m94"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-x86-64-gnullvm-0.53.1
   (crate-source "windows_x86_64_gnullvm" "0.53.1"
-                "1qbspgv4g3q0vygkg8rnql5c6z3caqv38japiynyivh75ng1gyhg"))
+                "1qbspgv4g3q0vygkg8rnql5c6z3caqv38japiynyivh75ng1gyhg"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-x86-64-msvc-0.48.5
   (crate-source "windows_x86_64_msvc" "0.48.5"
-                "0f4mdp895kkjh9zv8dxvn4pc10xr7839lf5pa9l0193i2pkgr57d"))
+                "0f4mdp895kkjh9zv8dxvn4pc10xr7839lf5pa9l0193i2pkgr57d"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-x86-64-msvc-0.52.6
   (crate-source "windows_x86_64_msvc" "0.52.6"
-                "1v7rb5cibyzx8vak29pdrk8nx9hycsjs4w0jgms08qk49jl6v7sq"))
+                "1v7rb5cibyzx8vak29pdrk8nx9hycsjs4w0jgms08qk49jl6v7sq"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-windows-x86-64-msvc-0.53.1
   (crate-source "windows_x86_64_msvc" "0.53.1"
-                "0l6npq76vlq4ksn4bwsncpr8508mk0gmznm6wnhjg95d19gzzfyn"))
+                "0l6npq76vlq4ksn4bwsncpr8508mk0gmznm6wnhjg95d19gzzfyn"
+                #:snippet '(delete-file-recursively "lib")))
 
 (define rust-winnow-0.7.14
   (crate-source "winnow" "0.7.14"
@@ -5138,11 +5231,13 @@
 
 (define rust-wit-bindgen-0.46.0
   (crate-source "wit-bindgen" "0.46.0"
-                "0ngysw50gp2wrrfxbwgp6dhw1g6sckknsn3wm7l00vaf7n48aypi"))
+                "0ngysw50gp2wrrfxbwgp6dhw1g6sckknsn3wm7l00vaf7n48aypi"
+                #:snippet '(for-each delete-file (find-files "." "\\.(a|o|wasm)$"))))
 
 (define rust-wit-bindgen-0.51.0
   (crate-source "wit-bindgen" "0.51.0"
-                "19fazgch8sq5cvjv3ynhhfh5d5x08jq2pkw8jfb05vbcyqcr496p"))
+                "19fazgch8sq5cvjv3ynhhfh5d5x08jq2pkw8jfb05vbcyqcr496p"
+                #:snippet '(for-each delete-file (find-files "." "\\.(a|o|wasm)$"))))
 
 (define rust-wit-bindgen-core-0.51.0
   (crate-source "wit-bindgen-core" "0.51.0"
@@ -5158,11 +5253,13 @@
 
 (define rust-wit-component-0.244.0
   (crate-source "wit-component" "0.244.0"
-                "1clwxgsgdns3zj2fqnrjcp8y5gazwfa1k0sy5cbk0fsmx4hflrlx"))
+                "1clwxgsgdns3zj2fqnrjcp8y5gazwfa1k0sy5cbk0fsmx4hflrlx"
+                #:snippet '(delete-file "libdl.so")))
 
 (define rust-wit-parser-0.244.0
   (crate-source "wit-parser" "0.244.0"
-                "0dm7avvdxryxd5b02l0g5h6933z1cw5z0d4wynvq2cywq55srj7c"))
+                "0dm7avvdxryxd5b02l0g5h6933z1cw5z0d4wynvq2cywq55srj7c"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-writeable-0.6.1
   (crate-source "writeable" "0.6.1"
@@ -5186,7 +5283,8 @@
 
 (define rust-y4m-0.8.0
   (crate-source "y4m" "0.8.0"
-                "0j24y2zf60lpxwd7kyg737hqfyqx16y32s0fjyi6fax6w4hlnnks"))
+                "0j24y2zf60lpxwd7kyg737hqfyqx16y32s0fjyi6fax6w4hlnnks"
+                #:snippet '(delete-file-recursively "scripts")))
 
 (define rust-yaml-rust-0.4.5
   (crate-source "yaml-rust" "0.4.5"
@@ -5194,9 +5292,11 @@
 
 (define rust-yansi-1.0.1
   (crate-source "yansi" "1.0.1"
-                "0jdh55jyv0dpd38ij4qh60zglbw9aa8wafqai6m0wa7xaxk3mrfg"))
+                "0jdh55jyv0dpd38ij4qh60zglbw9aa8wafqai6m0wa7xaxk3mrfg"
+                #:snippet '(delete-file-recursively ".github")))
 
 (define rust-yazi-prebuilt-0.1.0
+  ;; TODO REVIEW: Check bundled sources.
   (crate-source "yazi-prebuilt" "0.1.0"
                 "162zxpkifpfxx0ilg8a0ya3wwfbl3cdp0wnzzkfiar6z2s8js8rk"))
 
@@ -5290,7 +5390,8 @@
 
 (define rust-zlib-rs-0.6.2
   (crate-source "zlib-rs" "0.6.2"
-                "1j1nf9nmmx9wcwf0mn22smpam7wb28sdz6fw6v8pwcq7227c8if7"))
+                "1j1nf9nmmx9wcwf0mn22smpam7wb28sdz6fw6v8pwcq7227c8if7"
+                #:snippet '(delete-file-recursively "src/deflate/test-data")))
 
 (define rust-zmij-1.0.18
   (crate-source "zmij" "1.0.18"

@@ -34,6 +34,7 @@
                 #:prefix license:)
   #:use-module ((guix packages)
                 #:select (base32
+                          modify-inputs
                           origin
                           package
                           package-arguments
@@ -46,6 +47,7 @@
                           package-synopsis
                           package-version
                           package/inherit
+                          prepend
                           this-package-input))
   #:use-module ((guix search-paths)
                 #:select (search-path-specification))
@@ -56,8 +58,11 @@
                 #:select (nasm))
   #:use-module ((gnu packages bash)
                 #:select (bash-minimal))
+  #:use-module ((gnu packages c)
+                #:select (mimalloc))
   #:use-module ((gnu packages compression)
-                #:select (7zip))
+                #:select (7zip
+                          zlib))
   #:use-module ((gnu packages file)
                 #:select (file))
   #:use-module ((gnu packages image-viewers)
@@ -80,6 +85,8 @@
                 #:select (fd
                           ripgrep
                           zoxide))
+  #:use-module ((gnu packages ssh)
+                #:select (libssh2))
   #:use-module ((gnu packages terminals)
                 #:select (fzf))
   #:use-module ((gnu packages text-editors)
@@ -87,6 +94,10 @@
                 #:prefix guix:)
   #:use-module ((gnu packages textutils)
                 #:select (oniguruma))
+  #:use-module ((gnu packages tls)
+                #:select (openssl))
+  #:use-module ((gnu packages version-control)
+                #:select (libgit2))
   #:use-module ((gnu packages video)
                 #:select (ffmpeg))
   #:use-module ((gnu packages web)
@@ -255,10 +266,11 @@ as a C library, and as a CLI application to render static SVG files.")
                       (string-append "\""
                                      #$output
                                      "/bin/cargo-steel-lib\"")))))
-               (add-after 'unpack 'set-env
+               (add-after 'configure 'set-env
                  (lambda _
-                   (let ((lib (string-append #$output "/lib/steel")))
-                     (setenv "STEEL_HOME" lib))))
+                   (setenv "LIBGIT2_NO_VENDOR" "1")
+                   (setenv "OPENSSL_NO_VENDOR" "1")
+                   (setenv "STEEL_HOME" (string-append #$output "/lib/steel"))))
                ;; Tests may use files in the $STEEL_HOME=/path/to/lib/steel
                (add-after 'build 'install-lib
                  (lambda _
@@ -338,9 +350,15 @@ as a C library, and as a CLI application to render static SVG files.")
                         ((shell . "zsh")
                          (dir   . "zsh/site-functions")
                          (file  . "_steel"))))))))))
+    (native-inputs (list pkg-config))
     ;; https://github.com/NixOS/nixpkgs/blob/dd9b079222d43e1943b6ebd802f04fd959dc8e61/pkgs/by-name/st/steel/package.nix#L41
-    (native-inputs (list perl)) ; for bundled openssl
-    (inputs (package-inputs rust-steel-for-any))
+    (inputs
+     (modify-inputs (package-inputs rust-steel-for-any)
+       (prepend libgit2
+                libssh2
+                mimalloc
+                openssl
+                zlib)))
     (native-search-paths
      (list (search-path-specification
             (variable "STEEL_SEARCH_PATHS")
@@ -421,7 +439,7 @@ git repositories, environment variables, docker containers, and more.")
              #:rust rust-1.92
              #:phases
              #~(modify-phases %standard-phases
-                 (add-after 'unpack 'set-env
+                 (add-after 'configure 'set-env
                    (lambda _
                      ;; Generate completions
                      (setenv
