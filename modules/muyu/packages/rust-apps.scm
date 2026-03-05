@@ -18,7 +18,8 @@
 
   ;; common
   #:use-module ((srfi srfi-1)
-                #:select (filter-map))
+                #:select (filter-map
+                          fold))
   ;; frameworks
   #:use-module ((guix build-system cargo)
                 #:select (cargo-build-system))
@@ -42,7 +43,6 @@
                           package-home-page
                           package-inputs
                           package-license
-                          package-name
                           package-source
                           package-synopsis
                           package-version
@@ -479,7 +479,7 @@ based on non-blocking async I/O. It aims to provide an efficient,
 user-friendly, and customizable file management experience.")
       (license license:expat))))
 
-(define* (wrap-yazi inputs #:key (name "yazi-wrapped"))
+(define* (wrap-yazi optional-inputs #:key (name "yazi-wrapped"))
   (package/inherit yazi
     (name name)
     (arguments
@@ -506,18 +506,20 @@ user-friendly, and customizable file management experience.")
                                  '())
                              '#$(filter-map
                                  (lambda (name)
-                                   (let ((input (this-package-input name)))
-                                     (if input
-                                         (file-append input "/bin")
+                                   (let ((optional-input
+                                          (this-package-input name)))
+                                     (if optional-input
+                                         (file-append optional-input "/bin")
                                          #f)))
                                  %yazi-available-optional-input-names))))))))))
     (inputs
-     (append (package-inputs yazi)
-             (map
-              (lambda (input)
-                (list (package-name input) input))
-              (cons bash-minimal ; for wrap-program
-                    inputs))))))
+     (fold
+      (lambda (optional-input yazi-inputs)
+        (modify-inputs yazi-inputs
+          (prepend optional-input)))
+      (package-inputs yazi)
+      (cons bash-minimal ; for wrap-program
+            optional-inputs)))))
 
 (define %yazi-available-optional-input-names
   '("7zip"
