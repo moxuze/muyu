@@ -31,6 +31,8 @@
                           with-imported-modules))
   #:use-module ((guix i18n)
                 #:select (G_))
+  #:use-module ((guix memoization)
+                #:select (mlambdaq))
   #:use-module ((guix modules)
                 #:select (source-module-closure))
   #:use-module ((guix monads)
@@ -60,7 +62,8 @@
                           home-environment-user-services
                           home-environment-with-provenance))
   #:use-module ((gnu home services)
-                #:select (home-environment-variables-service-type
+                #:select (home-activation-service-type
+                          home-environment-variables-service-type
                           home-profile-service-type
                           home-service-type))
   ;; packages
@@ -130,7 +133,7 @@ Set to @code{#f} to disable ID environment variables."))
              (home-minor-activation-profile config))
             (home-environment-user-services he)))))
 
-(define* (flatten-home-minor-environments config #:optional (id-path '()))
+(define (%flatten-home-minor-environments config id-path)
   (fold
    (lambda (hme flat-hmes)
      (let* ((id        (home-minor-environment-id hme))
@@ -151,7 +154,7 @@ Set to @code{#f} to disable ID environment variables."))
                       (id flat-id)
                       (value flat-he)))
               (if he-config
-                  (flatten-home-minor-environments
+                  (%flatten-home-minor-environments
                    he-config
                    (if separator
                        (cons* separator id id-path)
@@ -173,6 +176,44 @@ Set to @code{#f} to disable ID environment variables."))
              (hash-set! seen id #t))))
      hmes))
   #t)
+
+(define (%display-available-home-minor-environment-ids-gexp ids id)
+  #~(format
+     #t
+     "~a~%Available home minor environment IDs: ~s~%"
+     #$(if id
+           (format #f "Now the home minor environment ID is: ~s" id)
+           "Now is in the major home minor environment")
+     '#$ids))
+
+(define flatten-home-minor-environments
+  (mlambdaq (config)
+    (let* ((hmes (%flatten-home-minor-environments config '()))
+           (%    (leave-if-has-duplicate-ids hmes))
+           (ids  (map home-minor-environment-id hmes)))
+      (map
+       (lambda (hme)
+         (let ((id (home-minor-environment-id hme))
+               (he (home-minor-environment-value hme)))
+           (home-minor-environment
+             (id id)
+             (value
+              (home-environment
+                (inherit he)
+                (services
+                 (cons* (simple-service
+                         'display-available-home-minor-environment-ids
+                         home-activation-service-type
+                         (%display-available-home-minor-environment-ids-gexp
+                          ids
+                          id))
+                        (home-environment-user-services he))))))))
+       hmes))))
+
+(define (display-available-home-minor-environment-ids-gexp config)
+  (let* ((hmes (flatten-home-minor-environments config))
+         (ids  (map home-minor-environment-id hmes)))
+    (%display-available-home-minor-environment-ids-gexp ids #f)))
 
 (define (compute-minor-activate-script drvs)
   (gexp->script
@@ -217,7 +258,6 @@ Set to @code{#f} to disable ID environment variables."))
 in the home environment directory."
   (mlet* %store-monad
       ((hmes -> (flatten-home-minor-environments config))
-       (%    -> (leave-if-has-duplicate-ids hmes))
        (drvs    (mapm %store-monad
                  (lambda (hme)
                    (mlet* %store-monad
@@ -235,6 +275,9 @@ in the home environment directory."
     (name 'home-minor-activation)
     (extensions
      (list (service-extension
+            home-activation-service-type
+            display-available-home-minor-environment-ids-gexp)
+           (service-extension
             home-profile-service-type
             home-minor-activation-profile)
            (service-extension

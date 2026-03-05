@@ -128,10 +128,47 @@
           '(begin
              (substitute* '("Cargo.toml" "helix-term/Cargo.toml")
                (("(steel-.* = \\{) git = \"[^,]+\"," all steel-module)
-                (string-append steel-module " version = \"*\",")))))))
+                (string-append steel-module " version = \"*\","))))))))
       (arguments
-       (append (package-arguments guix:helix)
-               (list #:features ''("steel"))))
+       (cons* #:features ''("steel")
+              (substitute-keyword-arguments (package-arguments guix:helix)
+                ((#:phases phases)
+                 #~(modify-phases #$phases
+                     (add-after 'install 'install-extras
+                       (lambda _
+                         (substitute* '("contrib/completion/hx.bash"
+                                        "contrib/completion/hx.fish")
+                           (("^#![^\n]*\n") ""))
+                         (let ((share (string-append #$output "/share")))
+                           (for-each
+                            (lambda (item)
+                              (let* ((dir  "contrib/completion/")
+                                     (file (assq-ref item 'file))
+                                     (path (string-append dir "/" file)))
+                                ))
+                            '(((source . "contrib/completion/hx.bash")
+                               (dir    . "")
+                               (file   . "hx"))
+                              ((path . "contrib/completion/hx.elv")
+                               (file . "hx"))
+                              ((dir      . "contrib/completion/")
+                               (file     . "hx.fish")
+                               (name     . "hx.fish"))
+                              ((dir      . "contrib/completion/")
+                               (file     . "steel-language-server")
+                               (name     . "hx")))))
+                         (install-file
+                          "contrib/completion/hx.bash"
+                          (string-append #$output
+                                         "/share/bash-completion/completions"))
+                         (install-file
+                          "contrib/completion/"
+                          (string-append #$output
+                                         "/share/elvish/lib"))
+                         (install-file
+                          "target/completions/_rmpc"
+                          (string-append #$output
+                                         "/share/zsh/site-functions"))))))))
       (inputs
        (cons bash-minimal ; for wrap-program
              (muyu-cargo-inputs 'helix/steel))))))
