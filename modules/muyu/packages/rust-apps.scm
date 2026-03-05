@@ -108,8 +108,8 @@
                 #:select (muyu-cargo-inputs)))
 
 (define helix/steel
-  (let ((commit   "69d8222d17d42be19d4610f74c756d9e172cef68")
-        (revision "0"))
+  (let ((commit   "84ff5db776a9881182fa037fb1ab54e68e4e5f75")
+        (revision "1"))
     (package/inherit guix:helix
       (name "helix-steel")
       (version (git-version "25.07.1" revision commit))
@@ -122,7 +122,7 @@
             (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "0naz13afp5rwccs1kcc3lm0sfd7q9nys2fv83xnysdyy2ab9y2s1"))
+          (base32 "0cgbd03cfjhi8rwg8ljlwkqr2x4qks89z5fphhrlyaqw3xrqm8z8"))
          (modules '((guix build utils)))
          (snippet
           '(begin
