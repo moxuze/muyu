@@ -125,50 +125,78 @@
           (base32 "0cgbd03cfjhi8rwg8ljlwkqr2x4qks89z5fphhrlyaqw3xrqm8z8"))
          (modules '((guix build utils)))
          (snippet
-          '(begin
-             (substitute* '("Cargo.toml" "helix-term/Cargo.toml")
-               (("(steel-.* = \\{) git = \"[^,]+\"," all steel-module)
-                (string-append steel-module " version = \"*\","))))))))
+          '(substitute* '("Cargo.toml" "helix-term/Cargo.toml")
+             (("(steel-.* = \\{) git = \"[^,]+\"," all steel-module)
+              (string-append steel-module " version = \"*\","))))))
       (arguments
-       (cons* #:features ''("steel")
-              (substitute-keyword-arguments (package-arguments guix:helix)
-                ((#:phases phases)
-                 #~(modify-phases #$phases
-                     (add-after 'install 'install-extras
-                       (lambda _
-                         (substitute* '("contrib/completion/hx.bash"
-                                        "contrib/completion/hx.fish")
-                           (("^#![^\n]*\n") ""))
-                         (let ((share (string-append #$output "/share")))
-                           (for-each
-                            (lambda (item)
-                              (let* ((dir  "contrib/completion/")
-                                     (file (assq-ref item 'file))
-                                     (path (string-append dir "/" file)))
-                                ))
-                            '(((source . "contrib/completion/hx.bash")
-                               (dir    . "")
-                               (file   . "hx"))
-                              ((path . "contrib/completion/hx.elv")
-                               (file . "hx"))
-                              ((dir      . "contrib/completion/")
-                               (file     . "hx.fish")
-                               (name     . "hx.fish"))
-                              ((dir      . "contrib/completion/")
-                               (file     . "steel-language-server")
-                               (name     . "hx")))))
-                         (install-file
-                          "contrib/completion/hx.bash"
-                          (string-append #$output
-                                         "/share/bash-completion/completions"))
-                         (install-file
-                          "contrib/completion/"
-                          (string-append #$output
-                                         "/share/elvish/lib"))
-                         (install-file
-                          "target/completions/_rmpc"
-                          (string-append #$output
-                                         "/share/zsh/site-functions"))))))))
+       (cons*
+        #:features ''("steel")
+        (substitute-keyword-arguments (package-arguments guix:helix)
+          ((#:phases phases)
+           #~(modify-phases #$phases
+               (add-after 'install 'install-extras
+                 (lambda _
+                   (let ((cwd (canonicalize-path "."))
+                         (out #$output))
+                     (for-each
+                      (lambda (item)
+                        (let* ((src (assq-ref item 'src))
+                               (src (string-append cwd src))
+                               (dst (assq-ref item 'dst))
+                               (dst (string-append out dst)))
+                          (mkdir-p (dirname dst))
+                          (copy-file src dst)
+                          (when (assq-ref item 'remove-shebang?)
+                                (substitute* dst
+                                  (("^#![^\n]*\n") "")))))
+                      '(((src . "/contrib/completion/hx.bash")
+                         (dst . "/share/bash-completion/completions/hx")
+                         (remove-shebang? . #t))
+                        ((src . "/contrib/completion/hx.elv")
+                         (dst . "/share/elvish/lib/hx"))
+                        ((src . "/contrib/completion/hx.fish")
+                         (dst . "/share/fish/vendor_completions.d/hx.fish")
+                         (remove-shebang? . #t))
+                        ((src . "/contrib/completion/hx.nu")
+                         (dst . "/share/nushell/vendor/autoload/hx"))
+                        ((src . "/contrib/completion/hx.zsh")
+                         (dst . "/share/zsh/site-functions/_hx"))
+                        ((src . "/contrib/helix.png")
+                         (dst . "/share/icons/hicolor/256x256/apps/helix.png"))
+                        ((src . "/contrib/Helix.desktop")
+                         (dst . "/share/applications/helix.desktop")))))))
+               (add-after 'install 'install-icons
+                 (lambda _
+                   (let* ((cwd (canonicalize-path "."))
+                          (out #$output)
+                          (src (string-append cwd "/logo.svg"))
+                          (tmp (string-append cwd "/logo.png"))
+                          (fmt "~a/share/icons/hicolor/~a/apps/~a"))
+                     (let ((dst (format #f fmt out "scalable" "helix.svg")))
+                       (mkdir-p (dirname dst))
+                       (copy-file src dst))
+                     (mkdir-p (dirname tmp))
+                     (invoke "resvg"
+                             src
+                             "--height" "1024"
+                             tmp)
+                     (for-each
+                      (lambda (size)
+                        (let* ((size (format #f "~ax~a" size size))
+                               (dst  (format #f fmt out size "helix.png")))
+                          (mkdir-p (dirname dst))
+                          ;; XXX: Use magick instead of convert when imagemagick >= 7.1.1
+                          (invoke "convert"
+                                  tmp
+                                  "-resize" size
+                                  "-gravity" "center"
+                                  "-background" "transparent"
+                                  "-extent" size
+                                  dst)))
+                      '(16 24 32 48 64 128 256 512 1024))))))))))
+      (native-inputs
+       (list imagemagick ; for install-icons phase
+             resvg)) ; for install-icons phase
       (inputs
        (cons bash-minimal ; for wrap-program
              (muyu-cargo-inputs 'helix/steel))))))
