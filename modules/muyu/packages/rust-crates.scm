@@ -2023,9 +2023,9 @@
   (crate-source "im" "15.1.0"
                 "1sg0jy9y0l3lqjpjyclj6kspi027mx177dgrmacgjni8y0zx7b6h"))
 
-(define rust-im-lists-0.11.4
-  (crate-source "im-lists" "0.11.4"
-                "0h2m1hkrspgllb732cs7q25zb5n2rbm9b4nqp7dn7xpgb5fqs5c2"))
+(define rust-im-lists-0.12.1
+  (crate-source "im-lists" "0.12.1"
+                "0c4059pqiip3wiicw8vpd37hbk9lqspdg5bgpbavhip7ma6yp444"))
 
 (define rust-im-rc-15.1.0
   (crate-source "im-rc" "15.1.0"
@@ -4027,29 +4027,29 @@
   (crate-source "static_assertions" "1.1.0"
                 "0gsl6xmw10gvn3zs1rv99laj5ig7ylffnh71f9l34js4nr4r7sx2"))
 
-(define rust-steel-core-0.8.2.5587687
+(define rust-steel-core-0.8.2.0d51199
   package:rust-steel-for-any)
 
-(define rust-steel-derive-0.8.2.5587687
+(define rust-steel-derive-0.8.2.0d51199
   package:rust-steel-for-any)
 
-(define rust-steel-doc-0.8.2.5587687
+(define rust-steel-doc-0.8.2.0d51199
   package:rust-steel-for-any)
 
-(define rust-steel-gen-0.8.2.5587687
+(define rust-steel-gen-0.8.2.0d51199
   package:rust-steel-for-any)
 
 (define rust-steel-imbl-7.1.0
   (crate-source "steel-imbl" "7.1.0"
                 "07fif1skvjihwfqi4j74bl8bjk3jqr0hfb19pqzgcx4iaswkipzr"))
 
-(define rust-steel-parser-0.8.2.5587687
+(define rust-steel-parser-0.8.2.0d51199
   package:rust-steel-for-any)
 
-(define rust-steel-quickscope-0.3.2.5587687
+(define rust-steel-quickscope-0.3.2.0d51199
   package:rust-steel-for-any)
 
-(define rust-steel-rc-0.8.2.5587687
+(define rust-steel-rc-0.8.2.0d51199
   package:rust-steel-for-any)
 
 (define rust-str-indices-0.4.4
@@ -5613,7 +5613,7 @@
                                    rust-idna-adapter-1.2.1
                                    rust-ignore-0.4.25
                                    rust-im-15.1.0
-                                   rust-im-lists-0.11.4
+                                   rust-im-lists-0.12.1
                                    rust-im-rc-15.1.0
                                    rust-imara-diff-0.1.8
                                    rust-imara-diff-0.2.0
@@ -5749,14 +5749,14 @@
                                    rust-sonic-simd-0.1.3
                                    rust-stable-deref-trait-1.2.1
                                    rust-static-assertions-1.1.0
-                                   rust-steel-core-0.8.2.5587687
-                                   rust-steel-derive-0.8.2.5587687
-                                   rust-steel-doc-0.8.2.5587687
-                                   rust-steel-gen-0.8.2.5587687
+                                   rust-steel-core-0.8.2.0d51199
+                                   rust-steel-derive-0.8.2.0d51199
+                                   rust-steel-doc-0.8.2.0d51199
+                                   rust-steel-gen-0.8.2.0d51199
                                    rust-steel-imbl-7.1.0
-                                   rust-steel-parser-0.8.2.5587687
-                                   rust-steel-quickscope-0.3.2.5587687
-                                   rust-steel-rc-0.8.2.5587687
+                                   rust-steel-parser-0.8.2.0d51199
+                                   rust-steel-quickscope-0.3.2.0d51199
+                                   rust-steel-rc-0.8.2.0d51199
                                    rust-str-indices-0.4.4
                                    rust-strict-0.2.0
                                    rust-strsim-0.11.1
@@ -6621,7 +6621,7 @@
                                           rust-idna-adapter-1.2.1
                                           rust-ignore-0.4.25
                                           rust-im-15.1.0
-                                          rust-im-lists-0.11.4
+                                          rust-im-lists-0.12.1
                                           rust-im-rc-15.1.0
                                           rust-imbl-sized-chunks-0.1.3
                                           rust-indexmap-1.9.3

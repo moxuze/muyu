@@ -57,12 +57,12 @@ to fill the same use case as Fzf and Skim.")
        (license license:mpl2.0)))))
 
 (define rust-steel-for-any
-  (let ((commit   "55876877a61ec1ed199346a9ff754ab731fef91b")
-        (revision "0"))
+  (let ((commit   "0d51199cd85b08878da70ce126b46fb371d305fd")
+        (revision "3"))
     (hidden-package
      (package
        (name "rust-steel")
-       (version (git-version "0.8.2" "2" commit))
+       (version (git-version "0.8.2" revision commit))
        (source
         (origin
           (method git-fetch)
@@ -72,7 +72,7 @@ to fill the same use case as Fzf and Skim.")
             (commit commit)))
           (file-name (git-file-name name version))
           (sha256
-           (base32 "0kcixrm33jmslgmwv1j6jvy3p67rplhcg8yrnhmkk5q319n5jh89"))
+           (base32 "1shzz7kvw7iqbmgj8aii7kajp9jxn5fs549171m87alkfrzfx1bm"))
           (modules '((guix build utils)))
           (snippet
            '(substitute* "crates/steel-core/Cargo.toml"
