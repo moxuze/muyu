@@ -475,22 +475,29 @@ as a C library, and as a CLI application to render static SVG files.")
              (("nucleo = \\{[^}]+\\}") "nucleo = \"*\"")))))
       (build-system cargo-build-system)
       (arguments
-       (list #:install-source? #f
-             ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
-             #:tests? #f
-             #:rust rust-1.90
-             #:phases
-             #~(modify-phases %standard-phases
-                 (add-after 'install 'install-extras
-                   (lambda _
-                     (install-file
-                      "man/tv.1"
-                      (string-append #$output
-                                     "/share/man/man1"))
-                     (install-file
-                      "README.md"
-                      (string-append #$output
-                                     "/share/doc/television")))))))
+       (list
+        #:install-source? #f
+        ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
+        #:tests? #f
+        #:rust rust-1.90
+        #:phases
+        #~(modify-phases %standard-phases
+            (add-after 'install 'install-extras
+              (lambda _
+                (let ((cwd (canonicalize-path "."))
+                      (out #$output))
+                  (for-each
+                   (lambda (item)
+                     (let* ((src (assq-ref item 'src))
+                            (src (string-append cwd src))
+                            (dst (assq-ref item 'dst))
+                            (dst (string-append out dst)))
+                       (mkdir-p (dirname dst))
+                       (copy-file src dst)))
+                   '(((src . "/man/tv.1")
+                      (dst . "/share/man/man1/tv.1"))
+                     ((src . "/README.md")
+                      (dst . "/share/doc/television/README.md"))))))))))
       (inputs (muyu-cargo-inputs 'television))
       (home-page "https://alexpasmantier.github.io/television")
       (synopsis "A very fast, portable and hackable fuzzy finder")
