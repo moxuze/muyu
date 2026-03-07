@@ -293,35 +293,33 @@ as a C library, and as a CLI application to render static SVG files.")
           (base32 "1kby3m6rhlhv3y3jl1758rj75zrhnvriwr1zajvagllnc3vqhhmm"))))
       (build-system cargo-build-system)
       (arguments
-       (list #:install-source? #f
-             #:rust rust-1.88
-             #:phases
-             #~(modify-phases %standard-phases
-                 (add-after 'install 'install-extras
-                   (lambda _
-                     (let ((completions (string-append
-                                         #$output
-                                         "/share/bash-completion/completions")))
-                       (mkdir-p completions)
-                       (copy-file
-                        "target/completions/rmpc.bash"
-                        (string-append completions "/rmpc")))
-                     (install-file
-                      "target/completions/rmpc.fish"
-                      (string-append #$output
-                                     "/share/fish/vendor_completions.d"))
-                     (install-file
-                      "target/completions/_rmpc"
-                      (string-append #$output
-                                     "/share/zsh/site-functions"))
-                     (install-file
-                      "target/man/rmpc.1"
-                      (string-append #$output
-                                     "/share/man/man1"))
-                     (install-file
-                      "README.md"
-                      (string-append #$output
-                                     "/share/doc/rmpc")))))))
+       (list
+        #:install-source? #f
+        #:rust rust-1.88
+        #:phases
+        #~(modify-phases %standard-phases
+            (add-after 'install 'install-extras
+              (lambda _
+                (let ((cwd (canonicalize-path "."))
+                      (out #$output))
+                  (for-each
+                   (lambda (item)
+                     (let* ((src (assq-ref item 'src))
+                            (src (string-append cwd src))
+                            (dst (assq-ref item 'dst))
+                            (dst (string-append out dst)))
+                       (mkdir-p (dirname dst))
+                       (copy-file src dst)))
+                   '(((src . "/target/completions/rmpc.bash")
+                      (dst . "/share/bash-completion/completions/rmpc"))
+                     ((src . "/target/completions/rmpc.fish")
+                      (dst . "/share/fish/vendor_completions.d/rmpc.fish"))
+                     ((src . "/target/completions/_rmpc")
+                      (dst . "/share/zsh/site-functions/_rmpc"))
+                     ((src . "/target/man/rmpc.1")
+                      (dst . "/share/man/man1/rmpc.1"))
+                     ((src . "/README.md")
+                      (dst . "/share/doc/rmpc"))))))))))
       (inputs (muyu-cargo-inputs 'rmpc))
       (home-page "https://mierak.github.io/rmpc")
       (synopsis "A beautiful and configurable TUI client for MPD")
