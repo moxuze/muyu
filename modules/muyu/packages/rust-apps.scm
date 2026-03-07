@@ -202,78 +202,76 @@
              (muyu-cargo-inputs 'helix/steel))))))
 
 (define resvg
-  (let ((commit   "3a0fdba53ccf2d346b54cc53ba7adf0ee60d0707")
-        (revision "0"))
-    (package
-      (name "resvg")
-      (version (git-version "0.47.0" revision commit))
-      (source
-       (origin
-         (method git-fetch)
-         (uri
-          (git-reference
-           (url "https://github.com/linebender/resvg")
-           (commit commit)))
-         (file-name (git-file-name name version))
-         (sha256
-          (base32 "0b5la42vr991zzviggksvyfp3855qp67w9l7xrkfd945wma269h4"))))
-      (build-system cargo-build-system)
-      (outputs '("out" "lib" "doc"))
-      (arguments
-       (list
-        #:install-source? #f
-        #:cargo-build-flags
-        ''("--release"
-           "--package=resvg"
-           "--package=resvg-capi"
-           "--package=usvg")
-        #:phases
-        #~(modify-phases %standard-phases
-            (add-after 'build 'build-documents
-              (lambda _
-                (invoke "cargo" "doc"
-                        "--release"
-                        "--no-deps"
-                        "--package" "resvg-capi")))
-            (replace 'install
-              (lambda _
-                (let ((cwd     (canonicalize-path "."))
-                      (outputs `((out     . ,#$output)
-                                 (out:lib . ,#$output:lib)
-                                 (out:doc . ,#$output:doc))))
-                  (for-each
-                   (lambda (item)
-                     (let* ((out (assq-ref item 'out))
-                            (out (assq-ref outputs (or out 'out)))
-                            (src (assq-ref item 'src))
-                            (src (string-append cwd src))
-                            (dst (assq-ref item 'dst))
-                            (dst (string-append out dst)))
-                       (mkdir-p (dirname dst))
-                       (if (assq-ref item 'recursively?)
-                           (copy-recursively src dst)
-                           (copy-file src dst))))
-                   '(((src . "/target/release/resvg")
-                      (dst . "/bin/resvg"))
-                     ((src . "/target/release/usvg")
-                      (dst . "/bin/usvg"))
-                     ((src . "/target/release/libresvg.so")
-                      (dst . "/lib/libresvg.so")
-                      (out . out:lib))
-                     ((src . "/crates/c-api/resvg.h")
-                      (dst . "/include/resvg.h")
-                      (out . out:lib))
-                     ((src . "/target/doc")
-                      (dst . "/share/doc/resvg")
-                      (out . out:doc)
-                      (recursively? . #t))))))))))
-      (inputs (muyu-cargo-inputs 'resvg))
-      (home-page "https://github.com/linebender/resvg")
-      (synopsis "An SVG rendering library")
-      (description
-       "Resvg is an SVG rendering library. It can be used as a Rust library,
-as a C library, and as a CLI application to render static SVG files.")
-      (license (list license:asl2.0 license:expat)))))
+  (package
+    (name "resvg")
+    (version "0.47.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+         (url "https://github.com/linebender/resvg")
+         (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0b5la42vr991zzviggksvyfp3855qp67w9l7xrkfd945wma269h4"))))
+    (build-system cargo-build-system)
+    (outputs '("out" "lib" "doc"))
+    (arguments
+     (list
+      #:install-source? #f
+      #:cargo-build-flags
+      ''("--release"
+         "--package=resvg"
+         "--package=resvg-capi"
+         "--package=usvg")
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'build 'build-documents
+            (lambda _
+              (invoke "cargo" "doc"
+                      "--release"
+                      "--no-deps"
+                      "--package" "resvg-capi")))
+          (replace 'install
+            (lambda _
+              (let ((cwd     (canonicalize-path "."))
+                    (outputs `((out     . ,#$output)
+                               (out:lib . ,#$output:lib)
+                               (out:doc . ,#$output:doc))))
+                (for-each
+                 (lambda (item)
+                   (let* ((out (assq-ref item 'out))
+                          (out (assq-ref outputs (or out 'out)))
+                          (src (assq-ref item 'src))
+                          (src (string-append cwd src))
+                          (dst (assq-ref item 'dst))
+                          (dst (string-append out dst)))
+                     (mkdir-p (dirname dst))
+                     (if (assq-ref item 'recursively?)
+                         (copy-recursively src dst)
+                         (copy-file src dst))))
+                 '(((src . "/target/release/resvg")
+                    (dst . "/bin/resvg"))
+                   ((src . "/target/release/usvg")
+                    (dst . "/bin/usvg"))
+                   ((src . "/target/release/libresvg.so")
+                    (dst . "/lib/libresvg.so")
+                    (out . out:lib))
+                   ((src . "/crates/c-api/resvg.h")
+                    (dst . "/include/resvg.h")
+                    (out . out:lib))
+                   ((src . "/target/doc")
+                    (dst . "/share/doc/resvg")
+                    (out . out:doc)
+                    (recursively? . #t))))))))))
+    (inputs (muyu-cargo-inputs 'resvg))
+    (home-page "https://github.com/linebender/resvg")
+    (synopsis "An SVG rendering library")
+    (description
+     "Resvg is an SVG rendering library. It can be used as a Rust library, as a
+C library, and as a CLI application to render static SVG files.")
+    (license (list license:asl2.0 license:expat))))
 
 (define rmpc
   (let ((commit   "5ed98dcec3cc18373c4e46973a3f4daffbcde339")
