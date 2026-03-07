@@ -526,37 +526,86 @@ git repositories, environment variables, docker containers, and more.")
           (base32 "1saxhv9qj8nbxf7fz0pmayrypk5lj99f5q83v9mhn54rjc0nbfhw"))))
       (build-system cargo-build-system)
       (arguments
-       (list #:install-source? #f
-             #:rust rust-1.92
-             #:phases
-             #~(modify-phases %standard-phases
-                 (add-after 'configure 'set-env
-                   (lambda _
-                     ;; Generate completions
-                     (setenv
-                      "YAZI_GEN_COMPLETIONS"
-                      "1")
-                     ;; This flag is needed when not using the bundled jemalloc.
-                     ;; https://github.com/tikv/jemallocator/issues/19
-                     (setenv
-                      "CARGO_FEATURE_UNPREFIXED_MALLOC_ON_SUPPORTED_PLATFORMS"
-                      "1")
-                     ;; Override jemalloc
-                     (setenv
-                      "JEMALLOC_OVERRIDE"
-                      (string-append #$(this-package-input "jemalloc")
-                                     "/lib/libjemalloc.so"))))
-                 (replace 'install
-                   (lambda _
-                     (let ((bin
-                            (string-append #$output "/bin"))
-                           (applications
-                            (string-append #$output "/share/applications")))
-                       (install-file "target/release/yazi" bin)
-                       (install-file "target/release/ya" bin)
-                       (install-file "assets/yazi.desktop" applications)))))))
+       (list
+        #:install-source? #f
+        #:rust rust-1.92
+        #:phases
+        #~(modify-phases %standard-phases
+            (add-after 'configure 'set-env
+              (lambda _
+                ;; Generate completions
+                (setenv "YAZI_GEN_COMPLETIONS" "1")
+                ;; This flag is needed when not using the bundled jemalloc.
+                ;; https://github.com/tikv/jemallocator/issues/19
+                (setenv "CARGO_FEATURE_UNPREFIXED_MALLOC_ON_SUPPORTED_PLATFORMS"
+                        "1")
+                ;; Override jemalloc
+                (setenv "JEMALLOC_OVERRIDE"
+                        (string-append #$(this-package-input "jemalloc")
+                                       "/lib/libjemalloc.so"))))
+            (replace 'install
+              (lambda _
+                (let ((cwd (canonicalize-path "."))
+                      (out #$output))
+                  (for-each
+                   (lambda (item)
+                     (let* ((src (assq-ref item 'src))
+                            (src (string-append cwd src))
+                            (dst (assq-ref item 'dst))
+                            (dst (string-append out dst)))
+                       (mkdir-p (dirname dst))
+                       (copy-file src dst)))
+                   '(((src . "/target/release/yazi")
+                      (dst . "/bin/yazi"))
+                     ((src . "/target/release/ya")
+                      (dst . "/bin/ya")))))))
+            (add-after 'install 'install-extras
+              (lambda _
+                (let ((cwd (canonicalize-path "."))
+                      (out #$output))
+                  (for-each
+                   (lambda (item)
+                     (let* ((src (assq-ref item 'src))
+                            (src (string-append cwd src))
+                            (dst (assq-ref item 'dst))
+                            (dst (string-append out dst)))
+                       (mkdir-p (dirname dst))
+                       (copy-file src dst)))
+                   '(((src . "/yazi-boot/completions/yazi.bash")
+                      (dst . "/share/bash-completion/completions/yazi"))
+                     ((src . "/yazi-boot/completions/yazi.elv")
+                      (dst . "/share/elvish/lib/yazi"))
+                     ((src . "/yazi-boot/completions/yazi.fish")
+                      (dst . "/share/fish/vendor_completions.d/yazi.fish"))
+                     ((src . "/yazi-boot/completions/yazi.nu")
+                      (dst . "/share/nushell/vendor/autoload/yazi"))
+                     ((src . "/yazi-boot/completions/_yazi")
+                      (dst . "/share/zsh/site-functions/_yazi"))
+                     ((src . "/assets/yazi.desktop")
+                      (dst . "/share/applications/yazi.desktop")))))))
+            (add-after 'install 'install-icons
+              (lambda _
+                (let* ((cwd (canonicalize-path "."))
+                       (out #$output)
+                       (src (string-append cwd "/assets/logo.png"))
+                       (fmt "~a/share/icons/hicolor/~a/apps/~a"))
+                  (for-each
+                   (lambda (size)
+                     (let* ((size (format #f "~ax~a" size size))
+                            (dst  (format #f fmt out size "yazi.png")))
+                       (mkdir-p (dirname dst))
+                       ;; XXX: Use magick instead of convert when imagemagick >= 7.1.1
+                       (invoke "convert"
+                               src
+                               "-resize" size
+                               "-gravity" "center"
+                               "-background" "transparent"
+                               "-extent" size
+                               dst)))
+                   '(16 24 32 48 64 128 256 512 1024))))))))
       (native-inputs
-       (list nasm
+       (list imagemagick ; for install-icons phase
+             nasm
              pkg-config))
       (inputs
        (cons* jemalloc
