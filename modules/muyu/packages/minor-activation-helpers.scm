@@ -31,8 +31,7 @@
                                     "/guix-home/minor-activate")))
          (cond
           (((negate file-exists?) script)
-           (format
-            #t
+           (format #t
             "It seems like ~s does not exist.
   Did you configure `home-minor-activation-service-type' in `home-environment'?
   Remember not to install the `guix-home-minor-activate' package directly.~%"
@@ -40,8 +39,7 @@
           ((memv (length args) '(1 2))
            (apply system* script (cdr args)))
           (else
-           (format
-            #t
+           (format #t
             "Usage: guix-home-minor-activate [home-minor-environment-id]~%")))))
    #:guile guile))
 

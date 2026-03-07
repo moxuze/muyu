@@ -178,8 +178,7 @@ Set to @code{#f} to disable ID environment variables."))
   #t)
 
 (define (%display-available-home-minor-environment-ids-gexp ids id)
-  #~(format
-     #t
+  #~(format #t
      "~a~%Available home minor environment IDs: ~s~%"
      #$(if id
            (format #f "Now the home minor environment ID is: ~s" id)
@@ -242,14 +241,11 @@ Set to @code{#f} to disable ID environment variables."))
                    (activation (assoc-ref activations id)))
               (if activation
                   (activate activation)
-                  (format
-                   #t
+                  (format #t
                    "Invalid home minor environment ID: ~s~%Available IDs: ~s~%"
-                   id
-                   ids))))
+                   id ids))))
            (else
-            (format
-             #t
+            (format #t
              "Usage: minor-activate [home-minor-environment-id]~%")))))
    #:guile guile-3.0))
 
