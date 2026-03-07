@@ -50,8 +50,7 @@
                          ((pattern #$@matched-symbols)
                           (or (assoc-ref bindings #$key-symbol)
                               (error
-                               (format
-                                #f
+                               (format #f
                                 "The key ~s not found in the bindings: ~s."
                                 #$key-symbol
                                 bindings)))))))))))))
