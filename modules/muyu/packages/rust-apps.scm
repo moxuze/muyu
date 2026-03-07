@@ -334,106 +334,101 @@ as a C library, and as a CLI application to render static SVG files.")
     (source (package-source rust-steel-for-any))
     (build-system cargo-build-system)
     (arguments
-     (list #:install-source? #f
-           #:cargo-build-flags
-           ''("--release"
-              "--package=cargo-steel-lib"
-              "--package=steel-forge"
-              "--package=steel-interpreter"
-              "--package=steel-language-server")
-           #:phases
-           #~(modify-phases %standard-phases
-               (add-after 'unpack 'patch
-                 (lambda _
-                   (substitute* "crates/forge/installer/download.scm"
-                     (("\"cargo-steel-lib\"")
-                      (string-append "\""
-                                     #$output
-                                     "/bin/cargo-steel-lib\"")))))
-               (add-after 'configure 'set-env
-                 (lambda _
-                   (setenv "LIBGIT2_NO_VENDOR" "1")
-                   (setenv "OPENSSL_NO_VENDOR" "1")
-                   (setenv "STEEL_HOME" (string-append #$output "/lib/steel"))))
-               ;; Tests may use files in the $STEEL_HOME=/path/to/lib/steel
-               (add-after 'build 'install-lib
-                 (lambda _
-                   (let ((lib   (string-append #$output "/lib/steel"))
-                         (steel (string-append (canonicalize-path ".")
-                                               "/target/release/steel")))
-                     (mkdir-p lib)
-                     (with-directory-excursion "cogs"
-                       (invoke steel "install.scm")))))
-               (replace 'install
-                 (lambda* (#:key cargo-build-flags #:allow-other-keys)
-                   (let ((bin (string-append #$output "/bin")))
-                     (for-each
-                      (lambda (item)
-                        (let* ((flag (assq-ref item 'flag))
-                               (dir  (assq-ref item 'dir))
-                               (file (assq-ref item 'file))
-                               (path (string-append dir "/" file)))
-                          (when (member flag cargo-build-flags)
-                                (install-file path bin))))
-                      '(((flag . "--package=cargo-steel-lib")
-                         (dir  . "target/release")
-                         (file . "cargo-steel-lib"))
-                        ((flag . "--package=steel-forge")
-                         (dir  . "target/release")
-                         (file . "forge"))
-                        ((flag . "--package=steel-interpreter")
-                         (dir  . "target/release")
-                         (file . "steel"))
-                        ((flag . "--package=steel-language-server")
-                         (dir  . "target/release")
-                         (file . "steel-language-server")))))))
-               (add-after 'install 'patch-lib/bin
-                 (lambda _
-                   (let* ((bin     (string-append #$output "/bin"))
-                          (lib     (string-append #$output "/lib/steel"))
-                          (lib/bin (string-append lib "/bin"))
-                          (steel   (string-append bin "/steel")))
-                     (substitute* (string-append lib/bin "/repl-connect")
-                       (("^#!/usr/bin/env steel")
-                        (string-append "#!" steel))))))
-               (add-after 'patch-lib/bin 'symlink-lib/bin->bin
-                 (lambda _
-                   (let* ((bin     (string-append #$output "/bin"))
-                          (lib     (string-append #$output "/lib/steel"))
-                          (lib/bin (string-append lib "/bin")))
-                     (for-each
-                      (lambda (file)
-                        (symlink
-                         file
-                         (string-append bin "/" (basename file))))
-                      (find-files lib/bin)))))
-               (add-after 'install 'install-extras
-                 (lambda _
-                   (let ((steel (string-append #$output "/bin/steel"))
-                         (share (string-append #$output "/share")))
-                     (for-each
-                      (lambda (item)
-                        (let* ((shell  (assq-ref item 'shell))
-                               (dir    (assq-ref item 'dir))
-                               (file   (assq-ref item 'file))
-                               (parent (string-append share "/" dir))
-                               (path   (string-append parent "/" file)))
-                          (mkdir-p parent)
-                          (with-output-to-file (string-append parent "/" file)
-                            (lambda ()
-                              (invoke steel "completions" shell)))))
-                      '(((shell . "bash")
-                         (dir   . "bash-completion/completions")
-                         (file  . "steel"))
-                        ((shell . "elvish")
-                         (dir   . "elvish/lib")
-                         (file  . "steel.elv"))
-                        ((shell . "fish")
-                         (dir   . "fish/vendor_completions.d")
-                         (file  . "steel.fish"))
-                        ((shell . "zsh")
-                         (dir   . "zsh/site-functions")
-                         (file  . "_steel"))))))))))
+     (list
+      #:install-source? #f
+      #:cargo-build-flags
+      ''("--release"
+         "--package=cargo-steel-lib"
+         "--package=steel-forge"
+         "--package=steel-interpreter"
+         "--package=steel-language-server")
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'unpack 'patch
+            (lambda _
+              (substitute* "crates/forge/installer/download.scm"
+                (("\"cargo-steel-lib\"")
+                 (string-append "\""
+                                #$output
+                                "/bin/cargo-steel-lib\"")))))
+          (add-after 'configure 'set-env
+            (lambda _
+              (setenv "LIBGIT2_NO_VENDOR" "1")
+              (setenv "OPENSSL_NO_VENDOR" "1")
+              (setenv "STEEL_HOME" (string-append #$output "/lib/steel"))))
+          ;; Tests may use files in the $STEEL_HOME
+          (add-after 'build 'install-home
+            (lambda _
+              (let* ((cwd   (canonicalize-path "."))
+                     (out   #$output)
+                     (home  (string-append out "/lib/steel"))
+                     (steel (string-append cwd "/target/release/steel")))
+                (mkdir-p home)
+                (with-directory-excursion "cogs"
+                  (invoke steel "install.scm")))))
+          (replace 'install
+            (lambda* (#:key cargo-build-flags #:allow-other-keys)
+              (let ((cwd (canonicalize-path "."))
+                    (out #$output))
+                (for-each
+                 (lambda (item)
+                   (let* ((src  (assq-ref item 'src))
+                          (src  (string-append cwd src))
+                          (dst  (assq-ref item 'dst))
+                          (dst  (string-append out dst))
+                          (flag (assq-ref item 'flag)))
+                     (when (member flag cargo-build-flags)
+                           (mkdir-p (dirname dst))
+                           (copy-file src dst))))
+                 '(((src  . "/target/release/cargo-steel-lib")
+                    (dst  . "/bin/cargo-steel-lib")
+                    (flag . "--package=cargo-steel-lib"))
+                   ((src  . "/target/release/forge")
+                    (dst  . "/bin/forge")
+                    (flag . "--package=steel-forge"))
+                   ((src  . "/target/release/steel")
+                    (dst  . "/bin/steel")
+                    (flag . "--package=steel-interpreter"))
+                   ((src  . "/target/release/steel-language-server")
+                    (dst  . "/bin/steel-language-server")
+                    (flag . "--package=steel-language-server")))))))
+          (add-after 'install 'patch-home
+            (lambda _
+              (let* ((out   #$output)
+                     (home  (string-append out "/lib/steel"))
+                     (steel (string-append out "/bin/steel")))
+                (substitute* (string-append home "/bin/repl-connect")
+                  (("^#!/usr/bin/env steel")
+                   (string-append "#!" steel))))))
+          (add-after 'patch-home 'symlink-home/bin/*->bin/*
+            (lambda _
+              (let* ((out  #$output)
+                     (home (string-append out "/lib/steel")))
+                (for-each
+                 (lambda (path)
+                   (symlink path (string-append out "/bin/" (basename path))))
+                 (find-files (string-append home "/bin"))))))
+          (add-after 'install 'install-extras
+            (lambda _
+              (let* ((out   #$output)
+                     (steel (string-append out "/bin/steel")))
+                (for-each
+                 (lambda (item)
+                   (let* ((dst   (assq-ref item 'dst))
+                          (dst   (string-append out dst))
+                          (shell (assq-ref item 'shell)))
+                     (mkdir-p (dirname dst))
+                     (with-output-to-file dst
+                       (lambda ()
+                         (invoke steel "completions" shell)))))
+                 '(((dst   . "/share/bash-completion/completions/steel")
+                    (shell . "bash"))
+                   ((dst   . "/share/elvish/lib/steel")
+                    (shell . "elvish"))
+                   ((dst   . "/share/fish/vendor_completions.d/steel.fish")
+                    (shell . "fish"))
+                   ((dst   . "/share/zsh/site-functions/_steel")
+                    (shell . "zsh"))))))))))
     (native-inputs (list pkg-config))
     ;; https://github.com/NixOS/nixpkgs/blob/dd9b079222d43e1943b6ebd802f04fd959dc8e61/pkgs/by-name/st/steel/package.nix#L41
     (inputs
