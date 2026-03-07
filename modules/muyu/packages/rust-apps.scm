@@ -220,32 +220,53 @@
       (build-system cargo-build-system)
       (outputs '("out" "lib" "doc"))
       (arguments
-       (list #:install-source? #f
-             #:cargo-build-flags
-             ''("--release"
-                "--package=resvg"
-                "--package=resvg-capi"
-                "--package=usvg")
-             #:phases
-             #~(modify-phases %standard-phases
-                 (add-after 'build 'build-documents
-                   (lambda _
-                     (invoke "cargo" "doc"
-                             "--release"
-                             "--no-deps"
-                             "--package" "resvg-capi")))
-                 (replace 'install
-                   (lambda _
-                     (let ((bin (string-append #$output "/bin"))
-                           (lib (string-append #$output:lib "/lib"))
-                           (inc (string-append #$output:lib "/include"))
-                           (doc (string-append #$output:doc "/share/doc/resvg")))
-                       (install-file "target/release/resvg" bin)
-                       (install-file "target/release/usvg" bin)
-                       (install-file "target/release/libresvg.so" lib)
-                       (install-file "crates/c-api/resvg.h" inc)
-                       (mkdir-p doc)
-                       (copy-recursively "target/doc" doc)))))))
+       (list
+        #:install-source? #f
+        #:cargo-build-flags
+        ''("--release"
+           "--package=resvg"
+           "--package=resvg-capi"
+           "--package=usvg")
+        #:phases
+        #~(modify-phases %standard-phases
+            (add-after 'build 'build-documents
+              (lambda _
+                (invoke "cargo" "doc"
+                        "--release"
+                        "--no-deps"
+                        "--package" "resvg-capi")))
+            (replace 'install
+              (lambda _
+                (let ((cwd     (canonicalize-path "."))
+                      (outputs `((out     . ,#$output)
+                                 (out:lib . ,#$output:lib)
+                                 (out:doc . ,#$output:doc))))
+                  (for-each
+                   (lambda (item)
+                     (let* ((out (assq-ref item 'out))
+                            (out (assq-ref outputs (or out 'out)))
+                            (src (assq-ref item 'src))
+                            (src (string-append cwd src))
+                            (dst (assq-ref item 'dst))
+                            (dst (string-append out dst)))
+                       (mkdir-p (dirname dst))
+                       (if (assq-ref item 'recursively?)
+                           (copy-recursively src dst)
+                           (copy-file src dst))))
+                   '(((src . "/target/release/resvg")
+                      (dst . "/bin/resvg"))
+                     ((src . "/target/release/usvg")
+                      (dst . "/bin/usvg"))
+                     ((src . "/target/release/libresvg.so")
+                      (dst . "/lib/libresvg.so")
+                      (out . out:lib))
+                     ((src . "/crates/c-api/resvg.h")
+                      (dst . "/include/resvg.h")
+                      (out . out:lib))
+                     ((src . "/target/doc")
+                      (dst . "/share/doc/resvg")
+                      (out . out:doc)
+                      (recursively? . #t))))))))))
       (inputs (muyu-cargo-inputs 'resvg))
       (home-page "https://github.com/linebender/resvg")
       (synopsis "An SVG rendering library")
