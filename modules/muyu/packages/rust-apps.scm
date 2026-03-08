@@ -524,8 +524,8 @@ git repositories, environment variables, docker containers, and more.")
 
 ;; https://codeberg.org/guix/guix/pulls/2220/commits/06ffb1c95c57a61a5c9ea62058274b599ca4db4e
 (define yazi
-  (let ((commit   "0a83f0bd270593ed3892888c46dfbd091810caaa")
-        (revision "1"))
+  (let ((commit   "741f84e22b2c360366c685724d45cbec6d90b480")
+        (revision "2"))
     (package
       (name "yazi")
       (version (git-version "26.1.22" revision commit))
@@ -538,7 +538,7 @@ git repositories, environment variables, docker containers, and more.")
            (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1saxhv9qj8nbxf7fz0pmayrypk5lj99f5q83v9mhn54rjc0nbfhw"))))
+          (base32 "0j70lk527g5f25fv5yk5h8rdjs0v4pvzml5l2n89gp1fc99kfhak"))))
       (build-system cargo-build-system)
       (arguments
        (list
@@ -548,6 +548,9 @@ git repositories, environment variables, docker containers, and more.")
         #~(modify-phases %standard-phases
             (add-after 'configure 'set-env
               (lambda _
+                ;; https://github.com/sxyazi/yazi/blob/741f84e22b2c360366c685724d45cbec6d90b480/nix/yazi-unwrapped.nix#L38
+                (setenv "VERGEN_GIT_SHA" (substring #$commit 0 8))
+                (setenv "VERGEN_BUILD_DATE" "2026-03-08")
                 ;; Generate completions
                 (setenv "YAZI_GEN_COMPLETIONS" "1")
                 ;; This flag is needed when not using the bundled jemalloc.
