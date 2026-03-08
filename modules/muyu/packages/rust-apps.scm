@@ -278,8 +278,8 @@ C library, and as a CLI application to render static SVG files.")
     (license (list license:asl2.0 license:expat))))
 
 (define rmpc
-  (let ((commit   "5ed98dcec3cc18373c4e46973a3f4daffbcde339")
-        (revision "0"))
+  (let ((commit   "ea0699c633c15bd9dc3e7e5a834341384f2b7f4c")
+        (revision "1"))
     (package
       (name "rmpc")
       (version (git-version "0.11.0" revision commit))
@@ -292,7 +292,7 @@ C library, and as a CLI application to render static SVG files.")
            (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1kby3m6rhlhv3y3jl1758rj75zrhnvriwr1zajvagllnc3vqhhmm"))))
+          (base32 "0xlasxm3wrxh7agvn0rwgvrlbycdbjr6n8y59qgzkfz88023k5jc"))))
       (build-system cargo-build-system)
       (arguments
        (list
@@ -300,6 +300,24 @@ C library, and as a CLI application to render static SVG files.")
         #:rust rust-1.88
         #:phases
         #~(modify-phases %standard-phases
+            (add-after 'configure 'set-env
+              (lambda _
+                (setenv "VERGEN_GIT_DESCRIBE"
+                        (format #f "GNU Guix (~a)" (substring #$commit 0 8)))))
+            (replace 'install
+              (lambda _
+                (let ((cwd (canonicalize-path "."))
+                      (out #$output))
+                  (for-each
+                   (lambda (item)
+                     (let* ((src  (assq-ref item 'src))
+                            (src  (string-append cwd src))
+                            (dst  (assq-ref item 'dst))
+                            (dst  (string-append out dst)))
+                       (mkdir-p (dirname dst))
+                       (copy-file src dst)))
+                   '(((src . "/target/release/rmpc")
+                      (dst . "/bin/rmpc")))))))
             (add-after 'install 'install-extras
               (lambda _
                 (let ((cwd (canonicalize-path "."))
