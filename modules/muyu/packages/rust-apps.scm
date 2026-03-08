@@ -134,6 +134,10 @@
         (substitute-keyword-arguments (package-arguments guix:helix)
           ((#:phases phases)
            #~(modify-phases #$phases
+               (add-after 'configure 'set-env
+                 (lambda _
+                   ;; https://github.com/mattwparas/helix/blob/54d5e18640de547a5a36a41a4ebe096ab3637047/helix-loader/build.rs#L16
+                   (setenv "HELIX_NIX_BUILD_REV" (substring #$commit 0 8))))
                (add-after 'install 'install-extras
                  (lambda _
                    (let ((cwd (canonicalize-path "."))
