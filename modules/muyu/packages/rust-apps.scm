@@ -10,7 +10,7 @@
             steel
             television
             %yazi-available-optional-input-names
-            %yazi-default-optional-inputs
+            %yazi-optional-inputs
             wrap-yazi
             yazi
             yazi/wrapped
@@ -18,14 +18,12 @@
 
   ;; common
   #:use-module ((srfi srfi-1)
-                #:select (filter-map
-                          fold))
+                #:select (fold))
   ;; frameworks
   #:use-module ((guix build-system cargo)
                 #:select (cargo-build-system))
   #:use-module ((guix gexp)
-                #:select (file-append
-                          gexp))
+                #:select (gexp))
   #:use-module ((guix git-download)
                 #:select (git-fetch
                           git-file-name
@@ -47,8 +45,7 @@
                           package-synopsis
                           package-version
                           package/inherit
-                          prepend
-                          this-package-input))
+                          prepend))
   #:use-module ((guix search-paths)
                 #:select (search-path-specification))
   #:use-module ((guix utils)
@@ -547,7 +544,7 @@ git repositories, environment variables, docker containers, and more.")
         #:phases
         #~(modify-phases %standard-phases
             (add-after 'configure 'set-env
-              (lambda _
+              (lambda* (#:key inputs #:allow-other-keys)
                 ;; https://github.com/sxyazi/yazi/blob/741f84e22b2c360366c685724d45cbec6d90b480/nix/yazi-unwrapped.nix#L38
                 (setenv "VERGEN_GIT_SHA" (substring #$commit 0 8))
                 (setenv "VERGEN_BUILD_DATE" "2026-03-08")
@@ -559,7 +556,7 @@ git repositories, environment variables, docker containers, and more.")
                         "1")
                 ;; Override jemalloc
                 (setenv "JEMALLOC_OVERRIDE"
-                        (string-append #$(this-package-input "jemalloc")
+                        (string-append (assoc-ref inputs "jemalloc")
                                        "/lib/libjemalloc.so"))))
             (replace 'install
               (lambda _
@@ -637,7 +634,13 @@ based on non-blocking async I/O. It aims to provide an efficient,
 user-friendly, and customizable file management experience.")
       (license license:expat))))
 
-(define* (wrap-yazi optional-inputs #:key (name "yazi-wrapped"))
+(define* (wrap-yazi #:key
+                    (name
+                     "yazi-wrapped")
+                    (optional-inputs
+                     %yazi-optional-inputs)
+                    (available-optional-input-names
+                     %yazi-available-optional-input-names))
   (package/inherit yazi
     (name name)
     (arguments
@@ -647,29 +650,30 @@ user-friendly, and customizable file management experience.")
             ;; XXX: Remove /libexec and this phase when imagemagick >= 7.1.1
             ;; https://codeberg.org/guix/guix/src/commit/8499852a40b7ead6bb232921a2d8a03da9d42fbf/gnu/packages/imagemagick.scm#L65
             (add-after 'install 'symlink-magick->convert
-              (lambda _
+              (lambda* (#:key inputs #:allow-other-keys)
                 ((@ (srfi srfi-2) and-let*)
-                     ((imagemagick #$(this-package-input "imagemagick"))
-                      (libexec     (string-append #$output "/libexec/yazi"))
-                      (link-source (string-append imagemagick "/bin/convert"))
-                      (link-target (string-append libexec "/magick")))
-                  (mkdir-p libexec)
-                  (symlink link-source link-target))))
+                    ((in  (assoc-ref inputs "imagemagick"))
+                     (out #$output)
+                     (src (string-append in "/bin/convert"))
+                     (dst (string-append out "/libexec/yazi/magick")))
+                  (mkdir-p (dirname dst))
+                  (symlink src dst))))
             (add-after 'install 'wrap-with-optional-inputs
-              (lambda _
+              (lambda* (#:key inputs #:allow-other-keys)
                 (wrap-program (string-append #$output "/bin/yazi")
                   `("PATH" ":" prefix
-                    ,(append (if #$(this-package-input "imagemagick")
+                    ,(append (if (assoc-ref inputs "imagemagick")
                                  (list (string-append #$output "/libexec/yazi"))
                                  '())
-                             '#$(filter-map
-                                 (lambda (name)
-                                   (let ((optional-input
-                                          (this-package-input name)))
-                                     (if optional-input
-                                         (file-append optional-input "/bin")
-                                         #f)))
-                                 %yazi-available-optional-input-names))))))))))
+                             ((@ (srfi srfi-1) filter-map)
+                              (lambda (name)
+                                (and=> (assoc-ref inputs name)
+                                       (lambda (input)
+                                         (string-append input "/bin"))))
+                              '#$(or available-optional-input-names
+                                     (map
+                                      package-name
+                                      optional-inputs))))))))))))
     (inputs
      (fold
       (lambda (optional-input yazi-inputs)
@@ -697,7 +701,7 @@ user-friendly, and customizable file management experience.")
     "xsel"
     "zoxide"))
 
-(define %yazi-default-optional-inputs
+(define %yazi-optional-inputs
   (list 7zip
         chafa
         fd
@@ -712,7 +716,7 @@ user-friendly, and customizable file management experience.")
         zoxide))
 
 (define yazi/wrapped
-  (wrap-yazi %yazi-default-optional-inputs))
+  (wrap-yazi))
 
 (define ycwd
   (let ((commit   "5676dafe3700ac76e071424a47407186a08d1c77")
