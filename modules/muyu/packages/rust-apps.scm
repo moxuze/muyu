@@ -735,6 +735,9 @@ user-friendly, and customizable file management experience.")
          (sha256
           (base32 "049kncf7lmhz6xmqjmzw1rp2d6xydcwzvhd59005laj7qgwm4m0w"))))
       (build-system cargo-build-system)
+      (arguments
+       (list
+        #:install-source? #f))
       (inputs (muyu-cargo-inputs 'ycwd))
       (home-page "https://github.com/blinry/ycwd")
       (synopsis "Helps replace xcwd on Wayland compositors")
