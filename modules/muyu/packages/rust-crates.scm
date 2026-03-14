@@ -12,8 +12,6 @@
   #:use-module ((guix gexp)
                 #:select (gexp))
   ;; packages
-  #:use-module ((gnu packages rust-sources)
-                #:prefix guix:package:)
   #:use-module ((muyu packages rust-sources)
                 #:prefix package:))
 
@@ -4324,7 +4322,11 @@
   (crate-source "synstructure" "0.13.2"
                 "1lh9lx3r3jb18f8sbj29am5hm9jymvbwh6jb1izsnnxgvgrp12kj"))
 
-(define rust-syntect-5.3.0 guix:package:rust-syntect-5.3)
+(define rust-syntect-5.3.0
+  ;; TODO REVIEW: Check bundled sources.
+  ;; (@ (gnu packages rust-sources) rust-syntect-5.3) cannot be cross-compiled
+  (crate-source "syntect" "5.3.0"
+                "09f9j0hlsz5zmc0fkjdp64sjnyzcvp86pvxfk51p19cmbp04asv5"))
 
 (define rust-sys-info-0.9.1
   (crate-source "sys-info" "0.9.1"

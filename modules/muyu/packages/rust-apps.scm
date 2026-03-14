@@ -21,7 +21,10 @@
                 #:select (fold))
   ;; frameworks
   #:use-module ((guix build-system cargo)
-                #:select (cargo-build-system))
+                #:select (%cargo-build-system-modules
+                          cargo-build-system))
+  #:use-module ((guix build-system copy)
+                #:select (%copy-build-system-modules))
   #:use-module ((guix gexp)
                 #:select (gexp))
   #:use-module ((guix git-download)
@@ -74,10 +77,6 @@
                 #:select (perl))
   #:use-module ((gnu packages pkg-config)
                 #:select (pkg-config))
-  #:use-module ((gnu packages rust)
-                #:select (rust-1.88
-                          rust-1.90
-                          rust-1.92))
   #:use-module ((gnu packages rust-apps)
                 #:select (fd
                           ripgrep
@@ -86,9 +85,6 @@
                 #:select (libssh2))
   #:use-module ((gnu packages terminals)
                 #:select (fzf))
-  #:use-module ((gnu packages text-editors)
-                #:select (helix)
-                #:prefix guix:)
   #:use-module ((gnu packages textutils)
                 #:select (oniguruma))
   #:use-module ((gnu packages tls)
@@ -104,10 +100,61 @@
   #:use-module ((muyu utils cargo)
                 #:select (muyu-cargo-inputs)))
 
+(define %cargo-imported-modules/with-copy
+  (append %cargo-build-system-modules
+          %copy-build-system-modules))
+
+(define %cargo-modules/with-copy
+  '((guix build cargo-build-system)
+    ((guix build copy-build-system) #:prefix copy:)
+    (guix build utils)))
+
+(define (install install-plan)
+  `(lambda* (#:key target cargo-target #:allow-other-keys . args)
+     (let* ((target
+             (lambda (item)
+               (if target
+                   (format #f "target/~a/~a" cargo-target item)
+                   (format #f "target/~a" item))))
+            (release
+             (lambda (item)
+               (target (string-append "release/" item)))))
+       (apply (assoc-ref copy:%standard-phases 'install)
+              #:install-plan ,install-plan
+              args))))
+
+(define %native-inputs-for-icons
+  (list imagemagick))
+
+(define* (install-icons source
+                        target
+                        #:optional
+                        (sizes ''(16 24 32 48 64 128 256 512 1024))
+                        #:key
+                        (output "out"))
+  `(lambda* (#:key outputs #:allow-other-keys)
+     (let ((source ,source))
+        (for-each
+         (lambda (size)
+           (let* ((size   (format #f "~ax~a" size size))
+                  (target (format #f
+                           "~a/share/icons/hicolor/~a/apps/~a"
+                           (assoc-ref outputs ,output) size ,target)))
+             (mkdir-p (dirname target))
+             ;; XXX: Use magick instead of convert when imagemagick >= 7.1.1
+             (invoke "convert"
+                     source
+                     "-resize" size
+                     "-gravity" "center"
+                     "-background" "transparent"
+                     "-extent" size
+                     target)))
+         ,sizes))))
+
 (define helix/steel
   (let ((commit   "54d5e18640de547a5a36a41a4ebe096ab3637047")
         (revision "3"))
-    (package/inherit guix:helix
+    (package
       (name "helix-steel")
       (version (git-version "25.07.1" revision commit))
       (source
@@ -122,85 +169,78 @@
           (base32 "1n8x6nj2svymihi7bqasgq5cmv5qhzp616pshy3lw7ys47aa3vmg"))
          (modules '((guix build utils)))
          (snippet
-          '(substitute* '("Cargo.toml" "helix-term/Cargo.toml")
-             (("(steel-.* = \\{) git = \"[^,]+\"," all steel-module)
-              (string-append steel-module " version = \"*\","))))))
+          '(begin
+             (substitute* '("Cargo.toml"
+                            "helix-term/Cargo.toml")
+               (("(steel-.* = \\{) git = \"[^,]+\"," all steel-module)
+                (string-append steel-module " version = \"*\",")))
+             (substitute* '("contrib/completion/hx.bash"
+                            "contrib/completion/hx.fish")
+               (("^#![^\n]*\n") ""))))))
+      (build-system cargo-build-system)
       (arguments
-       (cons*
-        #:features ''("steel")
-        (substitute-keyword-arguments (package-arguments guix:helix)
-          ((#:phases phases)
-           #~(modify-phases #$phases
-               (add-after 'configure 'set-env
-                 (lambda _
-                   ;; https://github.com/mattwparas/helix/blob/54d5e18640de547a5a36a41a4ebe096ab3637047/helix-loader/build.rs#L16
-                   (setenv "HELIX_NIX_BUILD_REV" (substring #$commit 0 8))))
-               (add-after 'install 'install-extras
-                 (lambda _
-                   (let ((cwd (canonicalize-path "."))
-                         (out #$output))
-                     (for-each
-                      (lambda (item)
-                        (let* ((src (assq-ref item 'src))
-                               (src (string-append cwd src))
-                               (dst (assq-ref item 'dst))
-                               (dst (string-append out dst)))
-                          (mkdir-p (dirname dst))
-                          (copy-file src dst)
-                          (when (assq-ref item 'remove-shebang?)
-                                (substitute* dst
-                                  (("^#![^\n]*\n") "")))))
-                      '(((src . "/contrib/completion/hx.bash")
-                         (dst . "/share/bash-completion/completions/hx")
-                         (remove-shebang? . #t))
-                        ((src . "/contrib/completion/hx.elv")
-                         (dst . "/share/elvish/lib/hx"))
-                        ((src . "/contrib/completion/hx.fish")
-                         (dst . "/share/fish/vendor_completions.d/hx.fish")
-                         (remove-shebang? . #t))
-                        ((src . "/contrib/completion/hx.nu")
-                         (dst . "/share/nushell/vendor/autoload/hx"))
-                        ((src . "/contrib/completion/hx.zsh")
-                         (dst . "/share/zsh/site-functions/_hx"))
-                        ((src . "/contrib/helix.png")
-                         (dst . "/share/icons/hicolor/256x256/apps/helix.png"))
-                        ((src . "/contrib/Helix.desktop")
-                         (dst . "/share/applications/helix.desktop")))))))
-               (add-after 'install 'install-icons
-                 (lambda _
-                   (let* ((cwd (canonicalize-path "."))
-                          (out #$output)
-                          (src (string-append cwd "/logo.svg"))
-                          (tmp (string-append cwd "/logo.png"))
-                          (fmt "~a/share/icons/hicolor/~a/apps/~a"))
-                     (let ((dst (format #f fmt out "scalable" "helix.svg")))
-                       (mkdir-p (dirname dst))
-                       (copy-file src dst))
-                     (mkdir-p (dirname tmp))
-                     (invoke "resvg"
-                             src
-                             "--height" "1024"
-                             tmp)
-                     (for-each
-                      (lambda (size)
-                        (let* ((size (format #f "~ax~a" size size))
-                               (dst  (format #f fmt out size "helix.png")))
-                          (mkdir-p (dirname dst))
-                          ;; XXX: Use magick instead of convert when imagemagick >= 7.1.1
-                          (invoke "convert"
-                                  tmp
-                                  "-resize" size
-                                  "-gravity" "center"
-                                  "-background" "transparent"
-                                  "-extent" size
-                                  dst)))
-                      '(16 24 32 48 64 128 256 512 1024))))))))))
+       (list
+        #:imported-modules %cargo-imported-modules/with-copy
+        #:modules %cargo-modules/with-copy
+        #:install-source? #f
+        #:phases
+        #~(modify-phases %standard-phases
+            (add-after 'configure 'set-env
+              (lambda _
+                ;; Version
+                ;; https://github.com/mattwparas/helix/blob/54d5e18640de547a5a36a41a4ebe096ab3637047/helix-loader/build.rs#L16
+                (setenv "HELIX_NIX_BUILD_REV" (substring #$commit 0 8))
+                ;; For cross-compilation
+                (setenv "CFLAGS"
+                        (string-trim (string-append (or (getenv "CFLAGS") "")
+                                                    " -fPIC")))
+                ;; Disable grammar build
+                (setenv "HELIX_DISABLE_AUTO_GRAMMAR_BUILD" "1")))
+            (replace 'install
+              #$(install
+                 '`((,(release "hx") "bin/hx")
+                    ("runtime"       "share/runtime"))))
+            (add-after 'install 'wrap-with-runtime
+              (lambda _
+                (wrap-program (string-append #$output "/bin/hx")
+                  `("HELIX_RUNTIME" prefix
+                    (,(string-append #$output "/share/runtime"))))))
+            (add-after 'install 'install-extras
+              #$(install
+                 ''(("contrib/completion/hx.bash"
+                     "share/bash-completion/completions/hx")
+                    ("contrib/completion/hx.elv"
+                     "share/elvish/lib/hx")
+                    ("contrib/completion/hx.fish"
+                     "share/fish/vendor_completions.d/hx.fish")
+                    ("contrib/completion/hx.nu"
+                     "share/nushell/vendor/autoload/hx")
+                    ("contrib/completion/hx.zsh"
+                     "share/zsh/site-functions/_hx")
+                    ("contrib/helix.png"
+                     "share/icons/hicolor/256x256/apps/helix.png")
+                    ("logo.svg"
+                     "share/icons/hicolor/scalable/apps/helix.svg")
+                    ("contrib/Helix.desktop"
+                     "share/applications/helix.desktop"))))
+            (add-after 'install-extras 'convert-source-icon
+              (lambda _
+                (invoke "resvg"
+                        "logo.svg"
+                        "--height" "1024"
+                        "logo.png")))
+            (add-after 'convert-source-icon 'install-icons
+              #$(install-icons "logo.png" "yazi.png")))))
       (native-inputs
-       (list imagemagick ; for install-icons phase
-             resvg)) ; for install-icons phase
+       (cons* resvg ; for convert-source-icon phase
+              %native-inputs-for-icons))
       (inputs
        (cons bash-minimal ; for wrap-program
-             (muyu-cargo-inputs 'helix/steel))))))
+             (muyu-cargo-inputs 'helix/steel)))
+      (home-page "https://helix-editor.com")
+      (synopsis "Post-modern modal text editor")
+      (description "A Kakoune / Neovim inspired editor, written in Rust.")
+      (license (list license:mpl2.0)))))
 
 (define resvg
   (package
@@ -220,52 +260,37 @@
     (outputs '("out" "lib" "doc"))
     (arguments
      (list
-      #:install-source? #f
       #:cargo-build-flags
       ''("--release"
          "--package=resvg"
          "--package=resvg-capi"
          "--package=usvg")
+      #:imported-modules %cargo-imported-modules/with-copy
+      #:modules %cargo-modules/with-copy
+      #:install-source? #f
       #:phases
       #~(modify-phases %standard-phases
-          (add-after 'build 'build-documents
-            (lambda _
-              (invoke "cargo" "doc"
+          (add-after 'build 'build-doc
+            (lambda* (#:key target cargo-target #:allow-other-keys)
+              (invoke "env"
+                      (string-append "RUSTDOCFLAGS="
+                                     (or (getenv "RUSTFLAGS") ""))
+                      "cargo" "doc"
                       "--release"
                       "--no-deps"
-                      "--package" "resvg-capi")))
+                      "--offline"
+                      "--package=resvg-capi")))
           (replace 'install
-            (lambda _
-              (let ((cwd     (canonicalize-path "."))
-                    (outputs `((out     . ,#$output)
-                               (out:lib . ,#$output:lib)
-                               (out:doc . ,#$output:doc))))
-                (for-each
-                 (lambda (item)
-                   (let* ((out (assq-ref item 'out))
-                          (out (assq-ref outputs (or out 'out)))
-                          (src (assq-ref item 'src))
-                          (src (string-append cwd src))
-                          (dst (assq-ref item 'dst))
-                          (dst (string-append out dst)))
-                     (mkdir-p (dirname dst))
-                     (if (assq-ref item 'recursively?)
-                         (copy-recursively src dst)
-                         (copy-file src dst))))
-                 '(((src . "/target/release/resvg")
-                    (dst . "/bin/resvg"))
-                   ((src . "/target/release/usvg")
-                    (dst . "/bin/usvg"))
-                   ((src . "/target/release/libresvg.so")
-                    (dst . "/lib/libresvg.so")
-                    (out . out:lib))
-                   ((src . "/crates/c-api/resvg.h")
-                    (dst . "/include/resvg.h")
-                    (out . out:lib))
-                   ((src . "/target/doc")
-                    (dst . "/share/doc/resvg")
-                    (out . out:doc)
-                    (recursively? . #t))))))))))
+            #$(install
+               '`((,(release "resvg") "bin/resvg")
+                  (,(release "usvg")  "bin/usvg"))))
+          (add-after 'install 'install-lib
+            #$(install
+               '`((,(release "libresvg.so") "lib/libresvg.so" #:output "lib")
+                  ("crates/c-api/resvg.h"   "include/resvg.h" #:output "lib"))))
+          (add-after 'install 'install-doc
+            #$(install
+               '`((,(target "doc") "share/doc/resvg" #:output "doc")))))))
     (inputs (muyu-cargo-inputs 'resvg))
     (home-page "https://github.com/linebender/resvg")
     (synopsis "An SVG rendering library")
@@ -293,50 +318,31 @@ C library, and as a CLI application to render static SVG files.")
       (build-system cargo-build-system)
       (arguments
        (list
+        #:imported-modules %cargo-imported-modules/with-copy
+        #:modules %cargo-modules/with-copy
         #:install-source? #f
-        #:rust rust-1.88
         #:phases
         #~(modify-phases %standard-phases
             (add-after 'configure 'set-env
               (lambda _
+                ;; Version
                 (setenv "VERGEN_GIT_DESCRIBE"
                         (format #f "GNU Guix (~a)" (substring #$commit 0 8)))))
             (replace 'install
-              (lambda _
-                (let ((cwd (canonicalize-path "."))
-                      (out #$output))
-                  (for-each
-                   (lambda (item)
-                     (let* ((src  (assq-ref item 'src))
-                            (src  (string-append cwd src))
-                            (dst  (assq-ref item 'dst))
-                            (dst  (string-append out dst)))
-                       (mkdir-p (dirname dst))
-                       (copy-file src dst)))
-                   '(((src . "/target/release/rmpc")
-                      (dst . "/bin/rmpc")))))))
+              #$(install
+                 '`((,(release "rmpc") "bin/rmpc"))))
             (add-after 'install 'install-extras
-              (lambda _
-                (let ((cwd (canonicalize-path "."))
-                      (out #$output))
-                  (for-each
-                   (lambda (item)
-                     (let* ((src (assq-ref item 'src))
-                            (src (string-append cwd src))
-                            (dst (assq-ref item 'dst))
-                            (dst (string-append out dst)))
-                       (mkdir-p (dirname dst))
-                       (copy-file src dst)))
-                   '(((src . "/target/completions/rmpc.bash")
-                      (dst . "/share/bash-completion/completions/rmpc"))
-                     ((src . "/target/completions/rmpc.fish")
-                      (dst . "/share/fish/vendor_completions.d/rmpc.fish"))
-                     ((src . "/target/completions/_rmpc")
-                      (dst . "/share/zsh/site-functions/_rmpc"))
-                     ((src . "/target/man/rmpc.1")
-                      (dst . "/share/man/man1/rmpc.1"))
-                     ((src . "/README.md")
-                      (dst . "/share/doc/rmpc"))))))))))
+              #$(install
+                 ''(("target/completions/rmpc.bash"
+                     "share/bash-completion/completions/rmpc")
+                    ("target/completions/rmpc.fish"
+                     "share/fish/vendor_completions.d/rmpc.fish")
+                    ("target/completions/_rmpc"
+                     "share/zsh/site-functions/_rmpc")
+                    ("target/man/rmpc.1"
+                     "share/man/man1/rmpc.1")
+                    ("README.md"
+                     "share/doc/rmpc/README.md")))))))
       (inputs (muyu-cargo-inputs 'rmpc))
       (home-page "https://mierak.github.io/rmpc")
       (synopsis "A beautiful and configurable TUI client for MPD")
@@ -352,100 +358,78 @@ C library, and as a CLI application to render static SVG files.")
     (build-system cargo-build-system)
     (arguments
      (list
-      #:install-source? #f
       #:cargo-build-flags
       ''("--release"
          "--package=cargo-steel-lib"
          "--package=steel-forge"
          "--package=steel-interpreter"
          "--package=steel-language-server")
+      #:imported-modules %cargo-imported-modules/with-copy
+      #:modules %cargo-modules/with-copy
+      #:install-source? #f
       #:phases
       #~(modify-phases %standard-phases
           (add-after 'unpack 'patch
             (lambda _
               (substitute* "crates/forge/installer/download.scm"
                 (("\"cargo-steel-lib\"")
-                 (string-append "\""
-                                #$output
-                                "/bin/cargo-steel-lib\"")))))
+                 (format #f "\"~a/bin/cargo-steel-lib\"" #$output)))))
           (add-after 'configure 'set-env
             (lambda _
+              ;; Dynamic libraries
               (setenv "LIBGIT2_NO_VENDOR" "1")
               (setenv "OPENSSL_NO_VENDOR" "1")
-              (setenv "STEEL_HOME" (string-append #$output "/lib/steel"))))
+              ;; Shared steel home
+              (let ((home (string-append #$output "/lib/steel")))
+                (setenv "STEEL_HOME" home))))
           ;; Tests may use files in the $STEEL_HOME
           (add-after 'build 'install-home
             (lambda _
-              (let* ((cwd   (canonicalize-path "."))
-                     (out   #$output)
-                     (home  (string-append out "/lib/steel"))
-                     (steel (string-append cwd "/target/release/steel")))
+              (let ((home  (string-append #$output "/lib/steel"))
+                    (steel (canonicalize-path "target/release/steel")))
                 (mkdir-p home)
                 (with-directory-excursion "cogs"
                   (invoke steel "install.scm")))))
           (replace 'install
-            (lambda* (#:key cargo-build-flags #:allow-other-keys)
-              (let ((cwd (canonicalize-path "."))
-                    (out #$output))
-                (for-each
-                 (lambda (item)
-                   (let* ((src  (assq-ref item 'src))
-                          (src  (string-append cwd src))
-                          (dst  (assq-ref item 'dst))
-                          (dst  (string-append out dst))
-                          (flag (assq-ref item 'flag)))
-                     (when (member flag cargo-build-flags)
-                           (mkdir-p (dirname dst))
-                           (copy-file src dst))))
-                 '(((src  . "/target/release/cargo-steel-lib")
-                    (dst  . "/bin/cargo-steel-lib")
-                    (flag . "--package=cargo-steel-lib"))
-                   ((src  . "/target/release/forge")
-                    (dst  . "/bin/forge")
-                    (flag . "--package=steel-forge"))
-                   ((src  . "/target/release/steel")
-                    (dst  . "/bin/steel")
-                    (flag . "--package=steel-interpreter"))
-                   ((src  . "/target/release/steel-language-server")
-                    (dst  . "/bin/steel-language-server")
-                    (flag . "--package=steel-language-server")))))))
+            #$(install
+               '`((,(release "cargo-steel-lib")
+                   "bin/cargo-steel-lib")
+                  (,(release "forge")
+                   "bin/forge")
+                  (,(release "steel")
+                   "bin/steel")
+                  (,(release "steel-language-server")
+                   "bin/steel-language-server"))))
           (add-after 'install 'patch-home
             (lambda _
-              (let* ((out   #$output)
-                     (home  (string-append out "/lib/steel"))
-                     (steel (string-append out "/bin/steel")))
+              (let ((home  (string-append #$output "/lib/steel"))
+                    (steel (string-append #$output "/bin/steel")))
                 (substitute* (string-append home "/bin/repl-connect")
                   (("^#!/usr/bin/env steel")
                    (string-append "#!" steel))))))
           (add-after 'patch-home 'symlink-home/bin/*->bin/*
             (lambda _
-              (let* ((out  #$output)
-                     (home (string-append out "/lib/steel")))
+              (let ((home (string-append #$output "/lib/steel")))
                 (for-each
                  (lambda (path)
-                   (symlink path (string-append out "/bin/" (basename path))))
+                   (symlink path
+                            (format #f "~a/bin/~a" #$output (basename path))))
                  (find-files (string-append home "/bin"))))))
           (add-after 'install 'install-extras
             (lambda _
-              (let* ((out   #$output)
-                     (steel (string-append out "/bin/steel")))
+              (let ((steel (string-append #$output "/bin/steel")))
                 (for-each
                  (lambda (item)
-                   (let* ((dst   (assq-ref item 'dst))
-                          (dst   (string-append out dst))
-                          (shell (assq-ref item 'shell)))
-                     (mkdir-p (dirname dst))
-                     (with-output-to-file dst
+                   (let ((source (car item))
+                         (target (format #f "~a/~a" #$output (cdr item))))
+                     (mkdir-p (dirname target))
+                     (with-output-to-file target
                        (lambda ()
-                         (invoke steel "completions" shell)))))
-                 '(((dst   . "/share/bash-completion/completions/steel")
-                    (shell . "bash"))
-                   ((dst   . "/share/elvish/lib/steel")
-                    (shell . "elvish"))
-                   ((dst   . "/share/fish/vendor_completions.d/steel.fish")
-                    (shell . "fish"))
-                   ((dst   . "/share/zsh/site-functions/_steel")
-                    (shell . "zsh"))))))))))
+                         (invoke steel "completions" source)))))
+                 '(("bash"   . "share/bash-completion/completions/steel")
+                   ("elvish" . "share/elvish/lib/steel")
+                   ("fish"   . "share/fish/vendor_completions.d/steel.fish")
+                   ("zsh"    . "share/zsh/site-functions/_steel")))))))))
     (native-inputs (list pkg-config))
     ;; https://github.com/NixOS/nixpkgs/blob/dd9b079222d43e1943b6ebd802f04fd959dc8e61/pkgs/by-name/st/steel/package.nix#L41
     (inputs
@@ -488,28 +472,22 @@ C library, and as a CLI application to render static SVG files.")
       (build-system cargo-build-system)
       (arguments
        (list
-        #:install-source? #f
+        #:imported-modules %cargo-imported-modules/with-copy
+        #:modules %cargo-modules/with-copy
         ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
         #:tests? #f
-        #:rust rust-1.90
+        #:install-source? #f
         #:phases
         #~(modify-phases %standard-phases
+            (replace 'install
+              #$(install
+                 '`((,(release "tv") "bin/tv"))))
             (add-after 'install 'install-extras
-              (lambda _
-                (let ((cwd (canonicalize-path "."))
-                      (out #$output))
-                  (for-each
-                   (lambda (item)
-                     (let* ((src (assq-ref item 'src))
-                            (src (string-append cwd src))
-                            (dst (assq-ref item 'dst))
-                            (dst (string-append out dst)))
-                       (mkdir-p (dirname dst))
-                       (copy-file src dst)))
-                   '(((src . "/man/tv.1")
-                      (dst . "/share/man/man1/tv.1"))
-                     ((src . "/README.md")
-                      (dst . "/share/doc/television/README.md"))))))))))
+              #$(install
+                 '`((,(target "assets/tv.1")
+                     "share/man/man1/tv.1")
+                    ("README.md"
+                     "share/doc/television/README.md")))))))
       (inputs (muyu-cargo-inputs 'television))
       (home-page "https://alexpasmantier.github.io/television")
       (synopsis "A very fast, portable and hackable fuzzy finder")
@@ -539,18 +517,24 @@ git repositories, environment variables, docker containers, and more.")
       (build-system cargo-build-system)
       (arguments
        (list
+        #:imported-modules %cargo-imported-modules/with-copy
+        #:modules %cargo-modules/with-copy
         #:install-source? #f
-        #:rust rust-1.92
         #:phases
         #~(modify-phases %standard-phases
             (add-after 'configure 'set-env
               (lambda* (#:key inputs #:allow-other-keys)
+                ;; Version
                 ;; https://github.com/sxyazi/yazi/blob/741f84e22b2c360366c685724d45cbec6d90b480/nix/yazi-unwrapped.nix#L38
                 (setenv "VERGEN_GIT_SHA" (substring #$commit 0 8))
                 (setenv "VERGEN_BUILD_DATE" "2026-03-08")
+                ;; For cross-compilation
+                (setenv "CFLAGS"
+                        (string-trim (string-append (or (getenv "CFLAGS") "")
+                                                    " -fPIC")))
                 ;; Generate completions
                 (setenv "YAZI_GEN_COMPLETIONS" "1")
-                ;; This flag is needed when not using the bundled jemalloc.
+                ;; This flag is needed when not using the bundled jemalloc
                 ;; https://github.com/tikv/jemallocator/issues/19
                 (setenv "CARGO_FEATURE_UNPREFIXED_MALLOC_ON_SUPPORTED_PLATFORMS"
                         "1")
@@ -559,69 +543,29 @@ git repositories, environment variables, docker containers, and more.")
                         (string-append (assoc-ref inputs "jemalloc")
                                        "/lib/libjemalloc.so"))))
             (replace 'install
-              (lambda _
-                (let ((cwd (canonicalize-path "."))
-                      (out #$output))
-                  (for-each
-                   (lambda (item)
-                     (let* ((src (assq-ref item 'src))
-                            (src (string-append cwd src))
-                            (dst (assq-ref item 'dst))
-                            (dst (string-append out dst)))
-                       (mkdir-p (dirname dst))
-                       (copy-file src dst)))
-                   '(((src . "/target/release/yazi")
-                      (dst . "/bin/yazi"))
-                     ((src . "/target/release/ya")
-                      (dst . "/bin/ya")))))))
+              #$(install
+                 '`((,(release "yazi") "bin/yazi")
+                    (,(release "ya")   "bin/ya"))))
             (add-after 'install 'install-extras
-              (lambda _
-                (let ((cwd (canonicalize-path "."))
-                      (out #$output))
-                  (for-each
-                   (lambda (item)
-                     (let* ((src (assq-ref item 'src))
-                            (src (string-append cwd src))
-                            (dst (assq-ref item 'dst))
-                            (dst (string-append out dst)))
-                       (mkdir-p (dirname dst))
-                       (copy-file src dst)))
-                   '(((src . "/yazi-boot/completions/yazi.bash")
-                      (dst . "/share/bash-completion/completions/yazi"))
-                     ((src . "/yazi-boot/completions/yazi.elv")
-                      (dst . "/share/elvish/lib/yazi"))
-                     ((src . "/yazi-boot/completions/yazi.fish")
-                      (dst . "/share/fish/vendor_completions.d/yazi.fish"))
-                     ((src . "/yazi-boot/completions/yazi.nu")
-                      (dst . "/share/nushell/vendor/autoload/yazi"))
-                     ((src . "/yazi-boot/completions/_yazi")
-                      (dst . "/share/zsh/site-functions/_yazi"))
-                     ((src . "/assets/yazi.desktop")
-                      (dst . "/share/applications/yazi.desktop")))))))
+              #$(install
+                 ''(("yazi-boot/completions/yazi.bash"
+                     "share/bash-completion/completions/yazi")
+                    ("yazi-boot/completions/yazi.elv"
+                     "share/elvish/lib/yazi")
+                    ("yazi-boot/completions/yazi.fish"
+                     "share/fish/vendor_completions.d/yazi.fish")
+                    ("yazi-boot/completions/yazi.nu"
+                     "share/nushell/vendor/autoload/yazi")
+                    ("yazi-boot/completions/_yazi"
+                     "share/zsh/site-functions/_yazi")
+                    ("assets/yazi.desktop"
+                     "share/applications/yazi.desktop"))))
             (add-after 'install 'install-icons
-              (lambda _
-                (let* ((cwd (canonicalize-path "."))
-                       (out #$output)
-                       (src (string-append cwd "/assets/logo.png"))
-                       (fmt "~a/share/icons/hicolor/~a/apps/~a"))
-                  (for-each
-                   (lambda (size)
-                     (let* ((size (format #f "~ax~a" size size))
-                            (dst  (format #f fmt out size "yazi.png")))
-                       (mkdir-p (dirname dst))
-                       ;; XXX: Use magick instead of convert when imagemagick >= 7.1.1
-                       (invoke "convert"
-                               src
-                               "-resize" size
-                               "-gravity" "center"
-                               "-background" "transparent"
-                               "-extent" size
-                               dst)))
-                   '(16 24 32 48 64 128 256 512 1024))))))))
+              #$(install-icons "assets/logo.png" "yazi.png")))))
       (native-inputs
-       (list imagemagick ; for install-icons phase
-             nasm
-             pkg-config))
+       (cons* nasm
+              pkg-config
+              %native-inputs-for-icons))
       (inputs
        (cons* jemalloc
               oniguruma
@@ -652,12 +596,11 @@ user-friendly, and customizable file management experience.")
             (add-after 'install 'symlink-magick->convert
               (lambda* (#:key inputs #:allow-other-keys)
                 ((@ (srfi srfi-2) and-let*)
-                    ((in  (assoc-ref inputs "imagemagick"))
-                     (out #$output)
-                     (src (string-append in "/bin/convert"))
-                     (dst (string-append out "/libexec/yazi/magick")))
-                  (mkdir-p (dirname dst))
-                  (symlink src dst))))
+                    ((package (assoc-ref inputs "imagemagick"))
+                     (source  (string-append package "/bin/convert"))
+                     (target  (string-append #$output "/libexec/yazi/magick")))
+                  (mkdir-p (dirname target))
+                  (symlink source target))))
             (add-after 'install 'wrap-with-optional-inputs
               (lambda* (#:key inputs #:allow-other-keys)
                 (wrap-program (string-append #$output "/bin/yazi")
@@ -735,9 +678,7 @@ user-friendly, and customizable file management experience.")
          (sha256
           (base32 "049kncf7lmhz6xmqjmzw1rp2d6xydcwzvhd59005laj7qgwm4m0w"))))
       (build-system cargo-build-system)
-      (arguments
-       (list
-        #:install-source? #f))
+      (arguments (list #:install-source? #f))
       (inputs (muyu-cargo-inputs 'ycwd))
       (home-page "https://github.com/blinry/ycwd")
       (synopsis "Helps replace xcwd on Wayland compositors")
