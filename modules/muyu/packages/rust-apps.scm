@@ -16,15 +16,14 @@
             yazi/wrapped
             ycwd)
 
-  ;; common
-  #:use-module ((srfi srfi-1)
-                #:select (fold))
   ;; frameworks
   #:use-module ((guix build-system cargo)
                 #:select (%cargo-build-system-modules
                           cargo-build-system))
   #:use-module ((guix build-system copy)
                 #:select (%copy-build-system-modules))
+  #:use-module ((guix build-system gnu)
+                #:select (gnu-build-system))
   #:use-module ((guix gexp)
                 #:select (gexp))
   #:use-module ((guix git-download)
@@ -39,7 +38,6 @@
                           modify-inputs
                           origin
                           package
-                          package-arguments
                           package-description
                           package-home-page
                           package-inputs
@@ -51,8 +49,6 @@
                           prepend))
   #:use-module ((guix search-paths)
                 #:select (search-path-specification))
-  #:use-module ((guix utils)
-                #:select (substitute-keyword-arguments))
   ;; packages
   #:use-module ((gnu packages assembly)
                 #:select (nasm))
@@ -73,8 +69,6 @@
                 #:select (jemalloc))
   #:use-module ((gnu packages pdf)
                 #:select (poppler))
-  #:use-module ((gnu packages perl)
-                #:select (perl))
   #:use-module ((gnu packages pkg-config)
                 #:select (pkg-config))
   #:use-module ((gnu packages rust-apps)
@@ -584,47 +578,59 @@ user-friendly, and customizable file management experience.")
                     (optional-inputs
                      %yazi-optional-inputs)
                     (available-optional-input-names
-                     %yazi-available-optional-input-names))
-  (package/inherit yazi
+                     %yazi-available-optional-input-names)
+                    (paths
+                     '()))
+  (package
     (name name)
+    (version (package-version yazi))
+    (source #f)
+    (build-system gnu-build-system)
     (arguments
-     (substitute-keyword-arguments (package-arguments yazi)
-       ((#:phases phases)
-        #~(modify-phases #$phases
-            ;; XXX: Remove /libexec and this phase when imagemagick >= 7.1.1
-            ;; https://codeberg.org/guix/guix/src/commit/8499852a40b7ead6bb232921a2d8a03da9d42fbf/gnu/packages/imagemagick.scm#L65
-            (add-after 'install 'symlink-magick->convert
-              (lambda* (#:key inputs #:allow-other-keys)
-                ((@ (srfi srfi-2) and-let*)
-                    ((package (assoc-ref inputs "imagemagick"))
-                     (source  (string-append package "/bin/convert"))
-                     (target  (string-append #$output "/libexec/yazi/magick")))
-                  (mkdir-p (dirname target))
-                  (symlink source target))))
-            (add-after 'install 'wrap-with-optional-inputs
-              (lambda* (#:key inputs #:allow-other-keys)
-                (wrap-program (string-append #$output "/bin/yazi")
-                  `("PATH" ":" prefix
-                    ,(append (if (assoc-ref inputs "imagemagick")
-                                 (list (string-append #$output "/libexec/yazi"))
-                                 '())
-                             ((@ (srfi srfi-1) filter-map)
-                              (lambda (name)
-                                (and=> (assoc-ref inputs name)
-                                       (lambda (input)
-                                         (string-append input "/bin"))))
-                              '#$(or available-optional-input-names
-                                     (map
-                                      package-name
-                                      optional-inputs))))))))))))
+     (list
+      #:phases
+      #~(list
+         (cons
+          'install
+          ;; XXX: Remove /libexec and this phase when imagemagick >= 7.1.1
+          ;; https://codeberg.org/guix/guix/src/commit/8499852a40b7ead6bb232921a2d8a03da9d42fbf/gnu/packages/imagemagick.scm#L65
+          (lambda* (#:key inputs #:allow-other-keys)
+            (mkdir-p #$output)
+            (copy-recursively (assoc-ref inputs "yazi") #$output)
+            ((@ (srfi srfi-2) and-let*)
+                ((package (assoc-ref inputs "imagemagick"))
+                 (source  (string-append package "/bin/convert"))
+                 (target  (string-append #$output "/libexec/yazi/magick")))
+              (mkdir-p (dirname target))
+              (symlink source target))
+            (wrap-program (string-append #$output "/bin/yazi")
+              #:sh (string-append (assoc-ref inputs "bash-minimal") "/bin/bash")
+              `("PATH" ":" prefix
+                ,`(,@(if (assoc-ref inputs "imagemagick")
+                         (list (string-append #$output "/libexec/yazi"))
+                         '())
+                   ,@((@ (srfi srfi-1) concatenate)
+                      ((@ (srfi srfi-1) filter-map)
+                       (lambda (name)
+                         ((@ (srfi srfi-2) and-let*)
+                            ((input (assoc-ref inputs name))
+                             (paths (or (assoc-ref '#$paths name) "bin"))
+                             (paths (if (string? paths) (list paths) paths))
+                             (paths (map
+                                     (lambda (path)
+                                       (format #f "~a/~a" input path))
+                                     paths))
+                             (paths (filter directory-exists? paths)))
+                           paths))
+                       '#$available-optional-input-names))))))))))
     (inputs
-     (fold
-      (lambda (optional-input yazi-inputs)
-        (modify-inputs yazi-inputs
-          (prepend optional-input)))
-      (package-inputs yazi)
-      (cons bash-minimal ; for wrap-program
-            optional-inputs)))))
+     (cons* bash-minimal ; for wrap-program
+            yazi
+            optional-inputs))
+    (home-page (package-home-page yazi))
+    (synopsis (package-synopsis yazi))
+    (description (package-description yazi))
+    (license (package-license yazi))))
 
 (define %yazi-available-optional-input-names
   '("7zip"
