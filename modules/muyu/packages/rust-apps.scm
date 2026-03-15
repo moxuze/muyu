@@ -94,56 +94,71 @@
   #:use-module ((muyu utils cargo)
                 #:select (muyu-cargo-inputs)))
 
-(define %cargo-imported-modules/with-copy
+(define %cargo-imported-modules/install
   (append %cargo-build-system-modules
           %copy-build-system-modules))
 
-(define %cargo-modules/with-copy
+(define %cargo-modules/install
   '((guix build cargo-build-system)
     ((guix build copy-build-system) #:prefix copy:)
     (guix build utils)))
 
-(define (install install-plan)
-  `(lambda* (#:key target cargo-target #:allow-other-keys . args)
-     (let* ((target
-             (lambda (item)
-               (if target
-                   (format #f "target/~a/~a" cargo-target item)
-                   (format #f "target/~a" item))))
-            (release
-             (lambda (item)
-               (target (string-append "release/" item)))))
-       (apply (assoc-ref copy:%standard-phases 'install)
-              #:install-plan ,install-plan
-              args))))
+(define-syntax install-phase
+  (syntax-rules ()
+    ((_ %install-plan)
+     (install-phase () %install-plan))
+    ((_ %available-helpers %install-plan)
+     `(lambda* (#:key target cargo-target #:allow-other-keys . args)
+        (let* ((available-helpers
+                (quote %available-helpers))
+               (cross-compilation?
+                target)
+               (target
+                (and (memq 'target available-helpers)
+                     (lambda (item)
+                       (if cross-compilation?
+                           (format #f "target/~a/~a" cargo-target item)
+                           (format #f "target/~a" item)))))
+               (release
+                (and (memq 'release available-helpers)
+                     (lambda (item)
+                       (if cross-compilation?
+                           (format #f "target/~a/release/~a" cargo-target item)
+                           (format #f "target/release/~a" item)))))
+               (install-plan
+                %install-plan))
+          (apply (assoc-ref copy:%standard-phases 'install)
+                 #:install-plan install-plan
+                 args))))))
 
 (define %native-inputs-for-icons
   (list imagemagick))
 
-(define* (install-icons source
-                        target
-                        #:optional
-                        (sizes ''(16 24 32 48 64 128 256 512 1024))
-                        #:key
-                        (output "out"))
-  `(lambda* (#:key outputs #:allow-other-keys)
-     (let ((source ,source))
-        (for-each
-         (lambda (size)
-           (let* ((size   (format #f "~ax~a" size size))
-                  (target (format #f
-                           "~a/share/icons/hicolor/~a/apps/~a"
-                           (assoc-ref outputs ,output) size ,target)))
-             (mkdir-p (dirname target))
-             ;; XXX: Use magick instead of convert when imagemagick >= 7.1.1
-             (invoke "convert"
-                     source
-                     "-resize" size
-                     "-gravity" "center"
-                     "-background" "transparent"
-                     "-extent" size
-                     target)))
-         ,sizes))))
+(define-syntax install-icons-phase
+  (syntax-rules ()
+    ((_ %source %target %sizes)
+     (install-icons-phase %source %target %sizes "out"))
+    ((_ %source %target %sizes %output)
+     `(lambda* (#:key outputs #:allow-other-keys)
+        (let ((source %source)
+              (target %target)
+              (sizes  %sizes)
+              (output %output))
+          (for-each
+           (lambda (size)
+             (let* ((square (format #f "~ax~a" size size))
+                    (target (format #f
+                             "~a/share/icons/hicolor/~a/apps/~a"
+                             (assoc-ref outputs output) square target)))
+               (mkdir-p (dirname target))
+               (invoke "convert"
+                       source
+                       "-resize" square
+                       "-gravity" "center"
+                       "-background" "transparent"
+                       "-extent" square
+                       target)))
+           sizes))))))
 
 (define helix/steel
   (let ((commit   "54d5e18640de547a5a36a41a4ebe096ab3637047")
@@ -174,8 +189,8 @@
       (build-system cargo-build-system)
       (arguments
        (list
-        #:imported-modules %cargo-imported-modules/with-copy
-        #:modules %cargo-modules/with-copy
+        #:imported-modules %cargo-imported-modules/install
+        #:modules %cargo-modules/install
         #:install-source? #f
         #:phases
         #~(modify-phases %standard-phases
@@ -191,8 +206,8 @@
                 ;; Disable grammar build
                 (setenv "HELIX_DISABLE_AUTO_GRAMMAR_BUILD" "1")))
             (replace 'install
-              #$(install
-                 '`((,(release "hx") "bin/hx")
+              #$(install-phase (release)
+                  `((,(release "hx") "bin/hx")
                     ("runtime"       "share/runtime"))))
             (add-after 'install 'wrap-with-runtime
               (lambda _
@@ -200,8 +215,8 @@
                   `("HELIX_RUNTIME" prefix
                     (,(string-append #$output "/share/runtime"))))))
             (add-after 'install 'install-extras
-              #$(install
-                 ''(("contrib/completion/hx.bash"
+              #$(install-phase
+                  '(("contrib/completion/hx.bash"
                      "share/bash-completion/completions/hx")
                     ("contrib/completion/hx.elv"
                      "share/elvish/lib/hx")
@@ -224,7 +239,9 @@
                         "--height" "1024"
                         "logo.png")))
             (add-after 'convert-source-icon 'install-icons
-              #$(install-icons "logo.png" "yazi.png")))))
+              #$(install-icons-phase
+                  "logo.png" "helix.png"
+                  '(16 24 32 48 64 128 256 512 1024))))))
       (native-inputs
        (cons* resvg ; for convert-source-icon phase
               %native-inputs-for-icons))
@@ -259,8 +276,8 @@
          "--package=resvg"
          "--package=resvg-capi"
          "--package=usvg")
-      #:imported-modules %cargo-imported-modules/with-copy
-      #:modules %cargo-modules/with-copy
+      #:imported-modules %cargo-imported-modules/install
+      #:modules %cargo-modules/install
       #:install-source? #f
       #:phases
       #~(modify-phases %standard-phases
@@ -275,16 +292,16 @@
                       "--offline"
                       "--package=resvg-capi")))
           (replace 'install
-            #$(install
-               '`((,(release "resvg") "bin/resvg")
+            #$(install-phase (release)
+                `((,(release "resvg") "bin/resvg")
                   (,(release "usvg")  "bin/usvg"))))
           (add-after 'install 'install-lib
-            #$(install
-               '`((,(release "libresvg.so") "lib/libresvg.so" #:output "lib")
+            #$(install-phase (release)
+                `((,(release "libresvg.so") "lib/libresvg.so" #:output "lib")
                   ("crates/c-api/resvg.h"   "include/resvg.h" #:output "lib"))))
           (add-after 'install 'install-doc
-            #$(install
-               '`((,(target "doc") "share/doc/resvg" #:output "doc")))))))
+            #$(install-phase (target)
+                `((,(target "doc") "share/doc/resvg" #:output "doc")))))))
     (inputs (muyu-cargo-inputs 'resvg))
     (home-page "https://github.com/linebender/resvg")
     (synopsis "An SVG rendering library")
@@ -312,8 +329,8 @@ C library, and as a CLI application to render static SVG files.")
       (build-system cargo-build-system)
       (arguments
        (list
-        #:imported-modules %cargo-imported-modules/with-copy
-        #:modules %cargo-modules/with-copy
+        #:imported-modules %cargo-imported-modules/install
+        #:modules %cargo-modules/install
         #:install-source? #f
         #:phases
         #~(modify-phases %standard-phases
@@ -323,11 +340,11 @@ C library, and as a CLI application to render static SVG files.")
                 (setenv "VERGEN_GIT_DESCRIBE"
                         (format #f "GNU Guix (~a)" (substring #$commit 0 8)))))
             (replace 'install
-              #$(install
-                 '`((,(release "rmpc") "bin/rmpc"))))
+              #$(install-phase (release)
+                  `((,(release "rmpc") "bin/rmpc"))))
             (add-after 'install 'install-extras
-              #$(install
-                 ''(("target/completions/rmpc.bash"
+              #$(install-phase
+                  '(("target/completions/rmpc.bash"
                      "share/bash-completion/completions/rmpc")
                     ("target/completions/rmpc.fish"
                      "share/fish/vendor_completions.d/rmpc.fish")
@@ -358,8 +375,8 @@ C library, and as a CLI application to render static SVG files.")
          "--package=steel-forge"
          "--package=steel-interpreter"
          "--package=steel-language-server")
-      #:imported-modules %cargo-imported-modules/with-copy
-      #:modules %cargo-modules/with-copy
+      #:imported-modules %cargo-imported-modules/install
+      #:modules %cargo-modules/install
       #:install-source? #f
       #:phases
       #~(modify-phases %standard-phases
@@ -385,8 +402,8 @@ C library, and as a CLI application to render static SVG files.")
                 (with-directory-excursion "cogs"
                   (invoke steel "install.scm")))))
           (replace 'install
-            #$(install
-               '`((,(release "cargo-steel-lib")
+            #$(install-phase (release)
+                `((,(release "cargo-steel-lib")
                    "bin/cargo-steel-lib")
                   (,(release "forge")
                    "bin/forge")
@@ -466,19 +483,19 @@ C library, and as a CLI application to render static SVG files.")
       (build-system cargo-build-system)
       (arguments
        (list
-        #:imported-modules %cargo-imported-modules/with-copy
-        #:modules %cargo-modules/with-copy
+        #:imported-modules %cargo-imported-modules/install
+        #:modules %cargo-modules/install
         ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
         #:tests? #f
         #:install-source? #f
         #:phases
         #~(modify-phases %standard-phases
             (replace 'install
-              #$(install
-                 '`((,(release "tv") "bin/tv"))))
+              #$(install-phase (release)
+                  `((,(release "tv") "bin/tv"))))
             (add-after 'install 'install-extras
-              #$(install
-                 '`((,(target "assets/tv.1")
+              #$(install-phase (target)
+                  `((,(target "assets/tv.1")
                      "share/man/man1/tv.1")
                     ("README.md"
                      "share/doc/television/README.md")))))))
@@ -511,8 +528,8 @@ git repositories, environment variables, docker containers, and more.")
       (build-system cargo-build-system)
       (arguments
        (list
-        #:imported-modules %cargo-imported-modules/with-copy
-        #:modules %cargo-modules/with-copy
+        #:imported-modules %cargo-imported-modules/install
+        #:modules %cargo-modules/install
         #:install-source? #f
         #:phases
         #~(modify-phases %standard-phases
@@ -537,12 +554,12 @@ git repositories, environment variables, docker containers, and more.")
                         (string-append (assoc-ref inputs "jemalloc")
                                        "/lib/libjemalloc.so"))))
             (replace 'install
-              #$(install
-                 '`((,(release "yazi") "bin/yazi")
+              #$(install-phase (release)
+                  `((,(release "yazi") "bin/yazi")
                     (,(release "ya")   "bin/ya"))))
             (add-after 'install 'install-extras
-              #$(install
-                 ''(("yazi-boot/completions/yazi.bash"
+              #$(install-phase
+                  '(("yazi-boot/completions/yazi.bash"
                      "share/bash-completion/completions/yazi")
                     ("yazi-boot/completions/yazi.elv"
                      "share/elvish/lib/yazi")
@@ -555,7 +572,9 @@ git repositories, environment variables, docker containers, and more.")
                     ("assets/yazi.desktop"
                      "share/applications/yazi.desktop"))))
             (add-after 'install 'install-icons
-              #$(install-icons "assets/logo.png" "yazi.png")))))
+              #$(install-icons-phase
+                  "assets/logo.png" "yazi.png"
+                  '(16 24 32 48 64 128 256 512 1024))))))
       (native-inputs
        (cons* nasm
               pkg-config
