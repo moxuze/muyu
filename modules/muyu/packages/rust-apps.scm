@@ -262,8 +262,8 @@
        (method git-fetch)
        (uri
         (git-reference
-         (url "https://github.com/linebender/resvg")
-         (commit (string-append "v" version))))
+          (url "https://github.com/linebender/resvg")
+          (commit (string-append "v" version))))
        (file-name (git-file-name name version))
        (sha256
         (base32 "0b5la42vr991zzviggksvyfp3855qp67w9l7xrkfd945wma269h4"))))
@@ -321,8 +321,8 @@ C library, and as a CLI application to render static SVG files.")
          (method git-fetch)
          (uri
           (git-reference
-           (url "https://github.com/mierak/rmpc")
-           (commit commit)))
+            (url "https://github.com/mierak/rmpc")
+            (commit commit)))
          (file-name (git-file-name name version))
          (sha256
           (base32 "0xlasxm3wrxh7agvn0rwgvrlbycdbjr6n8y59qgzkfz88023k5jc"))))
@@ -470,8 +470,8 @@ C library, and as a CLI application to render static SVG files.")
          (method git-fetch)
          (uri
           (git-reference
-           (url "https://github.com/alexpasmantier/television")
-           (commit commit)))
+            (url "https://github.com/alexpasmantier/television")
+            (commit commit)))
          (file-name (git-file-name name version))
          (sha256
           (base32 "1b2dk2zvlffly1ws9j1n9n43ds70r1xsvxcp5dqkiis57ndwjgyr"))
@@ -520,8 +520,8 @@ git repositories, environment variables, docker containers, and more.")
          (method git-fetch)
          (uri
           (git-reference
-           (url "https://github.com/sxyazi/yazi")
-           (commit commit)))
+            (url "https://github.com/sxyazi/yazi")
+            (commit commit)))
          (file-name (git-file-name name version))
          (sha256
           (base32 "0j70lk527g5f25fv5yk5h8rdjs0v4pvzml5l2n89gp1fc99kfhak"))))
@@ -697,8 +697,8 @@ user-friendly, and customizable file management experience.")
          (method git-fetch)
          (uri
           (git-reference
-           (url "https://github.com/blinry/ycwd")
-           (commit commit)))
+            (url "https://github.com/blinry/ycwd")
+            (commit commit)))
          (file-name (git-file-name name version))
          (sha256
           (base32 "049kncf7lmhz6xmqjmzw1rp2d6xydcwzvhd59005laj7qgwm4m0w"))))
