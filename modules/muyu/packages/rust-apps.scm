@@ -49,6 +49,9 @@
                           prepend))
   #:use-module ((guix search-paths)
                 #:select (search-path-specification))
+  #:use-module ((muyu utils install)
+                #:select (%native-inputs-for-icons
+                          install-icons-phase))
   ;; packages
   #:use-module ((gnu packages assembly)
                 #:select (nasm))
@@ -130,35 +133,6 @@
           (apply (assoc-ref copy:%standard-phases 'install)
                  #:install-plan install-plan
                  args))))))
-
-(define %native-inputs-for-icons
-  (list imagemagick))
-
-(define-syntax install-icons-phase
-  (syntax-rules ()
-    ((_ %source %target %sizes)
-     (install-icons-phase %source %target %sizes "out"))
-    ((_ %source %target %sizes %output)
-     `(lambda* (#:key outputs #:allow-other-keys)
-        (let ((source %source)
-              (target %target)
-              (sizes  %sizes)
-              (output %output))
-          (for-each
-           (lambda (size)
-             (let* ((square (format #f "~ax~a" size size))
-                    (target (format #f
-                             "~a/share/icons/hicolor/~a/apps/~a"
-                             (assoc-ref outputs output) square target)))
-               (mkdir-p (dirname target))
-               (invoke "convert"
-                       source
-                       "-resize" square
-                       "-gravity" "center"
-                       "-background" "transparent"
-                       "-extent" square
-                       target)))
-           sizes))))))
 
 (define helix/steel
   (let ((commit   "54d5e18640de547a5a36a41a4ebe096ab3637047")
