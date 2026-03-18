@@ -3,7 +3,8 @@
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (define-module (muyu packages golang-apps)
-  #:export (go-musicfox)
+  #:export (baidupcs-go
+            go-musicfox)
 
   ;; frameworks
   #:use-module ((guix build-system go)
@@ -35,6 +36,61 @@
   #:use-module (gnu packages golang-web)
   #:use-module (gnu packages golang-xyz)
   #:use-module (muyu packages golang-xyz))
+
+(define baidupcs-go
+  (package
+    (name "baidupcs-go")
+    (version "4.0.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/qjfoidnh/BaiduPCS-Go")
+          (commit "d827497caf359671eb4d21fac07ec3ac09d889e0")))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "01mmhfbv7xnjmkkkap682n5p99psxm51n4rav658i60rsqkdyadk"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:install-source? #f
+      #:import-path "github.com/qjfoidnh/BaiduPCS-Go"
+      #:tests? #f
+      #:embed-files
+      #~(list "children"
+              "nodes"
+              "text")
+      #:phases
+      #~(modify-phases %standard-phases
+          (replace 'install
+            (lambda _
+              (rename-file (string-append #$output "/bin/BaiduPCS-Go")
+                           (string-append #$output "/bin/baidupcs")))))))
+    (propagated-inputs
+     (list go-github-com-bitly-go-simplejson
+           go-github-com-dgrijalva-jwt-go
+           go-github-com-fatih-color
+           go-github-com-geertjohan-go-incremental
+           go-github-com-golang-protobuf
+           go-github-com-json-iterator-go
+           go-github-com-kardianos-osext
+           go-github-com-mattn-go-runewidth
+           go-github-com-oleiade-lane
+           go-github-com-olekukonko-tablewriter-v0
+           go-github-com-peterh-liner
+           go-github-com-qjfoidnh-baidu-login
+           go-github-com-qjfoidnh-baidu-tools
+           go-github-com-rs-dnscache
+           go-github-com-tidwall-gjson
+           go-github-com-urfave-cli
+           go-golang-org-x-crypto
+           go-golang-org-x-net
+           go-golang-org-x-sys))
+    (home-page "https://github.com/qjfoidnh/BaiduPCS-Go")
+    (synopsis "BaiduPCS-Go 百度网盘客户端 (加强版)")
+    (description "仿 Linux shell 文件处理命令的百度网盘命令行客户端.")
+    (license license:asl2.0)))
 
 (define go-musicfox
   (package
