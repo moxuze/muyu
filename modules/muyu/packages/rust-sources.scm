@@ -52,7 +52,7 @@
        (home-page "https://github.com/alexpasmantier/nucleo")
        (synopsis "A fast and convenient fuzzy matcher library for rust")
        (description
-        "Nucleo is a highly performant fuzzy matcher written in Rust. It aims
+        "Nucleo is a highly performant fuzzy matcher written in Rust.  It aims
 to fill the same use case as Fzf and Skim.")
        (license license:mpl2.0)))))
 
@@ -94,6 +94,6 @@ to fill the same use case as Fzf and Skim.")
        (synopsis "An embeddable and extensible scheme dialect built in Rust")
        (description
         "Steel is an embeddable scheme interpreter, with a standalone
-interpreter/REPL included as well. The language is implemented as a bytecode
+interpreter/REPL included as well.  The language is implemented as a bytecode
 virtual machine.")
        (license (list license:asl2.0 license:expat))))))

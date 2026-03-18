@@ -280,8 +280,8 @@
     (home-page "https://github.com/linebender/resvg")
     (synopsis "An SVG rendering library")
     (description
-     "Resvg is an SVG rendering library. It can be used as a Rust library, as a
-C library, and as a CLI application to render static SVG files.")
+     "Resvg is an SVG rendering library.  It can be used as a Rust library, as
+a C library, and as a CLI application to render static SVG files.")
     (license (list license:asl2.0 license:expat))))
 
 (define rmpc
@@ -477,7 +477,7 @@ C library, and as a CLI application to render static SVG files.")
       (home-page "https://alexpasmantier.github.io/television")
       (synopsis "A very fast, portable and hackable fuzzy finder")
       (description
-       "Television is a fast, portable fuzzy finder for the terminal. It lets
+       "Television is a fast, portable fuzzy finder for the terminal.  It lets
 you search in real-time through any kind of data source such as files, text,
 git repositories, environment variables, docker containers, and more.")
       (license license:expat))))
@@ -561,7 +561,7 @@ git repositories, environment variables, docker containers, and more.")
       (synopsis "Blazing fast terminal file manager")
       (description
        "Yazi (duck in Chinese) is a terminal file manager written in Rust,
-based on non-blocking async I/O. It aims to provide an efficient,
+based on non-blocking async I/O.  It aims to provide an efficient,
 user-friendly, and customizable file management experience.")
       (license license:expat))))
 

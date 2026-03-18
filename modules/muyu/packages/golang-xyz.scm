@@ -284,10 +284,10 @@ testifying that your code will behave as you intend.")
     (home-page "https://github.com/esiqveland/notify")
     (synopsis "notify")
     (description
-     "Package notify is a wrapper around godbus for dbus notification interface
-See: @@url{https://developer.gnome.org/notification-spec/,
-https://developer.gnome.org/notification-spec/}
-and @@url{https://github.com/godbus/dbus,https://github.com/godbus/dbus}.")
+     "Package notify is a wrapper around godbus for dbus notification
+interface.  See: @url{https://developer.gnome.org/notification-spec/,
+https://developer.gnome.org/notification-spec/} and
+@url{https://github.com/godbus/dbus,https://github.com/godbus/dbus}.")
     (license license:bsd-3)))
 
 (define-public go-github-com-fhs-gompd-v2
@@ -313,8 +313,8 @@ and @@url{https://github.com/godbus/dbus,https://github.com/godbus/dbus}.")
     (home-page "https://github.com/fhs/gompd")
     (synopsis "gompd")
     (description
-     "This is a Go package for accessing @@url{https://www.musicpd.org/,Music
-Player Daemon (MPD)}.")
+     "This is a Go package for accessing @url{https://www.musicpd.org/,
+Music Player Daemon (MPD)}.")
     (license license:expat)))
 
 (define-public go-github-com-fogleman-ease
@@ -339,8 +339,8 @@ Player Daemon (MPD)}.")
     (home-page "https://github.com/fogleman/ease")
     (synopsis "ease")
     (description
-     "All easing functions take a @@code{float64} and return a @@code{float64}.  The
-input should be between 0 and 1, inclusive.")
+     "All easing functions take a @code{float64} and return a @code{float64}.
+The input should be between 0 and 1, inclusive.")
     (license license:expat)))
 
 (define-public go-github-com-forgoer-openssl
@@ -434,7 +434,7 @@ notifications and beeps.")
     (home-page "https://github.com/go-flac/flacpicture")
     (synopsis "flacpicture")
     (description "FLAC picture metablock manipulation for
-@@url{https://www.github.com/go-flac/go-flac,go-flac}.")
+@url{https://www.github.com/go-flac/go-flac,go-flac}.")
     (license license:asl2.0)))
 
 (define-public go-github-com-go-flac-go-flac
@@ -580,7 +580,7 @@ testing, debug and more.")
     (home-page "https://github.com/hajimehoshi/go-mp3")
     (synopsis "go-mp3")
     (description "An MP3 decoder in pure Go based on
-@@url{https://github.com/technosaurus/PDMP3,PDMP3}.")
+@url{https://github.com/technosaurus/PDMP3,PDMP3}.")
     (license license:asl2.0)))
 
 (define-public go-github-com-hajimehoshi-oto-v2
@@ -688,7 +688,7 @@ testing, debug and more.")
     (synopsis "icns")
     (description
      "Package icns implements an encoder for Apple's `.icns` file format.
-Reference: @@url{https://en.wikipedia.org/wiki/Apple_Icon_Image_format,
+Reference: @url{https://en.wikipedia.org/wiki/Apple_Icon_Image_format,
 https://en.wikipedia.org/wiki/Apple_Icon_Image_format}.")
     (license license:expat)))
 
@@ -822,7 +822,7 @@ values.")
     (synopsis "cookiejar")
     (description
      "Package cookiejar implements an in-memory
-@@url{https://rfc-editor.org/rfc/rfc6265.html,RFC 6265}-compliant
+@url{https://rfc-editor.org/rfc/rfc6265.html,RFC 6265}-compliant
 http.@code{CookieJar}.")
     (license license:bsd-3)))
 
@@ -970,10 +970,10 @@ and provides it to koanf to be parsed by a koanf.Parser.")
     (home-page "https://github.com/knadh/koanf")
     (synopsis "koanf")
     (description
-     "@@strong{koanf} is a library for reading configuration from different sources in
-different formats in Go applications.  It is a cleaner, lighter
-@@url{#readme-alternative-to-viper,alternative to spf13/viper} with better
-abstractions and extensibility and far fewer dependencies.")
+     "@strong{koanf} is a library for reading configuration from different
+sources in different formats in Go applications.  It is a cleaner, lighter
+alternative to spf13/viper with better abstractions and extensibility and far
+fewer dependencies.")
     (license license:expat)))
 
 (define-public go-github-com-mattn-go-localereader
@@ -1138,7 +1138,7 @@ commonly used features.")
     (home-page "https://github.com/orcaman/writerseeker")
     (synopsis "writerseeker")
     (description
-     "@code{WriterSeeker} is the in-memory io.@code{WriteSeeker} implementation
+     "@code{WriterSeeker} is the in-memory @code{io.WriteSeeker} implementation
 missing in the standard lib :-).")
     (license license:expat)))
 
@@ -1261,8 +1261,8 @@ missing in the standard lib :-).")
     (home-page "https://github.com/tosone/minimp3")
     (synopsis "minimp3")
     (description
-     "Decode mp3 base on
-@@url{https://github.com/lieff/minimp3,https://github.com/lieff/minimp3}.")
+     "Decode mp3 base on @url{https://github.com/lieff/minimp3,
+https://github.com/lieff/minimp3}.")
     (license license:expat)))
 
 (define-public go-github-com-vcaesar-keycode
@@ -1432,7 +1432,7 @@ loop.")
     (synopsis "beep")
     (description
      "This package provides a little package that brings sound to any Go
-application. Suitable for playback and audio-processing.")
+application.  Suitable for playback and audio-processing.")
     (license license:expat)))
 
 (define-public go-github-com-go-musicfox-bubbletea
@@ -1471,7 +1471,7 @@ application. Suitable for playback and audio-processing.")
      "Package tea provides a framework for building rich terminal user
 interfaces based on the paradigms of The Elm Architecture.  It's well-suited
 for simple and complex terminal applications, either inline, full-window, or
-a mix of both. It's been battle-tested in several large projects and is
+a mix of both.  It's been battle-tested in several large projects and is
 production-ready.")
     (license license:expat)))
 
@@ -1602,8 +1602,8 @@ production-ready.")
            go-github-com-skip2-go-qrcode))
     (home-page "https://github.com/go-musicfox/netease-music")
     (synopsis "netease-music")
-    (description "在原项目的基础上去除 API 功能, 只保留 service,
-util 作为一个独立的包, 方便在其他 go 项目中调用.")
+    (description "在原项目的基础上去除 API 功能, 只保留 service, util
+作为一个独立的包, 方便在其他 go 项目中调用.")
     (license license:expat)))
 
 (define-public go-github-com-go-musicfox-notificator
@@ -1626,7 +1626,10 @@ util 作为一个独立的包, 方便在其他 go 项目中调用.")
       #:import-path "github.com/go-musicfox/notificator"))
     (home-page "https://github.com/go-musicfox/notificator")
     (synopsis "notificator")
-    (description "Desktop notification with Golang for:.")
+    (description "Desktop notification with Golang for: Windows with
+@{growlnotify}; Mac OS X with @{terminal-notifier} (if installed) or
+@{osascript} (native, 10.9 Mavericks or Up.); Linux with @{notify-send} for
+Gnome and kdialog for Kde.")
     (license license:bsd-3)))
 
 (define-public go-github-com-go-musicfox-requests
@@ -1653,7 +1656,8 @@ util 作为一个独立的包, 方便在其他 go 项目中调用.")
     (home-page "https://github.com/go-musicfox/requests")
     (synopsis "requests")
     (description
-     "Requests is an HTTP library , it is easy to use.  Similar to Python requests.")
+     "Requests is an HTTP library, it is easy to use.  Similar to Python
+requests.")
     (license license:asl2.0)))
 
 (define-public go-github-com-go-musicfox-tag
