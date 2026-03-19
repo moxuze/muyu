@@ -2,7 +2,9 @@
 ;;;
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
-(define-module (muyu packages golang-xyz)
+(define-module (muyu packages go-libs)
+  #:export (lookup-go-inputs)
+
   ;; frameworks
   #:use-module ((guix build-system go)
                 #:select (go-build-system
@@ -50,10 +52,14 @@
   #:use-module ((gnu packages prometheus)
                 #:prefix guix:prometheus:))
 
+;;;
+;;; Go libraries
+;;;
+
 (define (skip-tests . tests)
   `(list "-skip" ,(string-join tests "|")))
 
-(define-public go-git-sr-ht--jackmordaunt-go-toast
+(define go-git-sr-ht--jackmordaunt-go-toast
   (package
     (name "go-git-sr-ht--jackmordaunt-go-toast")
     (version "1.1.2")
@@ -81,7 +87,7 @@
 to send and respond to toast notifications on Windows.")
     (license (list license:expat license:unlicense))))
 
-(define-public go-github-com-akavel-rsrc
+(define go-github-com-akavel-rsrc
   (package
     (name "go-github-com-akavel-rsrc")
     (version "0.10.2")
@@ -104,7 +110,7 @@ to send and respond to toast notifications on Windows.")
     (description "Tool for embedding binary resources in Go programs.")
     (license license:expat)))
 
-(define-public go-github-com-anhoder-foxful-cli
+(define go-github-com-anhoder-foxful-cli
   (package
     (name "go-github-com-anhoder-foxful-cli")
     (version "0.5.0")
@@ -139,7 +145,7 @@ to send and respond to toast notifications on Windows.")
     (description "The foxful-cli is a TUI component library.")
     (license #f)))
 
-(define-public go-github-com-anhoder-gcli-v2
+(define go-github-com-anhoder-gcli-v2
   (package
     (name "go-github-com-anhoder-gcli-v2")
     (version "2.3.5")
@@ -170,7 +176,7 @@ to send and respond to toast notifications on Windows.")
 library.")
     (license license:expat)))
 
-(define-public go-github-com-astaxie-beego
+(define go-github-com-astaxie-beego
   (package
     (name "go-github-com-astaxie-beego")
     (version "1.12.3")
@@ -205,10 +211,10 @@ library.")
            guix:golang-web:go-github-com-elazarl-go-bindata-assetfs
            guix:golang-web:go-github-com-gogo-protobuf
            guix:golang-xyz:go-github-com-bradfitz-gomemcache
-           guix:golang-xyz:go-github-com-gomodule-redigo
            guix:golang-xyz:go-github-com-go-redis-redis
            guix:golang-xyz:go-github-com-go-sql-driver-mysql
            guix:golang-xyz:go-github-com-go-yaml-yaml
+           guix:golang-xyz:go-github-com-gomodule-redigo
            guix:golang-xyz:go-github-com-hashicorp-golang-lru
            guix:golang-xyz:go-github-com-lib-pq
            guix:golang-xyz:go-github-com-mattn-go-sqlite3
@@ -220,7 +226,7 @@ library.")
 high-performance, modular, full-stack web framework.")
     (license license:asl2.0)))
 
-(define-public go-github-com-beego-goyaml2
+(define go-github-com-beego-goyaml2
   (package
     (name "go-github-com-beego-goyaml2")
     (version "0.0.0-20130207012346-5545475820dd")
@@ -245,7 +251,7 @@ high-performance, modular, full-stack web framework.")
     (description "YAML for Golang.")
     (license #f)))
 
-(define-public go-github-com-beego-x2j
+(define go-github-com-beego-x2j
   (package
     (name "go-github-com-beego-x2j")
     (version "0.0.0-20131220205130-a0352aadc542")
@@ -272,7 +278,7 @@ source code is governed by a BSD-style license that can be found in the LICENSE
 file.")
     (license license:bsd-3)))
 
-(define-public go-github-com-bitly-go-simplejson
+(define go-github-com-bitly-go-simplejson
   (package
     (name "go-github-com-bitly-go-simplejson")
     (version "0.5.1")
@@ -295,7 +301,7 @@ file.")
     (description "a Go package to interact with arbitrary JSON.")
     (license license:expat)))
 
-(define-public go-github-com-bogem-id3v2-v2
+(define go-github-com-bogem-id3v2-v2
   (package
     (name "go-github-com-bogem-id3v2-v2")
     (version "2.1.4")
@@ -322,7 +328,7 @@ file.")
      "Package id3v2 is the ID3 parsing and writing library for Go.")
     (license license:expat)))
 
-(define-public go-github-com-casbin-casbin
+(define go-github-com-casbin-casbin
   (package
     (name "go-github-com-casbin-casbin")
     (version "1.9.1")
@@ -354,7 +360,7 @@ file.")
 @url{http://casbin.org/editor/,http://casbin.org/editor/}.")
     (license license:asl2.0)))
 
-(define-public go-github-com-cloudflare-golz4
+(define go-github-com-cloudflare-golz4
   (package
     (name "go-github-com-cloudflare-golz4")
     (version "0.0.0-20240916140612-caecf3c00c06")
@@ -380,7 +386,7 @@ file.")
     (description "Package lz4 implements compression using lz4.c and lz4hc.c.")
     (license license:bsd-3)))
 
-(define-public go-github-com-cocoonlife-goflac
+(define go-github-com-cocoonlife-goflac
   (package
     (name "go-github-com-cocoonlife-goflac")
     (version "0.0.0-20170210142907-50ea06ed5a9d")
@@ -411,7 +417,7 @@ file.")
 library.")
     (license license:bsd-3)))
 
-(define-public go-github-com-cocoonlife-testify
+(define go-github-com-cocoonlife-testify
   (package
     (name "go-github-com-cocoonlife-testify")
     (version "0.0.0-20160218172820-792cc1faeb64")
@@ -442,7 +448,7 @@ library.")
 testifying that your code will behave as you intend.")
     (license license:expat)))
 
-(define-public go-github-com-couchbase-go-couchbase
+(define go-github-com-couchbase-go-couchbase
   (package
     (name "go-github-com-couchbase-go-couchbase")
     (version "0.1.1")
@@ -467,7 +473,7 @@ testifying that your code will behave as you intend.")
     (description "Package couchbase provides a smart client for go.")
     (license license:expat)))
 
-(define-public go-github-com-daaku-go-zipexe
+(define go-github-com-daaku-go-zipexe
   (package
     (name "go-github-com-daaku-go-zipexe")
     (version "1.0.2")
@@ -492,7 +498,7 @@ testifying that your code will behave as you intend.")
 file.")
     (license license:expat)))
 
-(define-public go-github-com-dgrijalva-jwt-go
+(define go-github-com-dgrijalva-jwt-go
   (package
     (name "go-github-com-dgrijalva-jwt-go")
     (version "3.2.0+incompatible")
@@ -518,7 +524,7 @@ file.")
 http://self-issued.info/docs/draft-jones-json-web-token.html}.")
     (license license:expat)))
 
-(define-public go-github-com-ebitengine-oto-v3
+(define go-github-com-ebitengine-oto-v3
   (package
     (name "go-github-com-ebitengine-oto-v3")
     (version "3.4.0")
@@ -550,7 +556,7 @@ http://self-issued.info/docs/draft-jones-json-web-token.html}.")
     (description "This package provides a low-level library to play sound.")
     (license license:asl2.0)))
 
-(define-public go-github-com-elastic-go-elasticsearch-v6
+(define go-github-com-elastic-go-elasticsearch-v6
   (package
     (name "go-github-com-elastic-go-elasticsearch-v6")
     (version "6.8.10")
@@ -583,7 +589,7 @@ http://self-issued.info/docs/draft-jones-json-web-token.html}.")
      "Package elasticsearch provides a Go client for Elasticsearch.")
     (license license:asl2.0)))
 
-(define-public go-github-com-esiqveland-notify
+(define go-github-com-esiqveland-notify
   (package
     (name "go-github-com-esiqveland-notify")
     (version "0.13.3")
@@ -613,7 +619,7 @@ https://developer.gnome.org/notification-spec/} and
 @url{https://github.com/godbus/dbus,https://github.com/godbus/dbus}.")
     (license license:bsd-3)))
 
-(define-public go-github-com-fhs-gompd-v2
+(define go-github-com-fhs-gompd-v2
   (package
     (name "go-github-com-fhs-gompd-v2")
     (version "2.3.0")
@@ -640,7 +646,7 @@ https://developer.gnome.org/notification-spec/} and
 Music Player Daemon (MPD)}.")
     (license license:expat)))
 
-(define-public go-github-com-fogleman-ease
+(define go-github-com-fogleman-ease
   (package
     (name "go-github-com-fogleman-ease")
     (version "0.0.0-20170301025033-8da417bf1776")
@@ -666,7 +672,7 @@ Music Player Daemon (MPD)}.")
 The input should be between 0 and 1, inclusive.")
     (license license:expat)))
 
-(define-public go-github-com-forgoer-openssl
+(define go-github-com-forgoer-openssl
   (package
     (name "go-github-com-forgoer-openssl")
     (version "1.20.0")
@@ -693,7 +699,7 @@ The input should be between 0 and 1, inclusive.")
 symmetric and asymmetric encryption and decryption.")
     (license license:asl2.0)))
 
-(define-public go-github-com-geertjohan-go-incremental
+(define go-github-com-geertjohan-go-incremental
   (package
     (name "go-github-com-geertjohan-go-incremental")
     (version "1.0.0")
@@ -717,7 +723,7 @@ symmetric and asymmetric encryption and decryption.")
      "package incremental provides concurency-safe incremental numbers.")
     (license license:bsd-2)))
 
-(define-public go-github-com-geertjohan-go-rice
+(define go-github-com-geertjohan-go-rice
   (package
     (name "go-github-com-geertjohan-go-rice")
     (version "1.0.3")
@@ -754,7 +760,7 @@ without changing the source code for your package.  go.rice provides methods to
 add resources to a binary in different scenarios.")
     (license license:bsd-2)))
 
-(define-public go-github-com-gen2brain-beeep
+(define go-github-com-gen2brain-beeep
   (package
     (name "go-github-com-gen2brain-beeep")
     (version "0.11.2")
@@ -790,7 +796,7 @@ add resources to a binary in different scenarios.")
 notifications and beeps.")
     (license license:bsd-2)))
 
-(define-public go-github-com-glendc-gopher-json
+(define go-github-com-glendc-gopher-json
   (package
     (name "go-github-com-glendc-gopher-json")
     (version "0.0.0-20170414221815-dc4743023d0c")
@@ -808,7 +814,8 @@ notifications and beeps.")
     (arguments
      (list
       #:import-path "github.com/glendc/gopher-json"
-      #:test-flags (skip-tests "TestSimple")))
+      #:test-flags
+      (skip-tests "TestSimple")))
     (propagated-inputs
      (list go-github-com-yuin-gopher-lua))
     (home-page "https://github.com/glendc/gopher-json")
@@ -817,7 +824,7 @@ notifications and beeps.")
      "Package json is a simple JSON encoder/decoder for gopher-lua.")
     (license license:unlicense)))
 
-(define-public go-github-com-go-flac-flacpicture
+(define go-github-com-go-flac-flacpicture
   (package
     (name "go-github-com-go-flac-flacpicture")
     (version "0.3.0")
@@ -848,7 +855,7 @@ notifications and beeps.")
 @url{https://www.github.com/go-flac/go-flac,go-flac}.")
     (license license:asl2.0)))
 
-(define-public go-github-com-go-flac-go-flac
+(define go-github-com-go-flac-go-flac
   (package
     (name "go-github-com-go-flac-go-flac")
     (version "1.0.0")
@@ -876,7 +883,7 @@ metadata blocks from a FLAC stream file and assembles them back after
 modifications provided by other packages.")
     (license license:asl2.0)))
 
-(define-public go-github-com-go-musicfox-beep
+(define go-github-com-go-musicfox-beep
   (package
     (name "go-github-com-go-musicfox-beep")
     (version "1.4.1")
@@ -913,7 +920,7 @@ modifications provided by other packages.")
 application.  Suitable for playback and audio-processing.")
     (license license:expat)))
 
-(define-public go-github-com-go-musicfox-bubbletea
+(define go-github-com-go-musicfox-bubbletea
   (package
     (name "go-github-com-go-musicfox-bubbletea")
     (version "0.25.0-foxful")
@@ -953,7 +960,7 @@ a mix of both.  It's been battle-tested in several large projects and is
 production-ready.")
     (license license:expat)))
 
-(define-public go-github-com-go-musicfox-gohook
+(define go-github-com-go-musicfox-gohook
   (package
     (name "go-github-com-go-musicfox-gohook")
     (version "0.41.1")
@@ -984,7 +991,7 @@ production-ready.")
     (description "gohook.")
     (license license:expat)))
 
-(define-public go-github-com-go-musicfox-lastfm-go
+(define go-github-com-go-musicfox-lastfm-go
   (package
     (name "go-github-com-go-musicfox-lastfm-go")
     (version "0.0.2")
@@ -1008,7 +1015,7 @@ production-ready.")
     (description "Golang wrapper for the Last.fm API 2.0.")
     (license license:expat)))
 
-(define-public go-github-com-go-musicfox-netease-music
+(define go-github-com-go-musicfox-netease-music
   (package
     (name "go-github-com-go-musicfox-netease-music")
     (version "1.5.0")
@@ -1040,7 +1047,7 @@ production-ready.")
 作为一个独立的包, 方便在其他 go 项目中调用.")
     (license license:expat)))
 
-(define-public go-github-com-go-musicfox-notificator
+(define go-github-com-go-musicfox-notificator
   (package
     (name "go-github-com-go-musicfox-notificator")
     (version "0.1.2")
@@ -1066,7 +1073,7 @@ production-ready.")
 Gnome and kdialog for Kde.")
     (license license:bsd-3)))
 
-(define-public go-github-com-go-musicfox-requests
+(define go-github-com-go-musicfox-requests
   (package
     (name "go-github-com-go-musicfox-requests")
     (version "0.2.3")
@@ -1094,7 +1101,7 @@ Gnome and kdialog for Kde.")
 requests.")
     (license license:asl2.0)))
 
-(define-public go-github-com-go-musicfox-tag
+(define go-github-com-go-musicfox-tag
   (package
     (name "go-github-com-go-musicfox-tag")
     (version "1.0.2")
@@ -1124,7 +1131,7 @@ requests.")
 formats.")
     (license license:gpl3)))
 
-(define-public go-github-com-go-musicfox-unblockneteasemusic
+(define go-github-com-go-musicfox-unblockneteasemusic
   (package
     (name "go-github-com-go-musicfox-unblockneteasemusic")
     (version "0.1.6")
@@ -1152,7 +1159,7 @@ formats.")
     (description "解锁网易云音乐客户端变灰歌曲 (Golang).")
     (license license:gpl3)))
 
-(define-public go-github-com-go-ole-go-ole
+(define go-github-com-go-ole-go-ole
   (package
     (name "go-github-com-go-ole-go-ole")
     (version "1.3.0")
@@ -1178,7 +1185,7 @@ formats.")
      "Go bindings for Windows COM using shared libraries instead of cgo.")
     (license license:expat)))
 
-(define-public go-github-com-golang-crypto
+(define go-github-com-golang-crypto
   (package
     (name "go-github-com-golang-crypto")
     (version "0.49.0")
@@ -1208,7 +1215,7 @@ formats.")
      "This repository holds supplementary Go cryptography libraries.")
     (license license:bsd-3)))
 
-(define-public go-github-com-gookit-goutil
+(define go-github-com-gookit-goutil
   (package
     (name "go-github-com-gookit-goutil")
     (version "0.6.18")
@@ -1246,7 +1253,7 @@ map, struct, reflect, error, time, format, CLI, ENV, filesystem, system,
 testing, debug and more.")
     (license license:expat)))
 
-(define-public go-github-com-gookit-ini-v2
+(define go-github-com-gookit-ini-v2
   (package
     (name "go-github-com-gookit-ini-v2")
     (version "2.2.2")
@@ -1274,7 +1281,7 @@ testing, debug and more.")
     (description "Package ini is a ini config file/data manage implement.")
     (license license:expat)))
 
-(define-public go-github-com-hajimehoshi-go-mp3
+(define go-github-com-hajimehoshi-go-mp3
   (package
     (name "go-github-com-hajimehoshi-go-mp3")
     (version "0.3.4")
@@ -1300,7 +1307,7 @@ testing, debug and more.")
 @url{https://github.com/technosaurus/PDMP3,PDMP3}.")
     (license license:asl2.0)))
 
-(define-public go-github-com-hajimehoshi-oto-v2
+(define go-github-com-hajimehoshi-oto-v2
   (package
     (name "go-github-com-hajimehoshi-oto-v2")
     (version "2.4.3")
@@ -1330,7 +1337,7 @@ testing, debug and more.")
     (description "This package provides a low-level library to play sound.")
     (license license:asl2.0)))
 
-(define-public go-github-com-icza-bitio
+(define go-github-com-icza-bitio
   (package
     (name "go-github-com-icza-bitio")
     (version "1.1.0")
@@ -1356,7 +1363,7 @@ testing, debug and more.")
      "Package bitio provides an optimized bit-level Reader and Writer.")
     (license license:asl2.0)))
 
-(define-public go-github-com-icza-mighty
+(define go-github-com-icza-mighty
   (package
     (name "go-github-com-icza-mighty")
     (version "0.0.0-20230330133200-c4b03a294ed8")
@@ -1380,7 +1387,7 @@ testing, debug and more.")
      "Package mighty is a lightweight extension to Go's testing package.")
     (license license:asl2.0)))
 
-(define-public go-github-com-jackmordaunt-icns-v3
+(define go-github-com-jackmordaunt-icns-v3
   (package
     (name "go-github-com-jackmordaunt-icns-v3")
     (version "3.0.1")
@@ -1409,7 +1416,7 @@ Reference: @url{https://en.wikipedia.org/wiki/Apple_Icon_Image_format,
 https://en.wikipedia.org/wiki/Apple_Icon_Image_format}.")
     (license license:expat)))
 
-(define-public go-github-com-jfreymuth-oggvorbis
+(define go-github-com-jfreymuth-oggvorbis
   (package
     (name "go-github-com-jfreymuth-oggvorbis")
     (version "1.0.5")
@@ -1434,7 +1441,7 @@ https://en.wikipedia.org/wiki/Apple_Icon_Image_format}.")
     (description "Package oggvorbis decodes audio from ogg/vorbis files.")
     (license license:expat)))
 
-(define-public go-github-com-jfreymuth-vorbis
+(define go-github-com-jfreymuth-vorbis
   (package
     (name "go-github-com-jfreymuth-vorbis")
     (version "1.0.2")
@@ -1457,7 +1464,7 @@ https://en.wikipedia.org/wiki/Apple_Icon_Image_format}.")
     (description "Package vorbis implements a vorbis decoder.")
     (license license:expat)))
 
-(define-public go-github-com-jszwec-csvutil
+(define go-github-com-jszwec-csvutil
   (package
     (name "go-github-com-jszwec-csvutil")
     (version "1.10.0")
@@ -1482,7 +1489,7 @@ https://en.wikipedia.org/wiki/Apple_Icon_Image_format}.")
 values.")
     (license license:expat)))
 
-(define-public go-github-com-juju-go4
+(define go-github-com-juju-go4
   (package
     (name "go-github-com-juju-go4")
     (version "0.0.0-20160222163258-40d72ab9641a")
@@ -1507,7 +1514,7 @@ values.")
     (description "go4.")
     (license license:asl2.0)))
 
-(define-public go-github-com-juju-persistent-cookiejar
+(define go-github-com-juju-persistent-cookiejar
   (package
     (name "go-github-com-juju-persistent-cookiejar")
     (version "1.0.0")
@@ -1543,7 +1550,7 @@ values.")
 http.@code{CookieJar}.")
     (license license:bsd-3)))
 
-(define-public go-github-com-knadh-koanf-maps
+(define go-github-com-knadh-koanf-maps
   (package
     (name "go-github-com-knadh-koanf-maps")
     (version "0.1.2")
@@ -1573,7 +1580,7 @@ map[string]interface{} maps are common unmarshal products from various
 serializers such as json, yaml etc.")
     (license license:expat)))
 
-(define-public go-github-com-knadh-koanf-parsers-toml
+(define go-github-com-knadh-koanf-parsers-toml
   (package
     (name "go-github-com-knadh-koanf-parsers-toml")
     (version "0.1.0")
@@ -1605,7 +1612,7 @@ serializers such as json, yaml etc.")
 maps.")
     (license license:expat)))
 
-(define-public go-github-com-knadh-koanf-providers-file
+(define go-github-com-knadh-koanf-providers-file
   (package
     (name "go-github-com-knadh-koanf-providers-file")
     (version "1.2.1")
@@ -1634,7 +1641,7 @@ maps.")
 on disk to be used with a koanf.Parser to parse into conf maps.")
     (license license:expat)))
 
-(define-public go-github-com-knadh-koanf-providers-rawbytes
+(define go-github-com-knadh-koanf-providers-rawbytes
   (package
     (name "go-github-com-knadh-koanf-providers-rawbytes")
     (version "1.0.0")
@@ -1661,7 +1668,7 @@ on disk to be used with a koanf.Parser to parse into conf maps.")
 and provides it to koanf to be parsed by a koanf.Parser.")
     (license license:expat)))
 
-(define-public go-github-com-knadh-koanf-v2
+(define go-github-com-knadh-koanf-v2
   (package
     (name "go-github-com-knadh-koanf-v2")
     (version "2.3.3")
@@ -1693,7 +1700,7 @@ alternative to spf13/viper with better abstractions and extensibility and far
 fewer dependencies.")
     (license license:expat)))
 
-(define-public go-github-com-knetic-govaluate
+(define go-github-com-knetic-govaluate
   (package
     (name "go-github-com-knetic-govaluate")
     (version "3.0.0+incompatible")
@@ -1718,7 +1725,7 @@ fewer dependencies.")
 artithmetic/string expressions.")
     (license license:expat)))
 
-(define-public go-github-com-ledisdb-ledisdb
+(define go-github-com-ledisdb-ledisdb
   (package
     (name "go-github-com-ledisdb-ledisdb")
     (version "0.0.0-20200510135210-d35789ec47e6")
@@ -1758,7 +1765,7 @@ written in @url{http://golang.org,Go}.  It's similar to Redis but store data in
 disk.  It supports many data structures including kv, list, hash, zset, set.")
     (license license:expat)))
 
-(define-public go-github-com-mattn-go-localereader
+(define go-github-com-mattn-go-localereader
   (package
     (name "go-github-com-mattn-go-localereader")
     (version "0.0.1")
@@ -1782,7 +1789,7 @@ disk.  It supports many data structures including kv, list, hash, zset, set.")
     (description "CodePage decoder for Windows.")
     (license license:expat)))
 
-(define-public go-github-com-mdp-qrterminal-v3
+(define go-github-com-mdp-qrterminal-v3
   (package
     (name "go-github-com-mdp-qrterminal-v3")
     (version "3.2.1")
@@ -1811,7 +1818,7 @@ disk.  It supports many data structures including kv, list, hash, zset, set.")
 terminal.")
     (license license:expat)))
 
-(define-public go-github-com-mewkiz-flac
+(define go-github-com-mewkiz-flac
   (package
     (name "go-github-com-mewkiz-flac")
     (version "1.0.13")
@@ -1842,7 +1849,7 @@ terminal.")
 streams.")
     (license license:unlicense)))
 
-(define-public go-github-com-mewkiz-pkg
+(define go-github-com-mewkiz-pkg
   (package
     (name "go-github-com-mewkiz-pkg")
     (version "0.0.0-20250417130911-3f050ff8c56d")
@@ -1876,7 +1883,7 @@ streams.")
 commonly used features.")
     (license license:unlicense)))
 
-(define-public go-github-com-mewpkg-term
+(define go-github-com-mewpkg-term
   (package
     (name "go-github-com-mewpkg-term")
     (version "0.0.0-20241026122259-37a80af23985")
@@ -1899,7 +1906,7 @@ commonly used features.")
     (description "Package term implements colored output for terminals.")
     (license license:unlicense)))
 
-(define-public go-github-com-nkovacs-streamquote
+(define go-github-com-nkovacs-streamquote
   (package
     (name "go-github-com-nkovacs-streamquote")
     (version "1.1.0")
@@ -1923,7 +1930,7 @@ commonly used features.")
      "Package streamquote implements a streaming version of strconv.Quote.")
     (license license:bsd-3)))
 
-(define-public go-github-com-oleiade-lane
+(define go-github-com-oleiade-lane
   (package
     (name "go-github-com-oleiade-lane")
     (version "1.0.1")
@@ -1949,7 +1956,7 @@ structures implementations.  Its was designed with simplicity, performance, and
 concurrent usage in mind.")
     (license license:expat)))
 
-(define-public go-github-com-olekukonko-tablewriter-v0
+(define go-github-com-olekukonko-tablewriter-v0
   (package
     (name "go-github-com-olekukonko-tablewriter")
     (version "0.0.5")
@@ -1979,7 +1986,7 @@ Markdown, HTML, and colorized terminals.  Perfect for CLI tools, logs, and web
 applications.")
     (license license:expat)))
 
-(define-public go-github-com-orcaman-writerseeker
+(define go-github-com-orcaman-writerseeker
   (package
     (name "go-github-com-orcaman-writerseeker")
     (version "0.0.0-20200621085525-1d3f536ff85e")
@@ -2004,7 +2011,7 @@ applications.")
 missing in the standard lib :-).")
     (license license:expat)))
 
-(define-public go-github-com-qjfoidnh-baidu-login
+(define go-github-com-qjfoidnh-baidu-login
   (package
     (name "go-github-com-qjfoidnh-baidu-login")
     (version "1.4.1")
@@ -2034,7 +2041,7 @@ missing in the standard lib :-).")
     (description "百度BDUSS获取工具 v1.4.0 Go语言")
     (license license:gpl3)))
 
-(define-public go-github-com-qjfoidnh-baidu-tools
+(define go-github-com-qjfoidnh-baidu-tools
   (package
     (name "go-github-com-qjfoidnh-baidu-tools")
     (version "1.2.0")
@@ -2059,7 +2066,7 @@ missing in the standard lib :-).")
     (description "百度工具箱")
     (license license:gpl3)))
 
-(define-public go-github-com-rogpeppe-clock
+(define go-github-com-rogpeppe-clock
   (package
     (name "go-github-com-rogpeppe-clock")
     (version "0.0.0-20190514195947-2896927a307a")
@@ -2084,7 +2091,7 @@ missing in the standard lib :-).")
     (description "An interface definition for a fully defined clock.")
     (license license:lgpl3)))
 
-(define-public go-github-com-rs-dnscache
+(define go-github-com-rs-dnscache
   (package
     (name "go-github-com-rs-dnscache")
     (version "0.0.0-20230804202142-fc85eb664529")
@@ -2115,7 +2122,7 @@ missing in the standard lib :-).")
 @code{net.Resolver}.")
     (license license:expat)))
 
-(define-public go-github-com-sergeymakinen-go-bmp
+(define go-github-com-sergeymakinen-go-bmp
   (package
     (name "go-github-com-sergeymakinen-go-bmp")
     (version "1.0.0")
@@ -2138,7 +2145,7 @@ missing in the standard lib :-).")
     (description "Package bmp implements a BMP image decoder and encoder.")
     (license license:bsd-3)))
 
-(define-public go-github-com-sergeymakinen-go-ico
+(define go-github-com-sergeymakinen-go-ico
   (package
     (name "go-github-com-sergeymakinen-go-ico")
     (version "1.0.0")
@@ -2163,7 +2170,7 @@ missing in the standard lib :-).")
     (description "Package ico implements an ICO file decoder and encoder.")
     (license license:bsd-3)))
 
-(define-public go-github-com-shiena-ansicolor
+(define go-github-com-shiena-ansicolor
   (package
     (name "go-github-com-shiena-ansicolor")
     (version "0.0.0-20230509054315-a9deabde6e02")
@@ -2187,7 +2194,7 @@ missing in the standard lib :-).")
      "Package ansicolor provides color console in Windows as ANSICON.")
     (license license:expat)))
 
-(define-public go-github-com-siddontang-go
+(define go-github-com-siddontang-go
   (package
     (name "go-github-com-siddontang-go")
     (version "0.0.0-20180604090527-bdc77568d726")
@@ -2212,7 +2219,7 @@ missing in the standard lib :-).")
     (description "my golang lib.")
     (license license:expat)))
 
-(define-public go-github-com-siddontang-goredis
+(define go-github-com-siddontang-goredis
   (package
     (name "go-github-com-siddontang-goredis")
     (version "0.0.0-20180423163523-0b4019cbd7b7")
@@ -2236,7 +2243,7 @@ missing in the standard lib :-).")
     (description "Package goredis is a client for the redis and ledisdb.")
     (license license:expat)))
 
-(define-public go-github-com-siddontang-rdb
+(define go-github-com-siddontang-rdb
   (package
     (name "go-github-com-siddontang-rdb")
     (version "0.0.0-20150307021120-fc89ed2e418d")
@@ -2261,7 +2268,7 @@ missing in the standard lib :-).")
     (description "Handling Redis RDB format.")
     (license license:expat)))
 
-(define-public go-github-com-ssdb-gossdb
+(define go-github-com-ssdb-gossdb
   (package
     (name "go-github-com-ssdb-gossdb")
     (version "0.0.0-20180723034631-88f6b59b84ec")
@@ -2286,7 +2293,7 @@ missing in the standard lib :-).")
     (description "gossdb.")
     (license license:bsd-3)))
 
-(define-public go-github-com-tadvi-systray
+(define go-github-com-tadvi-systray
   (package
     (name "go-github-com-tadvi-systray")
     (version "0.0.0-20190226123456-11a2b8fa57af")
@@ -2311,7 +2318,7 @@ missing in the standard lib :-).")
      "Go package for Windows Systray icon, menu and notifications.")
     (license license:expat)))
 
-(define-public go-github-com-tosone-minimp3
+(define go-github-com-tosone-minimp3
   (package
     (name "go-github-com-tosone-minimp3")
     (version "1.0.2")
@@ -2336,7 +2343,7 @@ missing in the standard lib :-).")
 https://github.com/lieff/minimp3}.")
     (license license:expat)))
 
-(define-public go-github-com-vcaesar-keycode
+(define go-github-com-vcaesar-keycode
   (package
     (name "go-github-com-vcaesar-keycode")
     (version "0.10.1")
@@ -2359,7 +2366,7 @@ https://github.com/lieff/minimp3}.")
     (description "keycode.")
     (license license:asl2.0)))
 
-(define-public go-github-com-vcaesar-tt
+(define go-github-com-vcaesar-tt
   (package
     (name "go-github-com-vcaesar-tt")
     (version "0.20.1")
@@ -2382,7 +2389,7 @@ https://github.com/lieff/minimp3}.")
     (description "Simple and colorful test tools.")
     (license license:asl2.0)))
 
-(define-public go-github-com-wendal-errors
+(define go-github-com-wendal-errors
   (package
     (name "go-github-com-wendal-errors")
     (version "0.0.0-20181209125328-7f31f4b264ec")
@@ -2405,7 +2412,7 @@ https://github.com/lieff/minimp3}.")
     (description "Package errors implements functions to manipulate errors.")
     (license license:asl2.0)))
 
-(define-public go-github-com-yuin-gopher-lua
+(define go-github-com-yuin-gopher-lua
   (package
     (name "go-github-com-yuin-gopher-lua")
     (version "1.1.1")
@@ -2431,7 +2438,7 @@ https://github.com/lieff/minimp3}.")
     (description "@code{GopherLua}: VM and compiler for Lua in Go.")
     (license license:expat)))
 
-(define-public go-gopkg-in-errgo-v1
+(define go-gopkg-in-errgo-v1
   (package
     (name "go-gopkg-in-errgo-v1")
     (version "1.0.1")
@@ -2460,7 +2467,7 @@ they record source location information while retaining a consistent way for
 code to inspect errors to find out particular problems.")
     (license license:bsd-3)))
 
-(define-public go-gopkg-in-retry-v1
+(define go-gopkg-in-retry-v1
   (package
     (name "go-gopkg-in-retry-v1")
     (version "1.0.3")
@@ -2489,7 +2496,7 @@ itself invoke the action to be retried, but is intended to be used in a retry
 loop.")
     (license license:lgpl3)))
 
-(define-public go-rsc-io-qr
+(define go-rsc-io-qr
   (package
     (name "go-rsc-io-qr")
     (version "0.2.0")
@@ -2518,7 +2525,7 @@ loop.")
 
 ;; inheritances
 
-(define-public go-github-com-go-musicfox-go-mp3
+(define go-github-com-go-musicfox-go-mp3
   (package/inherit go-github-com-hajimehoshi-go-mp3
     (name "go-github-com-go-musicfox-go-mp3")
     (version "0.3.3")
@@ -2541,7 +2548,7 @@ loop.")
      (list alsa-lib))
     (home-page "https://github.com/go-musicfox/go-mp3")))
 
-(define-public go-github-com-go-musicfox-goflac
+(define go-github-com-go-musicfox-goflac
   (package/inherit go-github-com-cocoonlife-goflac
     (name "go-github-com-go-musicfox-goflac")
     (version "0.1.5")
@@ -2561,3 +2568,88 @@ loop.")
     (propagated-inputs
      (list go-github-com-cocoonlife-goflac))
     (home-page "https://github.com/go-musicfox/goflac")))
+
+;;;
+;;; Go inputs.
+;;;
+
+(define-syntax define-go-inputs
+  (syntax-rules (=>)
+    ((_ lookup inputs ...)
+     (define lookup
+       (let ((table (make-hash-table)))
+         (letrec-syntax ((record
+                          (syntax-rules (=>)
+                            ((_) #t)
+                            ((_ (name => lst) rest (... ...))
+                             (begin
+                               (hashq-set! table 'name (filter identity lst))
+                               (record rest (... ...)))))))
+           (record inputs ...)
+           (lambda (name)
+             "Return the inputs for NAME."
+             (hashq-ref table name))))))))
+
+(define-go-inputs lookup-go-inputs
+  (baidupcs-go =>
+     (list go-github-com-bitly-go-simplejson
+           go-github-com-dgrijalva-jwt-go
+           go-github-com-geertjohan-go-incremental
+           go-github-com-oleiade-lane
+           go-github-com-olekukonko-tablewriter-v0
+           go-github-com-qjfoidnh-baidu-login
+           go-github-com-qjfoidnh-baidu-tools
+           go-github-com-rs-dnscache
+           guix:golang-build:go-github-com-golang-protobuf
+           guix:golang-build:go-golang-org-x-crypto
+           guix:golang-build:go-golang-org-x-net
+           guix:golang-build:go-golang-org-x-sys
+           guix:golang-web:go-github-com-json-iterator-go
+           guix:golang-xyz:go-github-com-fatih-color
+           guix:golang-xyz:go-github-com-kardianos-osext
+           guix:golang-xyz:go-github-com-mattn-go-runewidth
+           guix:golang-xyz:go-github-com-peterh-liner
+           guix:golang-xyz:go-github-com-tidwall-gjson
+           guix:golang-xyz:go-github-com-urfave-cli))
+  (go-musicfox =>
+    (list go-github-com-anhoder-foxful-cli
+          go-github-com-anhoder-gcli-v2
+          go-github-com-bogem-id3v2-v2
+          go-github-com-fhs-gompd-v2
+          go-github-com-gen2brain-beeep
+          go-github-com-go-flac-flacpicture
+          go-github-com-go-musicfox-beep
+          go-github-com-go-musicfox-bubbletea
+          go-github-com-go-musicfox-goflac
+          go-github-com-go-musicfox-gohook
+          go-github-com-go-musicfox-go-mp3
+          go-github-com-go-musicfox-lastfm-go
+          go-github-com-go-musicfox-netease-music
+          go-github-com-go-musicfox-notificator
+          go-github-com-go-musicfox-tag
+          go-github-com-go-musicfox-unblockneteasemusic
+          go-github-com-go-ole-go-ole
+          go-github-com-gookit-ini-v2
+          go-github-com-juju-persistent-cookiejar
+          go-github-com-knadh-koanf-parsers-toml
+          go-github-com-knadh-koanf-providers-file
+          go-github-com-knadh-koanf-providers-rawbytes
+          go-github-com-knadh-koanf-v2
+          go-github-com-mdp-qrterminal-v3
+          go-github-com-tosone-minimp3
+          guix:golang-build:go-github-com-ebitengine-purego
+          guix:golang-build:go-github-com-pkg-errors
+          guix:golang-build:go-golang-org-x-sync
+          guix:golang-build:go-golang-org-x-sys
+          guix:golang-web:go-github-com-buger-jsonparser
+          guix:golang-xyz:go-github-com-adrg-xdg
+          guix:golang-xyz:go-github-com-atotto-clipboard
+          guix:golang-xyz:go-github-com-charmbracelet-bubbles
+          guix:golang-xyz:go-github-com-charmbracelet-lipgloss
+          guix:golang-xyz:go-github-com-godbus-dbus-v5
+          guix:golang-xyz:go-github-com-go-viper-mapstructure-v2
+          guix:golang-xyz:go-github-com-mattn-go-runewidth
+          guix:golang-xyz:go-github-com-muesli-termenv
+          guix:golang-xyz:go-github-com-skip2-go-qrcode
+          guix:golang-xyz:go-github-com-skratchdot-open-golang
+          guix:golang-xyz:go-go-etcd-io-bbolt)))
