@@ -106,33 +106,46 @@
     ((guix build copy-build-system) #:prefix copy:)
     (guix build utils)))
 
+(define-syntax install
+  (syntax-rules ()
+    ((_ %args %install-plan)
+     (install %args () %install-plan))
+    ((_ %args %available-helpers %install-plan)
+     `(let ((target
+             (and (memq 'target (quote %available-helpers))
+                  (lambda (item)
+                    (let* ((arg
+                            (lambda (keyword)
+                              (let ((value (memq keyword %args)))
+                                (and value (cadr value)))))
+                           (target       (arg #:target))
+                           (cargo-target (arg #:cargo-target)))
+                      (if target
+                          (format #f "target/~a/~a" cargo-target item)
+                          (format #f "target/~a" item))))))
+            (release
+             (and (memq 'release (quote %available-helpers))
+                  (lambda (item)
+                    (let* ((arg
+                            (lambda (keyword)
+                              (let ((value (memq keyword %args)))
+                                (and value (cadr value)))))
+                           (target       (arg #:target))
+                           (cargo-target (arg #:cargo-target)))
+                      (if target
+                          (format #f "target/~a/release/~a" cargo-target item)
+                          (format #f "target/release/~a" item)))))))
+        (apply (assoc-ref copy:%standard-phases 'install)
+               #:install-plan %install-plan
+               %args)))))
+
 (define-syntax install-phase
   (syntax-rules ()
     ((_ %install-plan)
      (install-phase () %install-plan))
     ((_ %available-helpers %install-plan)
-     `(lambda* (#:key target cargo-target #:allow-other-keys . args)
-        (let* ((available-helpers
-                (quote %available-helpers))
-               (cross-compilation?
-                target)
-               (target
-                (and (memq 'target available-helpers)
-                     (lambda (item)
-                       (if cross-compilation?
-                           (format #f "target/~a/~a" cargo-target item)
-                           (format #f "target/~a" item)))))
-               (release
-                (and (memq 'release available-helpers)
-                     (lambda (item)
-                       (if cross-compilation?
-                           (format #f "target/~a/release/~a" cargo-target item)
-                           (format #f "target/release/~a" item)))))
-               (install-plan
-                %install-plan))
-          (apply (assoc-ref copy:%standard-phases 'install)
-                 #:install-plan install-plan
-                 args))))))
+     `(lambda args
+        ,(install args %available-helpers %install-plan)))))
 
 (define helix/steel
   (let ((commit   "54d5e18640de547a5a36a41a4ebe096ab3637047")
@@ -200,6 +213,12 @@
                      "share/nushell/vendor/autoload/hx")
                     ("contrib/completion/hx.zsh"
                      "share/zsh/site-functions/_hx")
+                    ("README.md"
+                     "share/doc/helix/README.md")
+                    ("STEEL.md"
+                     "share/doc/helix/STEEL.md")
+                    ("steel-docs.md"
+                     "share/doc/helix/steel-docs.md")
                     ("contrib/helix.png"
                      "share/icons/hicolor/256x256/apps/helix.png")
                     ("logo.svg"
@@ -255,6 +274,9 @@
       #:install-source? #f
       #:phases
       #~(modify-phases %standard-phases
+          (add-after 'unpack 'fix-README.md-permission
+            (lambda _
+              (chmod "README.md" #o644)))
           (add-after 'build 'build-doc
             (lambda* (#:key target cargo-target #:allow-other-keys)
               (invoke "env"
@@ -268,14 +290,15 @@
           (replace 'install
             #$(install-phase (release)
                 `((,(release "resvg") "bin/resvg")
-                  (,(release "usvg")  "bin/usvg"))))
+                  (,(release "usvg") "bin/usvg"))))
           (add-after 'install 'install-lib
             #$(install-phase (release)
                 `((,(release "libresvg.so") "lib/libresvg.so" #:output "lib")
-                  ("crates/c-api/resvg.h"   "include/resvg.h" #:output "lib"))))
+                  ("crates/c-api/resvg.h" "include/resvg.h" #:output "lib"))))
           (add-after 'install 'install-doc
             #$(install-phase (target)
-                `((,(target "doc") "share/doc/resvg" #:output "doc")))))))
+                `((,(target "doc") "share/doc/resvg" #:output "doc")
+                  ("README.md" "share/doc/resvg/README.md" #:output "doc")))))))
     (inputs (muyu-cargo-inputs 'resvg))
     (home-page "https://github.com/linebender/resvg")
     (synopsis "An SVG rendering library")
@@ -401,20 +424,22 @@ a C library, and as a CLI application to render static SVG files.")
                             (format #f "~a/bin/~a" #$output (basename path))))
                  (find-files (string-append home "/bin"))))))
           (add-after 'install 'install-extras
-            (lambda _
+            (lambda args
+              #$(install args
+                  '(("README.md" "share/doc/steel/README.md")))
               (let ((steel (string-append #$output "/bin/steel")))
                 (for-each
                  (lambda (item)
                    (let ((source (car item))
-                         (target (format #f "~a/~a" #$output (cdr item))))
+                         (target (format #f "~a/~a" #$output (cadr item))))
                      (mkdir-p (dirname target))
                      (with-output-to-file target
                        (lambda ()
                          (invoke steel "completions" source)))))
-                 '(("bash"   . "share/bash-completion/completions/steel")
-                   ("elvish" . "share/elvish/lib/steel")
-                   ("fish"   . "share/fish/vendor_completions.d/steel.fish")
-                   ("zsh"    . "share/zsh/site-functions/_steel")))))))))
+                 '(("bash"   "share/bash-completion/completions/steel")
+                   ("elvish" "share/elvish/lib/steel")
+                   ("fish"   "share/fish/vendor_completions.d/steel.fish")
+                   ("zsh"    "share/zsh/site-functions/_steel")))))))))
     (native-inputs (list pkg-config))
     ;; https://github.com/NixOS/nixpkgs/blob/dd9b079222d43e1943b6ebd802f04fd959dc8e61/pkgs/by-name/st/steel/package.nix#L41
     (inputs
@@ -543,6 +568,8 @@ git repositories, environment variables, docker containers, and more.")
                      "share/nushell/vendor/autoload/yazi")
                     ("yazi-boot/completions/_yazi"
                      "share/zsh/site-functions/_yazi")
+                    ("README.md"
+                     "share/doc/yazi/README.md")
                     ("assets/yazi.desktop"
                      "share/applications/yazi.desktop"))))
             (add-after 'install 'install-icons
@@ -677,7 +704,16 @@ user-friendly, and customizable file management experience.")
          (sha256
           (base32 "049kncf7lmhz6xmqjmzw1rp2d6xydcwzvhd59005laj7qgwm4m0w"))))
       (build-system cargo-build-system)
-      (arguments (list #:install-source? #f))
+      (arguments
+       (list
+        #:imported-modules %cargo-imported-modules/install
+        #:modules %cargo-modules/install
+        #:install-source? #f
+        #:phases
+        #~(modify-phases %standard-phases
+            (add-after 'install 'install-extras
+              #$(install-phase
+                  '(("README.md" "share/doc/ycwd/README.md")))))))
       (inputs (muyu-cargo-inputs 'ycwd))
       (home-page "https://github.com/blinry/ycwd")
       (synopsis "Helps replace xcwd on Wayland compositors")

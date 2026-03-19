@@ -7,8 +7,11 @@
             go-musicfox)
 
   ;; frameworks
+  #:use-module ((guix build-system copy)
+                #:select (%copy-build-system-modules))
   #:use-module ((guix build-system go)
-                #:select (go-build-system))
+                #:select (%go-build-system-modules
+                          go-build-system))
   #:use-module ((guix gexp)
                 #:select (gexp))
   #:use-module ((guix git-download)
@@ -41,6 +44,49 @@
   #:use-module ((muyu packages golang-xyz)
                 #:prefix golang-xyz:))
 
+(define %go-imported-modules/install
+  (append %copy-build-system-modules
+          %go-build-system-modules))
+
+(define %go-modules/install
+  '(((guix build copy-build-system) #:prefix copy:)
+    (guix build go-build-system)
+    (guix build union)
+    (guix build utils)))
+
+(define-syntax install
+  (syntax-rules ()
+    ((_ %args %install-plan)
+     (install %args () %install-plan))
+    ((_ %args %available-helpers %install-plan)
+     `(let ((this-path
+             (and (memq 'this-path (quote %available-helpers))
+                  (lambda (item)
+                    (let* ((arg
+                            (lambda (keyword)
+                              (let ((value (memq keyword %args)))
+                                (and value (cadr value)))))
+                           (import-path (arg #:import-path))
+                           (unpack-path (arg #:unpack-path)))
+                      (format #f
+                       "src/~a/~a"
+                       (or (if (string-null? unpack-path)
+                               #f
+                               unpack-path)
+                           import-path)
+                       item))))))
+        (apply (assoc-ref copy:%standard-phases 'install)
+               #:install-plan %install-plan
+               %args)))))
+
+(define-syntax install-phase
+  (syntax-rules ()
+    ((_ %install-plan)
+     (install-phase () %install-plan))
+    ((_ %available-helpers %install-plan)
+     `(lambda args
+        ,(install args %available-helpers %install-plan)))))
+
 (define baidupcs-go
   (package
     (name "baidupcs-go")
@@ -58,6 +104,8 @@
     (build-system go-build-system)
     (arguments
      (list
+      #:imported-modules %go-imported-modules/install
+      #:modules %go-modules/install
       #:install-source? #f
       #:import-path "github.com/qjfoidnh/BaiduPCS-Go"
       #:tests? #f
@@ -70,7 +118,11 @@
           (replace 'install
             (lambda _
               (rename-file (string-append #$output "/bin/BaiduPCS-Go")
-                           (string-append #$output "/bin/baidupcs")))))))
+                           (string-append #$output "/bin/baidupcs"))))
+          (add-after 'install 'install-extras
+            #$(install-phase (this-path)
+                `((,(this-path "README.md")
+                   "share/doc/baidupcs-go/README.md")))))))
     (propagated-inputs
      (list golang-xyz:go-github-com-bitly-go-simplejson
            golang-xyz:go-github-com-dgrijalva-jwt-go
@@ -113,6 +165,8 @@
     (build-system go-build-system)
     (arguments
      (list
+      #:imported-modules %go-imported-modules/install
+      #:modules %go-modules/install
       #:install-source? #f
       #:import-path "github.com/go-musicfox/go-musicfox/cmd"
       #:unpack-path "github.com/go-musicfox/go-musicfox"
@@ -122,6 +176,10 @@
             (lambda _
               (rename-file (string-append #$output "/bin/cmd")
                            (string-append #$output "/bin/musicfox"))))
+          (add-after 'install 'install-extras
+            #$(install-phase (this-path)
+                `((,(this-path "README.md")
+                   "share/doc/go-musicfox/README.md"))))
           (add-after 'install 'install-icons
             #$(install-icons-phase
                 "src/github.com/go-musicfox/go-musicfox/previews/logo.png"
