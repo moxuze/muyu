@@ -872,6 +872,282 @@ metadata blocks from a FLAC stream file and assembles them back after
 modifications provided by other packages.")
     (license license:asl2.0)))
 
+(define-public go-github-com-go-musicfox-beep
+  (package
+    (name "go-github-com-go-musicfox-beep")
+    (version "1.4.1")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/go-musicfox/beep")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1pa65nnzgsnpx2z2l0r1xibpmxb3xlgxgc6rac6yxb3syicdwq2d"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/go-musicfox/beep"
+      #:tests? #f))
+    (propagated-inputs
+     (list go-github-com-ebitengine-oto-v3
+           go-github-com-gdamore-tcell-v2
+           go-github-com-hajimehoshi-go-mp3
+           go-github-com-jfreymuth-oggvorbis
+           go-github-com-mewkiz-flac
+           go-github-com-orcaman-writerseeker
+           go-github-com-pkg-errors
+           go-github-com-stretchr-testify
+           go-github-com-go-musicfox-goflac
+           go-github-com-tosone-minimp3))
+    (home-page "https://github.com/go-musicfox/beep")
+    (synopsis "beep")
+    (description
+     "This package provides a little package that brings sound to any Go
+application.  Suitable for playback and audio-processing.")
+    (license license:expat)))
+
+(define-public go-github-com-go-musicfox-bubbletea
+  (package
+    (name "go-github-com-go-musicfox-bubbletea")
+    (version "0.25.0-foxful")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/go-musicfox/bubbletea")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1zb9yp8v4y69a87jf9cv7fwr5f4hj588am0r0rl6j2a3h0ljpn4q"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/go-musicfox/bubbletea"
+      #:tests? #f))
+    (propagated-inputs
+     (list go-github-com-erikgeiser-coninput
+           go-github-com-mattn-go-localereader
+           go-github-com-mattn-go-runewidth
+           go-github-com-muesli-ansi
+           go-github-com-muesli-cancelreader
+           go-github-com-muesli-reflow
+           go-github-com-muesli-termenv
+           go-golang-org-x-sync
+           go-golang-org-x-sys
+           go-golang-org-x-term))
+    (home-page "https://github.com/go-musicfox/bubbletea")
+    (synopsis "bubbletea")
+    (description
+     "Package tea provides a framework for building rich terminal user
+interfaces based on the paradigms of The Elm Architecture.  It's well-suited
+for simple and complex terminal applications, either inline, full-window, or
+a mix of both.  It's been battle-tested in several large projects and is
+production-ready.")
+    (license license:expat)))
+
+(define-public go-github-com-go-musicfox-gohook
+  (package
+    (name "go-github-com-go-musicfox-gohook")
+    (version "0.41.1")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/go-musicfox/gohook")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0yiaqcv1pdzfhi2drfni4ra1mza74xa6byhjjqjpfv870h4gwg0m"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/robotn/gohook"
+      #:tests? #f))
+    (inputs
+     (list libx11
+           libxkbcommon
+           libxtst))
+    (propagated-inputs
+     (list go-github-com-vcaesar-keycode
+           go-github-com-vcaesar-tt))
+    (home-page "https://github.com/go-musicfox/gohook")
+    (synopsis "gohook")
+    (description "gohook.")
+    (license license:expat)))
+
+(define-public go-github-com-go-musicfox-lastfm-go
+  (package
+    (name "go-github-com-go-musicfox-lastfm-go")
+    (version "0.0.2")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/go-musicfox/lastfm-go")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0cmfgnmwd8fjb870gxnssyi6qlk5cn9r19lins4imgdwp7pygzhz"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/go-musicfox/lastfm-go"
+      #:tests? #f))
+    (home-page "https://github.com/go-musicfox/lastfm-go")
+    (synopsis "lastfm-go")
+    (description "Golang wrapper for the Last.fm API 2.0.")
+    (license license:expat)))
+
+(define-public go-github-com-go-musicfox-netease-music
+  (package
+    (name "go-github-com-go-musicfox-netease-music")
+    (version "1.5.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/go-musicfox/netease-music")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0l5a166sfzxcjd96q174ixyhv53zpnm7w71k7bqrh5jb9hc6by1f"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/go-musicfox/netease-music"
+      #:skip-build? #t
+      #:tests? #f))
+    (propagated-inputs
+     (list go-github-com-buger-jsonparser
+           go-github-com-forgoer-openssl
+           go-github-com-go-musicfox-requests
+           go-github-com-go-musicfox-unblockneteasemusic
+           go-github-com-skip2-go-qrcode))
+    (home-page "https://github.com/go-musicfox/netease-music")
+    (synopsis "netease-music")
+    (description "在原项目的基础上去除 API 功能, 只保留 service, util
+作为一个独立的包, 方便在其他 go 项目中调用.")
+    (license license:expat)))
+
+(define-public go-github-com-go-musicfox-notificator
+  (package
+    (name "go-github-com-go-musicfox-notificator")
+    (version "0.1.2")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/go-musicfox/notificator")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0p37r8dcjvwzkj6nijz5c9zsizk74if4xn18kazbz5dl4kan7ksw"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/go-musicfox/notificator"))
+    (home-page "https://github.com/go-musicfox/notificator")
+    (synopsis "notificator")
+    (description "Desktop notification with Golang for: Windows with
+@{growlnotify}; Mac OS X with @{terminal-notifier} (if installed) or
+@{osascript} (native, 10.9 Mavericks or Up.); Linux with @{notify-send} for
+Gnome and kdialog for Kde.")
+    (license license:bsd-3)))
+
+(define-public go-github-com-go-musicfox-requests
+  (package
+    (name "go-github-com-go-musicfox-requests")
+    (version "0.2.3")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/go-musicfox/requests")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "12jc44q58n5q422y8cw9r8azhdpfgzk9dfd2i7gma0c8cffvp9bq"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/go-musicfox/requests"
+      #:tests? #f))
+    (propagated-inputs
+     (list go-github-com-davecgh-go-spew))
+    (home-page "https://github.com/go-musicfox/requests")
+    (synopsis "requests")
+    (description
+     "Requests is an HTTP library, it is easy to use.  Similar to Python
+requests.")
+    (license license:asl2.0)))
+
+(define-public go-github-com-go-musicfox-tag
+  (package
+    (name "go-github-com-go-musicfox-tag")
+    (version "1.0.2")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/go-musicfox/tag")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0mh35fsls30ifxdcs1f1hhqgv32cg5vgf8c5gi813ghbhgxsgghl"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/go-musicfox/tag"
+      #:tests? #f))
+    (propagated-inputs
+     (list go-github-com-go-flac-flacpicture
+           go-github-com-stretchr-testify
+           go-github-com-urfave-cli))
+    (home-page "https://github.com/go-musicfox/tag")
+    (synopsis "tag")
+    (description
+     "Its pure golang library for parsing and editing tags in mp3, mp4 and flac
+formats.")
+    (license license:gpl3)))
+
+(define-public go-github-com-go-musicfox-unblockneteasemusic
+  (package
+    (name "go-github-com-go-musicfox-unblockneteasemusic")
+    (version "0.1.6")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/go-musicfox/UnblockNeteaseMusic")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0p3cj8l73a1046lrc34z0kw3s8yzlr0na2g7yjhfd3vdxs5zhc1c"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/cnsilvan/UnblockNeteaseMusic"))
+    (propagated-inputs
+     (list go-github-com-buger-jsonparser
+           go-github-com-mitchellh-mapstructure
+           go-github-com-tidwall-gjson
+           go-golang-org-x-text))
+    (home-page "https://github.com/go-musicfox/unblockneteasemusic")
+    (synopsis "unblockneteasemusic")
+    (description "解锁网易云音乐客户端变灰歌曲 (Golang).")
+    (license license:gpl3)))
+
 (define-public go-github-com-go-ole-go-ole
   (package
     (name "go-github-com-go-ole-go-ole")
@@ -2236,84 +2512,7 @@ loop.")
     (description "Package qr encodes QR codes.")
     (license license:bsd-3)))
 
-;; go-musicfox
-
-(define-public go-github-com-go-musicfox-beep
-  (package
-    (name "go-github-com-go-musicfox-beep")
-    (version "1.4.1")
-    (source
-     (origin
-       (method git-fetch)
-       (uri
-        (git-reference
-          (url "https://github.com/go-musicfox/beep")
-          (commit (string-append "v" version))))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32 "1pa65nnzgsnpx2z2l0r1xibpmxb3xlgxgc6rac6yxb3syicdwq2d"))))
-    (build-system go-build-system)
-    (arguments
-     (list
-      #:import-path "github.com/go-musicfox/beep"
-      #:tests? #f))
-    (propagated-inputs
-     (list go-github-com-ebitengine-oto-v3
-           go-github-com-gdamore-tcell-v2
-           go-github-com-hajimehoshi-go-mp3
-           go-github-com-jfreymuth-oggvorbis
-           go-github-com-mewkiz-flac
-           go-github-com-orcaman-writerseeker
-           go-github-com-pkg-errors
-           go-github-com-stretchr-testify
-           go-github-com-go-musicfox-goflac
-           go-github-com-tosone-minimp3))
-    (home-page "https://github.com/go-musicfox/beep")
-    (synopsis "beep")
-    (description
-     "This package provides a little package that brings sound to any Go
-application.  Suitable for playback and audio-processing.")
-    (license license:expat)))
-
-(define-public go-github-com-go-musicfox-bubbletea
-  (package
-    (name "go-github-com-go-musicfox-bubbletea")
-    (version "0.25.0-foxful")
-    (source
-     (origin
-       (method git-fetch)
-       (uri
-        (git-reference
-          (url "https://github.com/go-musicfox/bubbletea")
-          (commit (string-append "v" version))))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32 "1zb9yp8v4y69a87jf9cv7fwr5f4hj588am0r0rl6j2a3h0ljpn4q"))))
-    (build-system go-build-system)
-    (arguments
-     (list
-      #:import-path "github.com/go-musicfox/bubbletea"
-      #:tests? #f))
-    (propagated-inputs
-     (list go-github-com-erikgeiser-coninput
-           go-github-com-mattn-go-localereader
-           go-github-com-mattn-go-runewidth
-           go-github-com-muesli-ansi
-           go-github-com-muesli-cancelreader
-           go-github-com-muesli-reflow
-           go-github-com-muesli-termenv
-           go-golang-org-x-sync
-           go-golang-org-x-sys
-           go-golang-org-x-term))
-    (home-page "https://github.com/go-musicfox/bubbletea")
-    (synopsis "bubbletea")
-    (description
-     "Package tea provides a framework for building rich terminal user
-interfaces based on the paradigms of The Elm Architecture.  It's well-suited
-for simple and complex terminal applications, either inline, full-window, or
-a mix of both.  It's been battle-tested in several large projects and is
-production-ready.")
-    (license license:expat)))
+;; inheritances
 
 (define-public go-github-com-go-musicfox-go-mp3
   (package/inherit go-github-com-hajimehoshi-go-mp3
@@ -2358,202 +2557,3 @@ production-ready.")
     (propagated-inputs
      (list go-github-com-cocoonlife-goflac))
     (home-page "https://github.com/go-musicfox/goflac")))
-
-(define-public go-github-com-go-musicfox-gohook
-  (package
-    (name "go-github-com-go-musicfox-gohook")
-    (version "0.41.1")
-    (source
-     (origin
-       (method git-fetch)
-       (uri
-        (git-reference
-          (url "https://github.com/go-musicfox/gohook")
-          (commit (string-append "v" version))))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32 "0yiaqcv1pdzfhi2drfni4ra1mza74xa6byhjjqjpfv870h4gwg0m"))))
-    (build-system go-build-system)
-    (arguments
-     (list
-      #:import-path "github.com/robotn/gohook"
-      #:tests? #f))
-    (inputs
-     (list libx11
-           libxkbcommon
-           libxtst))
-    (propagated-inputs
-     (list go-github-com-vcaesar-keycode
-           go-github-com-vcaesar-tt))
-    (home-page "https://github.com/go-musicfox/gohook")
-    (synopsis "gohook")
-    (description "gohook.")
-    (license license:expat)))
-
-(define-public go-github-com-go-musicfox-lastfm-go
-  (package
-    (name "go-github-com-go-musicfox-lastfm-go")
-    (version "0.0.2")
-    (source
-     (origin
-       (method git-fetch)
-       (uri
-        (git-reference
-          (url "https://github.com/go-musicfox/lastfm-go")
-          (commit (string-append "v" version))))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32 "0cmfgnmwd8fjb870gxnssyi6qlk5cn9r19lins4imgdwp7pygzhz"))))
-    (build-system go-build-system)
-    (arguments
-     (list
-      #:import-path "github.com/go-musicfox/lastfm-go"
-      #:tests? #f))
-    (home-page "https://github.com/go-musicfox/lastfm-go")
-    (synopsis "lastfm-go")
-    (description "Golang wrapper for the Last.fm API 2.0.")
-    (license license:expat)))
-
-(define-public go-github-com-go-musicfox-netease-music
-  (package
-    (name "go-github-com-go-musicfox-netease-music")
-    (version "1.5.0")
-    (source
-     (origin
-       (method git-fetch)
-       (uri
-        (git-reference
-          (url "https://github.com/go-musicfox/netease-music")
-          (commit (string-append "v" version))))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32 "0l5a166sfzxcjd96q174ixyhv53zpnm7w71k7bqrh5jb9hc6by1f"))))
-    (build-system go-build-system)
-    (arguments
-     (list
-      #:import-path "github.com/go-musicfox/netease-music"
-      #:skip-build? #t
-      #:tests? #f))
-    (propagated-inputs
-     (list go-github-com-buger-jsonparser
-           go-github-com-forgoer-openssl
-           go-github-com-go-musicfox-requests
-           go-github-com-go-musicfox-unblockneteasemusic
-           go-github-com-skip2-go-qrcode))
-    (home-page "https://github.com/go-musicfox/netease-music")
-    (synopsis "netease-music")
-    (description "在原项目的基础上去除 API 功能, 只保留 service, util
-作为一个独立的包, 方便在其他 go 项目中调用.")
-    (license license:expat)))
-
-(define-public go-github-com-go-musicfox-notificator
-  (package
-    (name "go-github-com-go-musicfox-notificator")
-    (version "0.1.2")
-    (source
-     (origin
-       (method git-fetch)
-       (uri
-        (git-reference
-          (url "https://github.com/go-musicfox/notificator")
-          (commit (string-append "v" version))))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32 "0p37r8dcjvwzkj6nijz5c9zsizk74if4xn18kazbz5dl4kan7ksw"))))
-    (build-system go-build-system)
-    (arguments
-     (list
-      #:import-path "github.com/go-musicfox/notificator"))
-    (home-page "https://github.com/go-musicfox/notificator")
-    (synopsis "notificator")
-    (description "Desktop notification with Golang for: Windows with
-@{growlnotify}; Mac OS X with @{terminal-notifier} (if installed) or
-@{osascript} (native, 10.9 Mavericks or Up.); Linux with @{notify-send} for
-Gnome and kdialog for Kde.")
-    (license license:bsd-3)))
-
-(define-public go-github-com-go-musicfox-requests
-  (package
-    (name "go-github-com-go-musicfox-requests")
-    (version "0.2.3")
-    (source
-     (origin
-       (method git-fetch)
-       (uri
-        (git-reference
-          (url "https://github.com/go-musicfox/requests")
-          (commit (string-append "v" version))))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32 "12jc44q58n5q422y8cw9r8azhdpfgzk9dfd2i7gma0c8cffvp9bq"))))
-    (build-system go-build-system)
-    (arguments
-     (list
-      #:import-path "github.com/go-musicfox/requests"
-      #:tests? #f))
-    (propagated-inputs
-     (list go-github-com-davecgh-go-spew))
-    (home-page "https://github.com/go-musicfox/requests")
-    (synopsis "requests")
-    (description
-     "Requests is an HTTP library, it is easy to use.  Similar to Python
-requests.")
-    (license license:asl2.0)))
-
-(define-public go-github-com-go-musicfox-tag
-  (package
-    (name "go-github-com-go-musicfox-tag")
-    (version "1.0.2")
-    (source
-     (origin
-       (method git-fetch)
-       (uri
-        (git-reference
-          (url "https://github.com/go-musicfox/tag")
-          (commit (string-append "v" version))))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32 "0mh35fsls30ifxdcs1f1hhqgv32cg5vgf8c5gi813ghbhgxsgghl"))))
-    (build-system go-build-system)
-    (arguments
-     (list
-      #:import-path "github.com/go-musicfox/tag"
-      #:tests? #f))
-    (propagated-inputs
-     (list go-github-com-go-flac-flacpicture
-           go-github-com-stretchr-testify
-           go-github-com-urfave-cli))
-    (home-page "https://github.com/go-musicfox/tag")
-    (synopsis "tag")
-    (description
-     "Its pure golang library for parsing and editing tags in mp3, mp4 and flac
-formats.")
-    (license license:gpl3)))
-
-(define-public go-github-com-go-musicfox-unblockneteasemusic
-  (package
-    (name "go-github-com-go-musicfox-unblockneteasemusic")
-    (version "0.1.6")
-    (source
-     (origin
-       (method git-fetch)
-       (uri
-        (git-reference
-          (url "https://github.com/go-musicfox/UnblockNeteaseMusic")
-          (commit (string-append "v" version))))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32 "0p3cj8l73a1046lrc34z0kw3s8yzlr0na2g7yjhfd3vdxs5zhc1c"))))
-    (build-system go-build-system)
-    (arguments
-     (list
-      #:import-path "github.com/cnsilvan/UnblockNeteaseMusic"))
-    (propagated-inputs
-     (list go-github-com-buger-jsonparser
-           go-github-com-mitchellh-mapstructure
-           go-github-com-tidwall-gjson
-           go-golang-org-x-text))
-    (home-page "https://github.com/go-musicfox/unblockneteasemusic")
-    (synopsis "unblockneteasemusic")
-    (description "解锁网易云音乐客户端变灰歌曲 (Golang).")
-    (license license:gpl3)))
