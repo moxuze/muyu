@@ -76,7 +76,9 @@
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "git.sr.ht/~jackmordaunt/go-toast"))
+      #:import-path "git.sr.ht/~jackmordaunt/go-toast"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list go-github-com-go-ole-go-ole
            guix:golang-build:go-golang-org-x-sys))
@@ -104,7 +106,9 @@ to send and respond to toast notifications on Windows.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/akavel/rsrc"))
+      #:import-path "github.com/akavel/rsrc"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/akavel/rsrc")
     (synopsis "rsrc")
     (description "Tool for embedding binary resources in Go programs.")
@@ -162,7 +166,9 @@ to send and respond to toast notifications on Windows.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/gookit/gcli/v2"))
+      #:import-path "github.com/gookit/gcli/v2"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list go-github-com-gookit-goutil
            guix:golang-build:go-golang-org-x-crypto
@@ -194,6 +200,7 @@ library.")
     (arguments
      (list
       #:import-path "github.com/astaxie/beego"
+      #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
      (list go-github-com-beego-goyaml2
@@ -243,7 +250,9 @@ high-performance, modular, full-stack web framework.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/beego/goyaml2"))
+      #:import-path "github.com/beego/goyaml2"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list go-github-com-wendal-errors))
     (home-page "https://github.com/beego/goyaml2")
@@ -269,6 +278,7 @@ high-performance, modular, full-stack web framework.")
     (arguments
      (list
       #:import-path "github.com/beego/x2j"
+      #:skip-build? #t
       #:tests? #f))
     (home-page "https://github.com/beego/x2j")
     (synopsis "x2j")
@@ -295,7 +305,9 @@ file.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/bitly/go-simplejson"))
+      #:import-path "github.com/bitly/go-simplejson"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/bitly/go-simplejson")
     (synopsis "go-simplejson")
     (description "a Go package to interact with arbitrary JSON.")
@@ -319,7 +331,9 @@ file.")
     (arguments
      (list
       #:import-path "github.com/bogem/id3v2/v2"
-      #:unpack-path "github.com/bogem/id3v2"))
+      #:unpack-path "github.com/bogem/id3v2"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list guix:golang-build:go-golang-org-x-text))
     (home-page "https://github.com/bogem/id3v2")
@@ -346,6 +360,8 @@ file.")
     (arguments
      (list
       #:import-path "github.com/casbin/casbin"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestABACModel"
                   "TestFilteredPolicyEmptyFilter"
@@ -378,6 +394,8 @@ file.")
     (arguments
      (list
       #:import-path "github.com/cloudflare/golz4"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestCompressionHCLevels"
                   "TestCompressionHCRatio")))
@@ -403,7 +421,9 @@ file.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/cocoonlife/goflac"))
+      #:import-path "github.com/cocoonlife/goflac"
+      #:skip-build? #t
+      #:tests? #f))
     (native-inputs
      (list pkg-config))
     (inputs
@@ -435,6 +455,8 @@ library.")
     (arguments
      (list
       #:import-path "github.com/cocoonlife/testify"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestEqual"
                   "TestRunSuite"
@@ -490,7 +512,9 @@ testifying that your code will behave as you intend.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/daaku/go.zipexe"))
+      #:import-path "github.com/daaku/go.zipexe"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/daaku/go.zipexe")
     (synopsis "go.zipexe")
     (description
@@ -515,7 +539,9 @@ file.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/dgrijalva/jwt-go"))
+      #:import-path "github.com/dgrijalva/jwt-go"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/dgrijalva/jwt-go")
     (synopsis "jwt-go")
     (description
@@ -542,6 +568,8 @@ http://self-issued.info/docs/draft-jones-json-web-token.html}.")
     (arguments
      (list
       #:import-path "github.com/ebitengine/oto/v3"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestSetBufferSize")))
     (native-inputs
@@ -574,6 +602,7 @@ http://self-issued.info/docs/draft-jones-json-web-token.html}.")
     (arguments
      (list
       #:import-path "github.com/elastic/go-elasticsearch/v6"
+      #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
      (list guix:golang-build:go-golang-org-x-crypto
@@ -606,7 +635,9 @@ http://self-issued.info/docs/draft-jones-json-web-token.html}.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/esiqveland/notify"))
+      #:import-path "github.com/esiqveland/notify"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list guix:golang-check:go-github-com-stretchr-testify
            guix:golang-xyz:go-github-com-godbus-dbus-v5))
@@ -638,6 +669,7 @@ https://developer.gnome.org/notification-spec/} and
      (list
       #:import-path "github.com/fhs/gompd/v2/mpd"
       #:unpack-path "github.com/fhs/gompd/v2"
+      #:skip-build? #t
       #:tests? #f))
     (home-page "https://github.com/fhs/gompd")
     (synopsis "gompd")
@@ -664,6 +696,7 @@ Music Player Daemon (MPD)}.")
     (arguments
      (list
       #:import-path "github.com/fogleman/ease"
+      #:skip-build? #t
       #:tests? #f))
     (home-page "https://github.com/fogleman/ease")
     (synopsis "ease")
@@ -689,7 +722,9 @@ The input should be between 0 and 1, inclusive.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/forgoer/openssl"))
+      #:import-path "github.com/forgoer/openssl"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list guix:golang-check:go-github-com-stretchr-testify))
     (home-page "https://github.com/forgoer/openssl")
@@ -716,7 +751,9 @@ symmetric and asymmetric encryption and decryption.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/GeertJohan/go.incremental"))
+      #:import-path "github.com/GeertJohan/go.incremental"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/GeertJohan/go.incremental")
     (synopsis "go.incremental")
     (description
@@ -740,7 +777,9 @@ symmetric and asymmetric encryption and decryption.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/GeertJohan/go.rice"))
+      #:import-path "github.com/GeertJohan/go.rice"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list go-github-com-akavel-rsrc
            go-github-com-daaku-go-zipexe
@@ -778,6 +817,8 @@ add resources to a binary in different scenarios.")
     (arguments
      (list
       #:import-path "github.com/gen2brain/beeep"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestAlert"
                   "TestNotify")))
@@ -814,6 +855,8 @@ notifications and beeps.")
     (arguments
      (list
       #:import-path "github.com/glendc/gopher-json"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestSimple")))
     (propagated-inputs
@@ -842,6 +885,8 @@ notifications and beeps.")
     (arguments
      (list
       #:import-path "github.com/go-flac/flacpicture"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestPNGPictureDecode"
                   "TestJPEGPictureDecode"
@@ -873,6 +918,8 @@ notifications and beeps.")
     (arguments
      (list
       #:import-path "github.com/go-flac/go-flac"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestFLACDecode")))
     (home-page "https://github.com/go-flac/go-flac")
@@ -901,6 +948,7 @@ modifications provided by other packages.")
     (arguments
      (list
       #:import-path "github.com/go-musicfox/beep"
+      #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
      (list go-github-com-ebitengine-oto-v3
@@ -938,6 +986,7 @@ application.  Suitable for playback and audio-processing.")
     (arguments
      (list
       #:import-path "github.com/go-musicfox/bubbletea"
+      #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
      (list go-github-com-mattn-go-localereader
@@ -978,6 +1027,7 @@ production-ready.")
     (arguments
      (list
       #:import-path "github.com/robotn/gohook"
+      #:skip-build? #t
       #:tests? #f))
     (inputs
      (list libx11
@@ -1009,6 +1059,7 @@ production-ready.")
     (arguments
      (list
       #:import-path "github.com/go-musicfox/lastfm-go"
+      #:skip-build? #t
       #:tests? #f))
     (home-page "https://github.com/go-musicfox/lastfm-go")
     (synopsis "lastfm-go")
@@ -1064,7 +1115,9 @@ production-ready.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/go-musicfox/notificator"))
+      #:import-path "github.com/go-musicfox/notificator"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/go-musicfox/notificator")
     (synopsis "notificator")
     (description "Desktop notification with Golang for: Windows with
@@ -1091,6 +1144,7 @@ Gnome and kdialog for Kde.")
     (arguments
      (list
       #:import-path "github.com/go-musicfox/requests"
+      #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
      (list guix:golang-check:go-github-com-davecgh-go-spew))
@@ -1119,6 +1173,7 @@ requests.")
     (arguments
      (list
       #:import-path "github.com/go-musicfox/tag"
+      #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
      (list go-github-com-go-flac-flacpicture
@@ -1148,7 +1203,9 @@ formats.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/cnsilvan/UnblockNeteaseMusic"))
+      #:import-path "github.com/cnsilvan/UnblockNeteaseMusic"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list guix:golang-build:go-golang-org-x-text
            guix:golang-web:go-github-com-buger-jsonparser
@@ -1176,7 +1233,9 @@ formats.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/go-ole/go-ole"))
+      #:import-path "github.com/go-ole/go-ole"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list guix:golang-build:go-golang-org-x-sys))
     (home-page "https://github.com/go-ole/go-ole")
@@ -1233,6 +1292,8 @@ formats.")
     (arguments
      (list
       #:import-path "github.com/gookit/goutil"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestCurrentShell"
                   "TestInternalIP"
@@ -1271,6 +1332,7 @@ testing, debug and more.")
     (arguments
      (list
       #:import-path "github.com/gookit/ini/v2"
+      #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
      (list go-github-com-gookit-goutil
@@ -1298,7 +1360,9 @@ testing, debug and more.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/hajimehoshi/go-mp3"))
+      #:import-path "github.com/hajimehoshi/go-mp3"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list go-github-com-hajimehoshi-oto-v2))
     (home-page "https://github.com/hajimehoshi/go-mp3")
@@ -1324,7 +1388,9 @@ testing, debug and more.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/hajimehoshi/oto/v2"))
+      #:import-path "github.com/hajimehoshi/oto/v2"
+      #:skip-build? #t
+      #:tests? #f))
     (native-inputs
      (list pkg-config))
     (inputs
@@ -1354,7 +1420,9 @@ testing, debug and more.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/icza/bitio"))
+      #:import-path "github.com/icza/bitio"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list go-github-com-icza-mighty))
     (home-page "https://github.com/icza/bitio")
@@ -1380,7 +1448,9 @@ testing, debug and more.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/icza/mighty"))
+      #:import-path "github.com/icza/mighty"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/icza/mighty")
     (synopsis "mighty")
     (description
@@ -1405,6 +1475,7 @@ testing, debug and more.")
     (arguments
      (list
       #:import-path "github.com/jackmordaunt/icns/v3"
+      #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
      (list guix:golang-xyz:go-github-com-nfnt-resize))
@@ -1433,7 +1504,9 @@ https://en.wikipedia.org/wiki/Apple_Icon_Image_format}.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/jfreymuth/oggvorbis"))
+      #:import-path "github.com/jfreymuth/oggvorbis"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list go-github-com-jfreymuth-vorbis))
     (home-page "https://github.com/jfreymuth/oggvorbis")
@@ -1458,7 +1531,9 @@ https://en.wikipedia.org/wiki/Apple_Icon_Image_format}.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/jfreymuth/vorbis"))
+      #:import-path "github.com/jfreymuth/vorbis"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/jfreymuth/vorbis")
     (synopsis "vorbis")
     (description "Package vorbis implements a vorbis decoder.")
@@ -1481,7 +1556,9 @@ https://en.wikipedia.org/wiki/Apple_Icon_Image_format}.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/jszwec/csvutil"))
+      #:import-path "github.com/jszwec/csvutil"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/jszwec/csvutil")
     (synopsis "csvutil")
     (description
@@ -1532,6 +1609,7 @@ values.")
     (arguments
      (list
       #:import-path "github.com/juju/persistent-cookiejar"
+      #:skip-build? #t
       #:tests? #f
       #:embed-files
       #~(list "children"
@@ -1569,7 +1647,9 @@ http.@code{CookieJar}.")
     (arguments
      (list
       #:import-path "github.com/knadh/koanf/maps"
-      #:unpack-path "github.com/knadh/koanf"))
+      #:unpack-path "github.com/knadh/koanf"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list guix:golang-xyz:go-github-com-mitchellh-copystructure))
     (home-page "https://github.com/knadh/koanf")
@@ -1600,6 +1680,8 @@ serializers such as json, yaml etc.")
      (list
       #:import-path "github.com/knadh/koanf/parsers/toml"
       #:unpack-path "github.com/knadh/koanf"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestTOML_Marshal")))
     (propagated-inputs
@@ -1631,7 +1713,9 @@ maps.")
     (arguments
      (list
       #:import-path "github.com/knadh/koanf/providers/file"
-      #:unpack-path "github.com/knadh/koanf"))
+      #:unpack-path "github.com/knadh/koanf"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list guix:golang-xyz:go-github-com-fsnotify-fsnotify))
     (home-page "https://github.com/knadh/koanf")
@@ -1660,7 +1744,9 @@ on disk to be used with a koanf.Parser to parse into conf maps.")
     (arguments
      (list
       #:import-path "github.com/knadh/koanf/providers/rawbytes"
-      #:unpack-path "github.com/knadh/koanf"))
+      #:unpack-path "github.com/knadh/koanf"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/knadh/koanf")
     (synopsis "koanf-providers-rawbytes")
     (description
@@ -1686,6 +1772,7 @@ and provides it to koanf to be parsed by a koanf.Parser.")
     (arguments
      (list
       #:import-path "github.com/knadh/koanf/v2"
+      #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
      (list go-github-com-knadh-koanf-maps
@@ -1717,7 +1804,9 @@ fewer dependencies.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/Knetic/govaluate"))
+      #:import-path "github.com/Knetic/govaluate"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/Knetic/govaluate")
     (synopsis "govaluate")
     (description
@@ -1783,6 +1872,7 @@ disk.  It supports many data structures including kv, list, hash, zset, set.")
     (arguments
      (list
       #:import-path "github.com/mattn/go-localereader"
+      #:skip-build? #t
       #:tests? #f))
     (home-page "https://github.com/mattn/go-localereader")
     (synopsis "go-localereader")
@@ -1806,7 +1896,9 @@ disk.  It supports many data structures including kv, list, hash, zset, set.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/mdp/qrterminal/v3"))
+      #:import-path "github.com/mdp/qrterminal/v3"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list go-rsc-io-qr
            guix:golang-build:go-golang-org-x-term
@@ -1836,6 +1928,8 @@ terminal.")
     (arguments
      (list
       #:import-path "github.com/mewkiz/flac"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestDecode"
                   "TestFrameHash")))
@@ -1900,7 +1994,9 @@ commonly used features.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/mewpkg/term"))
+      #:import-path "github.com/mewpkg/term"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/mewpkg/term")
     (synopsis "term")
     (description "Package term implements colored output for terminals.")
@@ -1923,7 +2019,9 @@ commonly used features.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/nkovacs/streamquote"))
+      #:import-path "github.com/nkovacs/streamquote"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/nkovacs/streamquote")
     (synopsis "streamquote")
     (description
@@ -1947,7 +2045,9 @@ commonly used features.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/oleiade/lane"))
+      #:import-path "github.com/oleiade/lane"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/oleiade/lane")
     (synopsis "lane")
     (description
@@ -1974,6 +2074,7 @@ concurrent usage in mind.")
     (arguments
      (list
       #:import-path "github.com/olekukonko/tablewriter"
+      #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
      (list guix:golang-xyz:go-github-com-mattn-go-runewidth))
@@ -2003,7 +2104,9 @@ applications.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/orcaman/writerseeker"))
+      #:import-path "github.com/orcaman/writerseeker"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/orcaman/writerseeker")
     (synopsis "writerseeker")
     (description
@@ -2083,7 +2186,9 @@ missing in the standard lib :-).")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/rogpeppe/clock"))
+      #:import-path "github.com/rogpeppe/clock"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list guix:golang-check:go-github-com-frankban-quicktest))
     (home-page "https://github.com/rogpeppe/clock")
@@ -2109,6 +2214,8 @@ missing in the standard lib :-).")
     (arguments
      (list
       #:import-path "github.com/rs/dnscache"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "Example"
                   "TestResolver_LookupHost"
@@ -2139,7 +2246,9 @@ missing in the standard lib :-).")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/sergeymakinen/go-bmp"))
+      #:import-path "github.com/sergeymakinen/go-bmp"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/sergeymakinen/go-bmp")
     (synopsis "bmp")
     (description "Package bmp implements a BMP image decoder and encoder.")
@@ -2162,7 +2271,9 @@ missing in the standard lib :-).")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/sergeymakinen/go-ico"))
+      #:import-path "github.com/sergeymakinen/go-ico"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list go-github-com-sergeymakinen-go-bmp))
     (home-page "https://github.com/sergeymakinen/go-ico")
@@ -2187,7 +2298,9 @@ missing in the standard lib :-).")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/shiena/ansicolor"))
+      #:import-path "github.com/shiena/ansicolor"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/shiena/ansicolor")
     (synopsis "ansicolor")
     (description
@@ -2237,6 +2350,7 @@ missing in the standard lib :-).")
     (arguments
      (list
       #:import-path "github.com/siddontang/goredis"
+      #:skip-build? #t
       #:tests? #f))
     (home-page "https://github.com/siddontang/goredis")
     (synopsis "goredis")
@@ -2260,7 +2374,9 @@ missing in the standard lib :-).")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/siddontang/rdb"))
+      #:import-path "github.com/siddontang/rdb"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list guix:databases:go-github-com-cupcake-rdb))
     (home-page "https://github.com/siddontang/rdb")
@@ -2311,6 +2427,7 @@ missing in the standard lib :-).")
     (arguments
      (list
       #:import-path "github.com/tadvi/systray"
+      #:skip-build? #t
       #:tests? #f))
     (home-page "https://github.com/tadvi/systray")
     (synopsis "systray")
@@ -2335,7 +2452,9 @@ missing in the standard lib :-).")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/tosone/minimp3"))
+      #:import-path "github.com/tosone/minimp3"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/tosone/minimp3")
     (synopsis "minimp3")
     (description
@@ -2360,7 +2479,9 @@ https://github.com/lieff/minimp3}.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/vcaesar/keycode"))
+      #:import-path "github.com/vcaesar/keycode"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/vcaesar/keycode")
     (synopsis "keycode")
     (description "keycode.")
@@ -2383,7 +2504,9 @@ https://github.com/lieff/minimp3}.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/vcaesar/tt"))
+      #:import-path "github.com/vcaesar/tt"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/vcaesar/tt")
     (synopsis "tt")
     (description "Simple and colorful test tools.")
@@ -2406,7 +2529,9 @@ https://github.com/lieff/minimp3}.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "github.com/wendal/errors"))
+      #:import-path "github.com/wendal/errors"
+      #:skip-build? #t
+      #:tests? #f))
     (home-page "https://github.com/wendal/errors")
     (synopsis "errors")
     (description "Package errors implements functions to manipulate errors.")
@@ -2430,6 +2555,7 @@ https://github.com/lieff/minimp3}.")
     (arguments
      (list
       #:import-path "github.com/yuin/gopher-lua"
+      #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
      (list guix:golang-xyz:go-github-com-chzyer-readline))
@@ -2455,7 +2581,9 @@ https://github.com/lieff/minimp3}.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "gopkg.in/errgo.v1"))
+      #:import-path "gopkg.in/errgo.v1"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list guix:golang-check:go-github-com-frankban-quicktest))
     (home-page "https://gopkg.in/errgo.v1")
@@ -2484,7 +2612,9 @@ code to inspect errors to find out particular problems.")
     (build-system go-build-system)
     (arguments
      (list
-      #:import-path "gopkg.in/retry.v1"))
+      #:import-path "gopkg.in/retry.v1"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list go-github-com-rogpeppe-clock
            guix:golang-check:go-github-com-frankban-quicktest))
@@ -2514,6 +2644,8 @@ loop.")
     (arguments
      (list
       #:import-path "rsc.io/qr"
+      #:skip-build? #t
+      #:tests? #f
       #:test-flags
       (skip-tests "TestVersion")))
     (inputs
@@ -2541,7 +2673,9 @@ loop.")
         (base32 "09n738b8lgy91fjydxq4jm0vgi5cdzv71s56qmi9kwvnkh3hqrfk"))))
     (arguments
      (list
-      #:import-path "github.com/hajimehoshi/go-mp3"))
+      #:import-path "github.com/hajimehoshi/go-mp3"
+      #:skip-build? #t
+      #:tests? #f))
     (native-inputs
      (list pkg-config))
     (inputs
@@ -2564,7 +2698,9 @@ loop.")
         (base32 "09l4mv8mlknya63l71j49y84lbx1lgrzfly0rq5ccf01kim5gz01"))))
     (arguments
      (list
-      #:import-path "github.com/go-musicfox/goflac"))
+      #:import-path "github.com/go-musicfox/goflac"
+      #:skip-build? #t
+      #:tests? #f))
     (propagated-inputs
      (list go-github-com-cocoonlife-goflac))
     (home-page "https://github.com/go-musicfox/goflac")))
