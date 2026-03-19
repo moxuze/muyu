@@ -32,10 +32,14 @@
   #:use-module ((gnu packages xiph)
                 #:select (flac))
   ;; pakcages/golang
-  #:use-module (gnu packages golang-build)
-  #:use-module (gnu packages golang-web)
-  #:use-module (gnu packages golang-xyz)
-  #:use-module (muyu packages golang-xyz))
+  #:use-module ((gnu packages golang-build)
+                #:prefix guix:golang-build:)
+  #:use-module ((gnu packages golang-web)
+                #:prefix guix:golang-web:)
+  #:use-module ((gnu packages golang-xyz)
+                #:prefix guix:golang-xyz:)
+  #:use-module ((muyu packages golang-xyz)
+                #:prefix golang-xyz:))
 
 (define baidupcs-go
   (package
@@ -68,25 +72,25 @@
               (rename-file (string-append #$output "/bin/BaiduPCS-Go")
                            (string-append #$output "/bin/baidupcs")))))))
     (propagated-inputs
-     (list go-github-com-bitly-go-simplejson
-           go-github-com-dgrijalva-jwt-go
-           go-github-com-fatih-color
-           go-github-com-geertjohan-go-incremental
-           go-github-com-golang-protobuf
-           go-github-com-json-iterator-go
-           go-github-com-kardianos-osext
-           go-github-com-mattn-go-runewidth
-           go-github-com-oleiade-lane
-           go-github-com-olekukonko-tablewriter-v0
-           go-github-com-peterh-liner
-           go-github-com-qjfoidnh-baidu-login
-           go-github-com-qjfoidnh-baidu-tools
-           go-github-com-rs-dnscache
-           go-github-com-tidwall-gjson
-           go-github-com-urfave-cli
-           go-golang-org-x-crypto
-           go-golang-org-x-net
-           go-golang-org-x-sys))
+     (list golang-xyz:go-github-com-bitly-go-simplejson
+           golang-xyz:go-github-com-dgrijalva-jwt-go
+           golang-xyz:go-github-com-geertjohan-go-incremental
+           golang-xyz:go-github-com-oleiade-lane
+           golang-xyz:go-github-com-olekukonko-tablewriter-v0
+           golang-xyz:go-github-com-qjfoidnh-baidu-login
+           golang-xyz:go-github-com-qjfoidnh-baidu-tools
+           golang-xyz:go-github-com-rs-dnscache
+           guix:golang-build:go-github-com-golang-protobuf
+           guix:golang-build:go-golang-org-x-crypto
+           guix:golang-build:go-golang-org-x-net
+           guix:golang-build:go-golang-org-x-sys
+           guix:golang-web:go-github-com-json-iterator-go
+           guix:golang-xyz:go-github-com-fatih-color
+           guix:golang-xyz:go-github-com-kardianos-osext
+           guix:golang-xyz:go-github-com-mattn-go-runewidth
+           guix:golang-xyz:go-github-com-peterh-liner
+           guix:golang-xyz:go-github-com-tidwall-gjson
+           guix:golang-xyz:go-github-com-urfave-cli))
     (home-page "https://github.com/qjfoidnh/BaiduPCS-Go")
     (synopsis "BaiduPCS-Go 百度网盘客户端 (加强版)")
     (description "仿 Linux shell 文件处理命令的百度网盘命令行客户端.")
@@ -129,47 +133,47 @@
     (inputs
      (list alsa-lib
            flac
-           go-github-com-adrg-xdg
-           go-github-com-anhoder-foxful-cli
-           go-github-com-anhoder-gcli-v2
-           go-github-com-atotto-clipboard
-           go-github-com-bogem-id3v2-v2
-           go-github-com-buger-jsonparser
-           go-github-com-charmbracelet-bubbles
-           go-github-com-charmbracelet-lipgloss
-           go-github-com-ebitengine-purego
-           go-github-com-fhs-gompd-v2
-           go-github-com-gen2brain-beeep
-           go-github-com-go-flac-flacpicture
-           go-github-com-go-musicfox-beep
-           go-github-com-go-musicfox-bubbletea
-           go-github-com-go-musicfox-go-mp3
-           go-github-com-go-musicfox-goflac
-           go-github-com-go-musicfox-gohook
-           go-github-com-go-musicfox-lastfm-go
-           go-github-com-go-musicfox-netease-music
-           go-github-com-go-musicfox-notificator
-           go-github-com-go-musicfox-tag
-           go-github-com-go-musicfox-unblockneteasemusic
-           go-github-com-go-ole-go-ole
-           go-github-com-go-viper-mapstructure-v2
-           go-github-com-godbus-dbus-v5
-           go-github-com-gookit-ini-v2
-           go-github-com-juju-persistent-cookiejar
-           go-github-com-knadh-koanf-parsers-toml
-           go-github-com-knadh-koanf-providers-file
-           go-github-com-knadh-koanf-providers-rawbytes
-           go-github-com-knadh-koanf-v2
-           go-github-com-mattn-go-runewidth
-           go-github-com-mdp-qrterminal-v3
-           go-github-com-muesli-termenv
-           go-github-com-pkg-errors
-           go-github-com-skip2-go-qrcode
-           go-github-com-skratchdot-open-golang
-           go-github-com-tosone-minimp3
-           go-go-etcd-io-bbolt
-           go-golang-org-x-sync
-           go-golang-org-x-sys))
+           golang-xyz:go-github-com-anhoder-foxful-cli
+           golang-xyz:go-github-com-anhoder-gcli-v2
+           golang-xyz:go-github-com-bogem-id3v2-v2
+           golang-xyz:go-github-com-fhs-gompd-v2
+           golang-xyz:go-github-com-gen2brain-beeep
+           golang-xyz:go-github-com-go-flac-flacpicture
+           golang-xyz:go-github-com-go-musicfox-beep
+           golang-xyz:go-github-com-go-musicfox-bubbletea
+           golang-xyz:go-github-com-go-musicfox-goflac
+           golang-xyz:go-github-com-go-musicfox-gohook
+           golang-xyz:go-github-com-go-musicfox-go-mp3
+           golang-xyz:go-github-com-go-musicfox-lastfm-go
+           golang-xyz:go-github-com-go-musicfox-netease-music
+           golang-xyz:go-github-com-go-musicfox-notificator
+           golang-xyz:go-github-com-go-musicfox-tag
+           golang-xyz:go-github-com-go-musicfox-unblockneteasemusic
+           golang-xyz:go-github-com-gookit-ini-v2
+           golang-xyz:go-github-com-go-ole-go-ole
+           golang-xyz:go-github-com-juju-persistent-cookiejar
+           golang-xyz:go-github-com-knadh-koanf-parsers-toml
+           golang-xyz:go-github-com-knadh-koanf-providers-file
+           golang-xyz:go-github-com-knadh-koanf-providers-rawbytes
+           golang-xyz:go-github-com-knadh-koanf-v2
+           golang-xyz:go-github-com-mdp-qrterminal-v3
+           golang-xyz:go-github-com-tosone-minimp3
+           guix:golang-build:go-github-com-ebitengine-purego
+           guix:golang-build:go-github-com-pkg-errors
+           guix:golang-build:go-golang-org-x-sync
+           guix:golang-build:go-golang-org-x-sys
+           guix:golang-web:go-github-com-buger-jsonparser
+           guix:golang-xyz:go-github-com-adrg-xdg
+           guix:golang-xyz:go-github-com-atotto-clipboard
+           guix:golang-xyz:go-github-com-charmbracelet-bubbles
+           guix:golang-xyz:go-github-com-charmbracelet-lipgloss
+           guix:golang-xyz:go-github-com-godbus-dbus-v5
+           guix:golang-xyz:go-github-com-go-viper-mapstructure-v2
+           guix:golang-xyz:go-github-com-mattn-go-runewidth
+           guix:golang-xyz:go-github-com-muesli-termenv
+           guix:golang-xyz:go-github-com-skip2-go-qrcode
+           guix:golang-xyz:go-github-com-skratchdot-open-golang
+           guix:golang-xyz:go-go-etcd-io-bbolt))
     (home-page "https://github.com/go-musicfox/go-musicfox")
     (synopsis "Command-line Netease Cloud Music written in Go")
     (description

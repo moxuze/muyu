@@ -38,13 +38,17 @@
                           libxtst))
   ;; packages/golang
   #:use-module ((gnu packages databases)
-                #:select (go-github-com-cupcake-rdb))
+                #:prefix guix:databases:)
+  #:use-module ((gnu packages golang-build)
+                #:prefix guix:golang-build:)
+  #:use-module ((gnu packages golang-check)
+                #:prefix guix:golang-check:)
+  #:use-module ((gnu packages golang-web)
+                #:prefix guix:golang-web:)
+  #:use-module ((gnu packages golang-xyz)
+                #:prefix guix:golang-xyz:)
   #:use-module ((gnu packages prometheus)
-                #:select (go-github-com-prometheus-client-golang))
-  #:use-module (gnu packages golang-build)
-  #:use-module (gnu packages golang-check)
-  #:use-module (gnu packages golang-web)
-  #:use-module (gnu packages golang-xyz))
+                #:prefix guix:prometheus:))
 
 (define (skip-tests . tests)
   `(list "-skip" ,(string-join tests "|")))
@@ -69,7 +73,7 @@
       #:import-path "git.sr.ht/~jackmordaunt/go-toast"))
     (propagated-inputs
      (list go-github-com-go-ole-go-ole
-           go-golang-org-x-sys))
+           guix:golang-build:go-golang-org-x-sys))
     (home-page "https://git.sr.ht/~jackmordaunt/go-toast")
     (synopsis "go-toast")
     (description
@@ -121,15 +125,15 @@ to send and respond to toast notifications on Windows.")
       #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-charmbracelet-bubbles
-           go-github-com-charmbracelet-lipgloss
-           go-github-com-fogleman-ease
+     (list go-github-com-fogleman-ease
            go-github-com-go-musicfox-bubbletea
            go-github-com-go-musicfox-gohook
-           go-github-com-lucasb-eyer-go-colorful
-           go-github-com-mattn-go-runewidth
-           go-github-com-muesli-termenv
-           go-github-com-sahilm-fuzzy))
+           guix:golang-xyz:go-github-com-charmbracelet-bubbles
+           guix:golang-xyz:go-github-com-charmbracelet-lipgloss
+           guix:golang-xyz:go-github-com-lucasb-eyer-go-colorful
+           guix:golang-xyz:go-github-com-mattn-go-runewidth
+           guix:golang-xyz:go-github-com-muesli-termenv
+           guix:golang-xyz:go-github-com-sahilm-fuzzy))
     (home-page "https://github.com/anhoder/foxful-cli")
     (synopsis "foxful-cli")
     (description "The foxful-cli is a TUI component library.")
@@ -154,11 +158,11 @@ to send and respond to toast notifications on Windows.")
      (list
       #:import-path "github.com/gookit/gcli/v2"))
     (propagated-inputs
-     (list go-github-com-fsnotify-fsnotify
-           go-github-com-gookit-color
-           go-github-com-gookit-goutil
-           go-github-com-stretchr-testify
-           go-golang-org-x-crypto))
+     (list go-github-com-gookit-goutil
+           guix:golang-build:go-golang-org-x-crypto
+           guix:golang-check:go-github-com-stretchr-testify
+           guix:golang-xyz:go-github-com-fsnotify-fsnotify
+           guix:golang-xyz:go-github-com-gookit-color))
     (home-page "https://github.com/anhoder/gcli")
     (synopsis "gcli")
     (description
@@ -188,27 +192,27 @@ library.")
     (propagated-inputs
      (list go-github-com-beego-goyaml2
            go-github-com-beego-x2j
-           go-github-com-bradfitz-gomemcache
            go-github-com-casbin-casbin
            go-github-com-cloudflare-golz4
            go-github-com-couchbase-go-couchbase
            go-github-com-elastic-go-elasticsearch-v6
-           go-github-com-elazarl-go-bindata-assetfs
-           go-github-com-go-redis-redis
-           go-github-com-go-sql-driver-mysql
-           go-github-com-go-yaml-yaml
-           go-github-com-gogo-protobuf
            go-github-com-golang-crypto
-           go-github-com-gomodule-redigo
-           go-github-com-hashicorp-golang-lru
            go-github-com-ledisdb-ledisdb
-           go-github-com-lib-pq
-           go-github-com-mattn-go-sqlite3
-           go-github-com-pkg-errors
-           go-github-com-prometheus-client-golang
            go-github-com-shiena-ansicolor
            go-github-com-ssdb-gossdb
-           go-github-com-stretchr-testify))
+           guix:golang-build:go-github-com-pkg-errors
+           guix:golang-check:go-github-com-stretchr-testify
+           guix:golang-web:go-github-com-elazarl-go-bindata-assetfs
+           guix:golang-web:go-github-com-gogo-protobuf
+           guix:golang-xyz:go-github-com-bradfitz-gomemcache
+           guix:golang-xyz:go-github-com-gomodule-redigo
+           guix:golang-xyz:go-github-com-go-redis-redis
+           guix:golang-xyz:go-github-com-go-sql-driver-mysql
+           guix:golang-xyz:go-github-com-go-yaml-yaml
+           guix:golang-xyz:go-github-com-hashicorp-golang-lru
+           guix:golang-xyz:go-github-com-lib-pq
+           guix:golang-xyz:go-github-com-mattn-go-sqlite3
+           guix:prometheus:go-github-com-prometheus-client-golang))
     (home-page "https://github.com/astaxie/beego")
     (synopsis "beego")
     (description
@@ -311,7 +315,7 @@ file.")
       #:import-path "github.com/bogem/id3v2/v2"
       #:unpack-path "github.com/bogem/id3v2"))
     (propagated-inputs
-     (list go-golang-org-x-text))
+     (list guix:golang-build:go-golang-org-x-text))
     (home-page "https://github.com/bogem/id3v2")
     (synopsis "id3v2")
     (description
@@ -430,7 +434,7 @@ library.")
                   "TestRunSuite"
                   "TestSuiteLogging")))
     (propagated-inputs
-     (list go-github-com-stretchr-objx))
+     (list guix:golang-xyz:go-github-com-stretchr-objx))
     (home-page "https://github.com/cocoonlife/testify")
     (synopsis "testify")
     (description
@@ -539,8 +543,8 @@ http://self-issued.info/docs/draft-jones-json-web-token.html}.")
     (inputs
      (list alsa-lib))
     (propagated-inputs
-     (list go-github-com-ebitengine-purego
-           go-golang-org-x-sys))
+     (list guix:golang-build:go-github-com-ebitengine-purego
+           guix:golang-build:go-golang-org-x-sys))
     (home-page "https://github.com/ebitengine/oto")
     (synopsis "oto")
     (description "This package provides a low-level library to play sound.")
@@ -566,13 +570,13 @@ http://self-issued.info/docs/draft-jones-json-web-token.html}.")
       #:import-path "github.com/elastic/go-elasticsearch/v6"
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-alecthomas-chroma
-           go-github-com-dlclark-regexp2
-           go-github-com-spf13-cobra
-           go-github-com-spf13-pflag
-           go-golang-org-x-crypto
-           go-golang-org-x-tools
-           go-gopkg-in-yaml-v2))
+     (list guix:golang-build:go-golang-org-x-crypto
+           guix:golang-build:go-golang-org-x-tools
+           guix:golang-xyz:go-github-com-alecthomas-chroma
+           guix:golang-xyz:go-github-com-dlclark-regexp2
+           guix:golang-xyz:go-github-com-spf13-cobra
+           guix:golang-xyz:go-github-com-spf13-pflag
+           guix:golang-xyz:go-gopkg-in-yaml-v2))
     (home-page "https://github.com/elastic/go-elasticsearch")
     (synopsis "go-elasticsearch")
     (description
@@ -598,8 +602,8 @@ http://self-issued.info/docs/draft-jones-json-web-token.html}.")
      (list
       #:import-path "github.com/esiqveland/notify"))
     (propagated-inputs
-     (list go-github-com-godbus-dbus-v5
-           go-github-com-stretchr-testify))
+     (list guix:golang-check:go-github-com-stretchr-testify
+           guix:golang-xyz:go-github-com-godbus-dbus-v5))
     (home-page "https://github.com/esiqveland/notify")
     (synopsis "notify")
     (description
@@ -681,7 +685,7 @@ The input should be between 0 and 1, inclusive.")
      (list
       #:import-path "github.com/forgoer/openssl"))
     (propagated-inputs
-     (list go-github-com-stretchr-testify))
+     (list guix:golang-check:go-github-com-stretchr-testify))
     (home-page "https://github.com/forgoer/openssl")
     (synopsis "openssl")
     (description
@@ -734,11 +738,11 @@ symmetric and asymmetric encryption and decryption.")
     (propagated-inputs
      (list go-github-com-akavel-rsrc
            go-github-com-daaku-go-zipexe
-           go-github-com-davecgh-go-spew
            go-github-com-geertjohan-go-incremental
-           go-github-com-jessevdk-go-flags
            go-github-com-nkovacs-streamquote
-           go-github-com-valyala-fasttemplate))
+           guix:golang-check:go-github-com-davecgh-go-spew
+           guix:golang-xyz:go-github-com-jessevdk-go-flags
+           guix:golang-xyz:go-github-com-valyala-fasttemplate))
     (home-page "https://github.com/GeertJohan/go.rice")
     (synopsis "go.rice")
     (description
@@ -774,11 +778,11 @@ add resources to a binary in different scenarios.")
     (propagated-inputs
      (list go-git-sr-ht--jackmordaunt-go-toast
            go-github-com-esiqveland-notify
-           go-github-com-godbus-dbus-v5
            go-github-com-jackmordaunt-icns-v3
            go-github-com-sergeymakinen-go-ico
            go-github-com-tadvi-systray
-           go-golang-org-x-sys))
+           guix:golang-build:go-golang-org-x-sys
+           guix:golang-xyz:go-github-com-godbus-dbus-v5))
     (home-page "https://github.com/gen2brain/beeep")
     (synopsis "beeep")
     (description
@@ -893,15 +897,15 @@ modifications provided by other packages.")
       #:tests? #f))
     (propagated-inputs
      (list go-github-com-ebitengine-oto-v3
-           go-github-com-gdamore-tcell-v2
            go-github-com-hajimehoshi-go-mp3
            go-github-com-jfreymuth-oggvorbis
            go-github-com-mewkiz-flac
            go-github-com-orcaman-writerseeker
-           go-github-com-pkg-errors
-           go-github-com-stretchr-testify
            go-github-com-go-musicfox-goflac
-           go-github-com-tosone-minimp3))
+           go-github-com-tosone-minimp3
+           guix:golang-build:go-github-com-pkg-errors
+           guix:golang-check:go-github-com-stretchr-testify
+           guix:golang-xyz:go-github-com-gdamore-tcell-v2))
     (home-page "https://github.com/go-musicfox/beep")
     (synopsis "beep")
     (description
@@ -929,16 +933,16 @@ application.  Suitable for playback and audio-processing.")
       #:import-path "github.com/go-musicfox/bubbletea"
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-erikgeiser-coninput
-           go-github-com-mattn-go-localereader
-           go-github-com-mattn-go-runewidth
-           go-github-com-muesli-ansi
-           go-github-com-muesli-cancelreader
-           go-github-com-muesli-reflow
-           go-github-com-muesli-termenv
-           go-golang-org-x-sync
-           go-golang-org-x-sys
-           go-golang-org-x-term))
+     (list go-github-com-mattn-go-localereader
+           guix:golang-build:go-golang-org-x-sync
+           guix:golang-build:go-golang-org-x-sys
+           guix:golang-build:go-golang-org-x-term
+           guix:golang-xyz:go-github-com-erikgeiser-coninput
+           guix:golang-xyz:go-github-com-mattn-go-runewidth
+           guix:golang-xyz:go-github-com-muesli-ansi
+           guix:golang-xyz:go-github-com-muesli-cancelreader
+           guix:golang-xyz:go-github-com-muesli-reflow
+           guix:golang-xyz:go-github-com-muesli-termenv))
     (home-page "https://github.com/go-musicfox/bubbletea")
     (synopsis "bubbletea")
     (description
@@ -1025,11 +1029,11 @@ production-ready.")
       #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-buger-jsonparser
-           go-github-com-forgoer-openssl
+     (list go-github-com-forgoer-openssl
            go-github-com-go-musicfox-requests
            go-github-com-go-musicfox-unblockneteasemusic
-           go-github-com-skip2-go-qrcode))
+           guix:golang-web:go-github-com-buger-jsonparser
+           guix:golang-xyz:go-github-com-skip2-go-qrcode))
     (home-page "https://github.com/go-musicfox/netease-music")
     (synopsis "netease-music")
     (description "在原项目的基础上去除 API 功能, 只保留 service, util
@@ -1082,7 +1086,7 @@ Gnome and kdialog for Kde.")
       #:import-path "github.com/go-musicfox/requests"
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-davecgh-go-spew))
+     (list guix:golang-check:go-github-com-davecgh-go-spew))
     (home-page "https://github.com/go-musicfox/requests")
     (synopsis "requests")
     (description
@@ -1111,8 +1115,8 @@ requests.")
       #:tests? #f))
     (propagated-inputs
      (list go-github-com-go-flac-flacpicture
-           go-github-com-stretchr-testify
-           go-github-com-urfave-cli))
+           guix:golang-check:go-github-com-stretchr-testify
+           guix:golang-xyz:go-github-com-urfave-cli))
     (home-page "https://github.com/go-musicfox/tag")
     (synopsis "tag")
     (description
@@ -1139,10 +1143,10 @@ formats.")
      (list
       #:import-path "github.com/cnsilvan/UnblockNeteaseMusic"))
     (propagated-inputs
-     (list go-github-com-buger-jsonparser
-           go-github-com-mitchellh-mapstructure
-           go-github-com-tidwall-gjson
-           go-golang-org-x-text))
+     (list guix:golang-build:go-golang-org-x-text
+           guix:golang-web:go-github-com-buger-jsonparser
+           guix:golang-xyz:go-github-com-mitchellh-mapstructure
+           guix:golang-xyz:go-github-com-tidwall-gjson))
     (home-page "https://github.com/go-musicfox/unblockneteasemusic")
     (synopsis "unblockneteasemusic")
     (description "解锁网易云音乐客户端变灰歌曲 (Golang).")
@@ -1167,7 +1171,7 @@ formats.")
      (list
       #:import-path "github.com/go-ole/go-ole"))
     (propagated-inputs
-     (list go-golang-org-x-sys))
+     (list guix:golang-build:go-golang-org-x-sys))
     (home-page "https://github.com/go-ole/go-ole")
     (synopsis "go-ole")
     (description
@@ -1195,9 +1199,9 @@ formats.")
       #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
-     (list go-golang-org-x-net
-           go-golang-org-x-sys
-           go-golang-org-x-term))
+     (list guix:golang-build:go-golang-org-x-net
+           guix:golang-build:go-golang-org-x-sys
+           guix:golang-build:go-golang-org-x-term))
     (home-page "https://github.com/golang/crypto")
     (synopsis "crypto")
     (description
@@ -1229,11 +1233,11 @@ formats.")
                   "TestUserDir"
                   "TestWriteReadFile")))
     (propagated-inputs
-     (list go-golang-org-x-sync
-           go-golang-org-x-sys
-           go-github-com-gookit-color
-           go-golang-org-x-term
-           go-golang-org-x-text))
+     (list guix:golang-build:go-golang-org-x-sync
+           guix:golang-build:go-golang-org-x-sys
+           guix:golang-build:go-golang-org-x-term
+           guix:golang-build:go-golang-org-x-text
+           guix:golang-xyz:go-github-com-gookit-color))
     (home-page "https://github.com/gookit/goutil")
     (synopsis "goutil")
     (description
@@ -1262,9 +1266,9 @@ testing, debug and more.")
       #:import-path "github.com/gookit/ini/v2"
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-gookit-color
-           go-github-com-gookit-goutil
-           go-github-com-mitchellh-mapstructure))
+     (list go-github-com-gookit-goutil
+           guix:golang-xyz:go-github-com-gookit-color
+           guix:golang-xyz:go-github-com-mitchellh-mapstructure))
     (home-page "https://github.com/gookit/ini")
     (synopsis "ini")
     (description "Package ini is a ini config file/data manage implement.")
@@ -1319,8 +1323,8 @@ testing, debug and more.")
     (inputs
      (list alsa-lib))
     (propagated-inputs
-     (list go-github-com-ebitengine-purego
-           go-golang-org-x-sys))
+     (list guix:golang-build:go-github-com-ebitengine-purego
+           guix:golang-build:go-golang-org-x-sys))
     (home-page "https://github.com/hajimehoshi/oto")
     (synopsis "oto")
     (description "This package provides a low-level library to play sound.")
@@ -1396,7 +1400,7 @@ testing, debug and more.")
       #:import-path "github.com/jackmordaunt/icns/v3"
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-nfnt-resize))
+     (list guix:golang-xyz:go-github-com-nfnt-resize))
     (home-page "https://github.com/jackmordaunt/icns")
     (synopsis "icns")
     (description
@@ -1528,9 +1532,9 @@ values.")
               "text")))
     (propagated-inputs
      (list go-github-com-juju-go4
-           go-golang-org-x-net
            go-gopkg-in-errgo-v1
-           go-gopkg-in-retry-v1))
+           go-gopkg-in-retry-v1
+           guix:golang-build:go-golang-org-x-net))
     (home-page "https://github.com/juju/persistent-cookiejar")
     (synopsis "cookiejar")
     (description
@@ -1560,7 +1564,7 @@ http.@code{CookieJar}.")
       #:import-path "github.com/knadh/koanf/maps"
       #:unpack-path "github.com/knadh/koanf"))
     (propagated-inputs
-     (list go-github-com-mitchellh-copystructure))
+     (list guix:golang-xyz:go-github-com-mitchellh-copystructure))
     (home-page "https://github.com/knadh/koanf")
     (synopsis "koanf-maps")
     (description
@@ -1592,8 +1596,8 @@ serializers such as json, yaml etc.")
       #:test-flags
       (skip-tests "TestTOML_Marshal")))
     (propagated-inputs
-     (list go-github-com-pelletier-go-toml
-           go-github-com-stretchr-testify))
+     (list guix:golang-check:go-github-com-stretchr-testify
+           guix:golang-xyz:go-github-com-pelletier-go-toml))
     (home-page "https://github.com/knadh/koanf")
     (synopsis "koanf-parsers-toml")
     (description
@@ -1622,7 +1626,7 @@ maps.")
       #:import-path "github.com/knadh/koanf/providers/file"
       #:unpack-path "github.com/knadh/koanf"))
     (propagated-inputs
-     (list go-github-com-fsnotify-fsnotify))
+     (list guix:golang-xyz:go-github-com-fsnotify-fsnotify))
     (home-page "https://github.com/knadh/koanf")
     (synopsis "koanf-providers-file")
     (description
@@ -1677,9 +1681,9 @@ and provides it to koanf to be parsed by a koanf.Parser.")
       #:import-path "github.com/knadh/koanf/v2"
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-go-viper-mapstructure-v2
-           go-github-com-knadh-koanf-maps
-           go-github-com-mitchellh-copystructure))
+     (list go-github-com-knadh-koanf-maps
+           guix:golang-xyz:go-github-com-go-viper-mapstructure-v2
+           guix:golang-xyz:go-github-com-mitchellh-copystructure))
     (home-page "https://github.com/knadh/koanf")
     (synopsis "koanf")
     (description
@@ -1735,17 +1739,17 @@ artithmetic/string expressions.")
       #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-edsrzf-mmap-go
-           go-github-com-glendc-gopher-json
-           go-github-com-pelletier-go-toml
-           go-github-com-peterh-liner
+     (list go-github-com-glendc-gopher-json
            go-github-com-siddontang-go
            go-github-com-siddontang-goredis
            go-github-com-siddontang-rdb
-           go-github-com-syndtr-goleveldb
-           go-github-com-ugorji-go-codec
            go-github-com-yuin-gopher-lua
-           go-golang-org-x-net))
+           guix:golang-build:go-golang-org-x-net
+           guix:golang-web:go-github-com-ugorji-go-codec
+           guix:golang-xyz:go-github-com-edsrzf-mmap-go
+           guix:golang-xyz:go-github-com-pelletier-go-toml
+           guix:golang-xyz:go-github-com-peterh-liner
+           guix:golang-xyz:go-github-com-syndtr-goleveldb))
     (home-page "https://github.com/ledisdb/ledisdb")
     (synopsis "ledisdb")
     (description
@@ -1797,9 +1801,9 @@ disk.  It supports many data structures including kv, list, hash, zset, set.")
      (list
       #:import-path "github.com/mdp/qrterminal/v3"))
     (propagated-inputs
-     (list go-github-com-mattn-go-colorable
-           go-golang-org-x-term
-           go-rsc-io-qr))
+     (list go-rsc-io-qr
+           guix:golang-build:go-golang-org-x-term
+           guix:golang-xyz:go-github-com-mattn-go-colorable))
     (home-page "https://github.com/mdp/qrterminal")
     (synopsis "qrterminal")
     (description
@@ -1859,12 +1863,12 @@ streams.")
       #:skip-build? #t
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-d4l3k-messagediff
-           go-github-com-jszwec-csvutil
+     (list go-github-com-jszwec-csvutil
            go-github-com-mewpkg-term
-           go-github-com-pkg-errors
-           go-golang-org-x-image
-           go-golang-org-x-net))
+           guix:golang-build:go-github-com-pkg-errors
+           guix:golang-build:go-golang-org-x-image
+           guix:golang-build:go-golang-org-x-net
+           guix:golang-xyz:go-github-com-d4l3k-messagediff))
     (home-page "https://github.com/mewkiz/pkg")
     (synopsis "pkg")
     (description
@@ -1965,7 +1969,7 @@ concurrent usage in mind.")
       #:import-path "github.com/olekukonko/tablewriter"
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-mattn-go-runewidth))
+     (list guix:golang-xyz:go-github-com-mattn-go-runewidth))
     (home-page "https://github.com/olekukonko/tablewriter")
     (synopsis "tablewriter")
     (description
@@ -2023,7 +2027,7 @@ missing in the standard lib :-).")
     (propagated-inputs
      (list go-github-com-astaxie-beego
            go-github-com-geertjohan-go-rice
-           go-github-com-json-iterator-go
+           guix:golang-web:go-github-com-json-iterator-go
            #;go-github-com-qjfoidnh-baidupcs-go))
     (home-page "https://github.com/qjfoidnh/Baidu-Login")
     (synopsis "baidu-login")
@@ -2074,7 +2078,7 @@ missing in the standard lib :-).")
      (list
       #:import-path "github.com/rogpeppe/clock"))
     (propagated-inputs
-     (list go-github-com-frankban-quicktest))
+     (list guix:golang-check:go-github-com-frankban-quicktest))
     (home-page "https://github.com/rogpeppe/clock")
     (synopsis "clock")
     (description "An interface definition for a fully defined clock.")
@@ -2103,7 +2107,7 @@ missing in the standard lib :-).")
                   "TestResolver_LookupHost"
                   "TestResolver_LookupHost_DNSHooksGetTriggerd")))
     (propagated-inputs
-     (list go-golang-org-x-sync))
+     (list guix:golang-build:go-golang-org-x-sync))
     (home-page "https://github.com/rs/dnscache")
     (synopsis "dnscache")
     (description
@@ -2251,7 +2255,7 @@ missing in the standard lib :-).")
      (list
       #:import-path "github.com/siddontang/rdb"))
     (propagated-inputs
-     (list go-github-com-cupcake-rdb))
+     (list guix:databases:go-github-com-cupcake-rdb))
     (home-page "https://github.com/siddontang/rdb")
     (synopsis "rdb")
     (description "Handling Redis RDB format.")
@@ -2421,7 +2425,7 @@ https://github.com/lieff/minimp3}.")
       #:import-path "github.com/yuin/gopher-lua"
       #:tests? #f))
     (propagated-inputs
-     (list go-github-com-chzyer-readline))
+     (list guix:golang-xyz:go-github-com-chzyer-readline))
     (home-page "https://github.com/yuin/gopher-lua")
     (synopsis "gopher-lua")
     (description "@code{GopherLua}: VM and compiler for Lua in Go.")
@@ -2446,7 +2450,7 @@ https://github.com/lieff/minimp3}.")
      (list
       #:import-path "gopkg.in/errgo.v1"))
     (propagated-inputs
-     (list go-github-com-frankban-quicktest))
+     (list guix:golang-check:go-github-com-frankban-quicktest))
     (home-page "https://gopkg.in/errgo.v1")
     (synopsis "errgo")
     (description
@@ -2475,8 +2479,8 @@ code to inspect errors to find out particular problems.")
      (list
       #:import-path "gopkg.in/retry.v1"))
     (propagated-inputs
-     (list go-github-com-frankban-quicktest
-           go-github-com-rogpeppe-clock))
+     (list go-github-com-rogpeppe-clock
+           guix:golang-check:go-github-com-frankban-quicktest))
     (home-page "https://gopkg.in/retry.v1")
     (synopsis "retry")
     (description
