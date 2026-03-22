@@ -78,11 +78,11 @@
                                      #$(glibc-dynamic-linker)))
                      (rpath
                       (string-join
-                       (list (string-append (ungexp (this-package-input "gcc")
-                                                    "lib")
-                                            "/lib")
-                             (string-append #$(this-package-input "glibc")
-                                            "/lib"))
+                       (list (in-vicinity (ungexp (this-package-input "gcc")
+                                                  "lib")
+                                          "lib")
+                             (in-vicinity #$(this-package-input "glibc")
+                                          "lib"))
                        ":"))
                      (patch-elf
                       (lambda (file)

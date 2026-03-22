@@ -7,11 +7,8 @@
             go-musicfox)
 
   ;; frameworks
-  #:use-module ((guix build-system copy)
-                #:select (%copy-build-system-modules))
   #:use-module ((guix build-system go)
-                #:select (%go-build-system-modules
-                          go-build-system))
+                #:select (go-build-system))
   #:use-module ((guix gexp)
                 #:select (gexp))
   #:use-module ((guix git-download)
@@ -23,62 +20,26 @@
   #:use-module ((guix packages)
                 #:select (base32
                           origin
-                          package))
-  #:use-module ((muyu utils install)
-                #:select (%native-inputs-for-icons
-                          install-icons-phase))
+                          package
+                          package-source
+                          this-package
+                          this-package-native-input))
+  #:use-module ((muyu utils go)
+                #:select (%go-imported-modules/copy+gnu
+                          %go-modules/copy+gnu
+                          go-install-license-files-phase/gnu
+                          go-install-phase/copy
+                          go-mod-vendor
+                          go-unpack-phase/gnu))
+  #:use-module ((muyu utils icons)
+                #:select (icons-install-phase))
   ;; packages
   #:use-module ((gnu packages linux)
                 #:select (alsa-lib))
   #:use-module ((gnu packages pkg-config)
                 #:select (pkg-config))
   #:use-module ((gnu packages xiph)
-                #:select (flac))
-  #:use-module ((muyu utils go)
-                #:select (muyu-go-inputs)))
-
-(define %go-imported-modules/install
-  (append %copy-build-system-modules
-          %go-build-system-modules))
-
-(define %go-modules/install
-  '(((guix build copy-build-system) #:prefix copy:)
-    (guix build go-build-system)
-    (guix build union)
-    (guix build utils)))
-
-(define-syntax install
-  (syntax-rules ()
-    ((_ %args %install-plan)
-     (install %args () %install-plan))
-    ((_ %args %available-helpers %install-plan)
-     `(let ((this-path
-             (and (memq 'this-path (quote %available-helpers))
-                  (lambda (item)
-                    (let* ((arg
-                            (lambda (keyword)
-                              (let ((value (memq keyword %args)))
-                                (and value (cadr value)))))
-                           (import-path (arg #:import-path))
-                           (unpack-path (arg #:unpack-path)))
-                      (format #f
-                       "src/~a/~a"
-                       (or (if (string-null? unpack-path)
-                               #f
-                               unpack-path)
-                           import-path)
-                       item))))))
-        (apply (assoc-ref copy:%standard-phases 'install)
-               #:install-plan %install-plan
-               %args)))))
-
-(define-syntax install-phase
-  (syntax-rules ()
-    ((_ %install-plan)
-     (install-phase () %install-plan))
-    ((_ %available-helpers %install-plan)
-     `(lambda args
-        ,(install args %available-helpers %install-plan)))))
+                #:select (flac)))
 
 (define baidupcs-go
   (package
@@ -90,33 +51,40 @@
        (uri
         (git-reference
           (url "https://github.com/qjfoidnh/BaiduPCS-Go")
-          (commit "d827497caf359671eb4d21fac07ec3ac09d889e0")))
+          (commit (string-append "v" version))))
        (file-name (git-file-name name version))
        (sha256
         (base32 "01mmhfbv7xnjmkkkap682n5p99psxm51n4rav658i60rsqkdyadk"))))
     (build-system go-build-system)
     (arguments
      (list
-      #:imported-modules %go-imported-modules/install
-      #:modules %go-modules/install
-      #:install-source? #f
-      #:import-path "github.com/qjfoidnh/BaiduPCS-Go"
+      #:imported-modules %go-imported-modules/copy+gnu
+      #:modules %go-modules/copy+gnu
+      #:import-path "."
       #:tests? #f
-      #:embed-files
-      #~(list "children"
-              "nodes"
-              "text")
+      #:install-source? #f
       #:phases
       #~(modify-phases %standard-phases
+          (replace 'unpack
+            #+(go-unpack-phase/gnu
+                (this-package-native-input "vendored-go-dependencies")))
           (replace 'install
             (lambda _
-              (rename-file (string-append #$output "/bin/BaiduPCS-Go")
-                           (string-append #$output "/bin/baidupcs"))))
+              (rename-file (in-vicinity #$output "bin/BaiduPCS-Go")
+                           (in-vicinity #$output "bin/baidupcs"))))
           (add-after 'install 'install-extras
-            #$(install-phase (this-path)
-                `((,(this-path "README.md")
-                   "share/doc/baidupcs-go/README.md")))))))
-    (inputs (muyu-go-inputs 'baidupcs-go))
+            #+(go-install-phase/copy
+                '(("README.md" "share/doc/baidupcs-go/README.md"))))
+          (replace 'install-license-files
+            #+(go-install-license-files-phase/gnu)))))
+    (native-inputs
+     (list (origin
+             (method (go-mod-vendor))
+             (uri (package-source this-package))
+             (file-name "vendored-go-dependencies")
+             (sha256
+              (base32
+               "00dml1v89mkcd47bxhcacnn485hzph7w9yxfyhian0g94425xrm0")))))
     (home-page "https://github.com/qjfoidnh/BaiduPCS-Go")
     (synopsis "BaiduPCS-Go 百度网盘客户端 (加强版)")
     (description "仿 Linux shell 文件处理命令的百度网盘命令行客户端.")
@@ -139,33 +107,42 @@
     (build-system go-build-system)
     (arguments
      (list
-      #:imported-modules %go-imported-modules/install
-      #:modules %go-modules/install
+      #:imported-modules %go-imported-modules/copy+gnu
+      #:modules %go-modules/copy+gnu
+      #:import-path "./cmd"
+      #:tests? #f
       #:install-source? #f
-      #:import-path "github.com/go-musicfox/go-musicfox/cmd"
-      #:unpack-path "github.com/go-musicfox/go-musicfox"
       #:phases
       #~(modify-phases %standard-phases
+          (replace 'unpack
+            #+(go-unpack-phase/gnu
+                (this-package-native-input "vendored-go-dependencies")))
           (replace 'install
             (lambda _
-              (rename-file (string-append #$output "/bin/cmd")
-                           (string-append #$output "/bin/musicfox"))))
+              (rename-file (in-vicinity #$output "bin/cmd")
+                           (in-vicinity #$output "bin/musicfox"))))
           (add-after 'install 'install-extras
-            #$(install-phase (this-path)
-                `((,(this-path "README.md")
-                   "share/doc/go-musicfox/README.md"))))
+            #+(go-install-phase/copy
+                '(("README.md" "share/doc/go-musicfox/README.md"))))
           (add-after 'install 'install-icons
-            #$(install-icons-phase
-                "src/github.com/go-musicfox/go-musicfox/previews/logo.png"
+            #+(icons-install-phase
+                "previews/logo.png"
                 "musicfox.png"
-                '(16 24 32 48 64 128 256 512 1024))))))
+                '(16 24 32 48 64 128 256 512 1024)))
+          (replace 'install-license-files
+            #+(go-install-license-files-phase/gnu)))))
     (native-inputs
-     (cons* pkg-config
-            %native-inputs-for-icons))
+     (list pkg-config
+           (origin
+             (method (go-mod-vendor))
+             (uri (package-source this-package))
+             (file-name "vendored-go-dependencies")
+             (sha256
+              (base32
+               "1bpm00gagrkl3xvxgg3wnkkr0ncp8z65d8gvy7nirvkckdc1sirh")))))
     (inputs
-     (cons* alsa-lib
-            flac
-            (muyu-go-inputs 'go-musicfox)))
+     (list alsa-lib
+           flac))
     (home-page "https://github.com/go-musicfox/go-musicfox")
     (synopsis "Command-line Netease Cloud Music written in Go")
     (description

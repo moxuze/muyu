@@ -18,10 +18,7 @@
 
   ;; frameworks
   #:use-module ((guix build-system cargo)
-                #:select (%cargo-build-system-modules
-                          cargo-build-system))
-  #:use-module ((guix build-system copy)
-                #:select (%copy-build-system-modules))
+                #:select (cargo-build-system))
   #:use-module ((guix build-system gnu)
                 #:select (gnu-build-system))
   #:use-module ((guix gexp)
@@ -49,9 +46,14 @@
                           prepend))
   #:use-module ((guix search-paths)
                 #:select (search-path-specification))
-  #:use-module ((muyu utils install)
-                #:select (%native-inputs-for-icons
-                          install-icons-phase))
+  #:use-module ((muyu utils icons)
+                #:select (icons-install-phase))
+  #:use-module ((muyu utils rust)
+                #:select (%rust-imported-modules/copy
+                          %rust-modules/copy
+                          muyu-cargo-inputs
+                          rust-install/copy
+                          rust-install-phase/copy))
   ;; packages
   #:use-module ((gnu packages assembly)
                 #:select (nasm))
@@ -93,59 +95,7 @@
   #:use-module ((gnu packages web)
                 #:select (jq))
   #:use-module ((muyu packages rust-sources)
-                #:select (rust-steel-for-any))
-  #:use-module ((muyu utils cargo)
-                #:select (muyu-cargo-inputs)))
-
-(define %cargo-imported-modules/install
-  (append %cargo-build-system-modules
-          %copy-build-system-modules))
-
-(define %cargo-modules/install
-  '((guix build cargo-build-system)
-    ((guix build copy-build-system) #:prefix copy:)
-    (guix build utils)))
-
-(define-syntax install
-  (syntax-rules ()
-    ((_ %args %install-plan)
-     (install %args () %install-plan))
-    ((_ %args %available-helpers %install-plan)
-     `(let ((target
-             (and (memq 'target (quote %available-helpers))
-                  (lambda (item)
-                    (let* ((arg
-                            (lambda (keyword)
-                              (let ((value (memq keyword %args)))
-                                (and value (cadr value)))))
-                           (target       (arg #:target))
-                           (cargo-target (arg #:cargo-target)))
-                      (if target
-                          (format #f "target/~a/~a" cargo-target item)
-                          (format #f "target/~a" item))))))
-            (release
-             (and (memq 'release (quote %available-helpers))
-                  (lambda (item)
-                    (let* ((arg
-                            (lambda (keyword)
-                              (let ((value (memq keyword %args)))
-                                (and value (cadr value)))))
-                           (target       (arg #:target))
-                           (cargo-target (arg #:cargo-target)))
-                      (if target
-                          (format #f "target/~a/release/~a" cargo-target item)
-                          (format #f "target/release/~a" item)))))))
-        (apply (assoc-ref copy:%standard-phases 'install)
-               #:install-plan %install-plan
-               %args)))))
-
-(define-syntax install-phase
-  (syntax-rules ()
-    ((_ %install-plan)
-     (install-phase () %install-plan))
-    ((_ %available-helpers %install-plan)
-     `(lambda args
-        ,(install args %available-helpers %install-plan)))))
+                #:select (rust-steel-for-any)))
 
 (define helix/steel
   (let ((commit   "54d5e18640de547a5a36a41a4ebe096ab3637047")
@@ -176,8 +126,8 @@
       (build-system cargo-build-system)
       (arguments
        (list
-        #:imported-modules %cargo-imported-modules/install
-        #:modules %cargo-modules/install
+        #:imported-modules %rust-imported-modules/copy
+        #:modules %rust-modules/copy
         #:install-source? #f
         #:phases
         #~(modify-phases %standard-phases
@@ -193,16 +143,16 @@
                 ;; Disable grammar build
                 (setenv "HELIX_DISABLE_AUTO_GRAMMAR_BUILD" "1")))
             (replace 'install
-              #$(install-phase (release)
+              #+(rust-install-phase/copy (release)
                   `((,(release "hx") "bin/hx")
                     ("runtime"       "share/runtime"))))
             (add-after 'install 'wrap-with-runtime
               (lambda _
-                (wrap-program (string-append #$output "/bin/hx")
+                (wrap-program (in-vicinity #$output "bin/hx")
                   `("HELIX_RUNTIME" prefix
-                    (,(string-append #$output "/share/runtime"))))))
+                    (,(in-vicinity #$output "share/runtime"))))))
             (add-after 'install 'install-extras
-              #$(install-phase
+              #+(rust-install-phase/copy
                   '(("contrib/completion/hx.bash"
                      "share/bash-completion/completions/hx")
                     ("contrib/completion/hx.elv"
@@ -232,12 +182,11 @@
                         "--height" "1024"
                         "logo.png")))
             (add-after 'convert-source-icon 'install-icons
-              #$(install-icons-phase
+              #+(icons-install-phase
                   "logo.png" "helix.png"
                   '(16 24 32 48 64 128 256 512 1024))))))
       (native-inputs
-       (cons* resvg ; for convert-source-icon phase
-              %native-inputs-for-icons))
+       (list resvg)) ; for convert-source-icon phase
       (inputs
        (cons bash-minimal ; for wrap-program
              (muyu-cargo-inputs 'helix/steel)))
@@ -269,8 +218,8 @@
          "--package=resvg"
          "--package=resvg-capi"
          "--package=usvg")
-      #:imported-modules %cargo-imported-modules/install
-      #:modules %cargo-modules/install
+      #:imported-modules %rust-imported-modules/copy
+      #:modules %rust-modules/copy
       #:install-source? #f
       #:phases
       #~(modify-phases %standard-phases
@@ -288,15 +237,15 @@
                       "--offline"
                       "--package=resvg-capi")))
           (replace 'install
-            #$(install-phase (release)
+            #+(rust-install-phase/copy (release)
                 `((,(release "resvg") "bin/resvg")
                   (,(release "usvg") "bin/usvg"))))
           (add-after 'install 'install-lib
-            #$(install-phase (release)
+            #+(rust-install-phase/copy (release)
                 `((,(release "libresvg.so") "lib/libresvg.so" #:output "lib")
                   ("crates/c-api/resvg.h" "include/resvg.h" #:output "lib"))))
           (add-after 'install 'install-doc
-            #$(install-phase (target)
+            #+(rust-install-phase/copy (target)
                 `((,(target "doc") "share/doc/resvg" #:output "doc")
                   ("README.md" "share/doc/resvg/README.md" #:output "doc")))))))
     (inputs (muyu-cargo-inputs 'resvg))
@@ -326,8 +275,8 @@ a C library, and as a CLI application to render static SVG files.")
       (build-system cargo-build-system)
       (arguments
        (list
-        #:imported-modules %cargo-imported-modules/install
-        #:modules %cargo-modules/install
+        #:imported-modules %rust-imported-modules/copy
+        #:modules %rust-modules/copy
         #:install-source? #f
         #:phases
         #~(modify-phases %standard-phases
@@ -337,10 +286,10 @@ a C library, and as a CLI application to render static SVG files.")
                 (setenv "VERGEN_GIT_DESCRIBE"
                         (format #f "GNU Guix (~a)" (substring #$commit 0 8)))))
             (replace 'install
-              #$(install-phase (release)
+              #+(rust-install-phase/copy (release)
                   `((,(release "rmpc") "bin/rmpc"))))
             (add-after 'install 'install-extras
-              #$(install-phase
+              #+(rust-install-phase/copy
                   '(("target/completions/rmpc.bash"
                      "share/bash-completion/completions/rmpc")
                     ("target/completions/rmpc.fish"
@@ -372,8 +321,8 @@ a C library, and as a CLI application to render static SVG files.")
          "--package=steel-forge"
          "--package=steel-interpreter"
          "--package=steel-language-server")
-      #:imported-modules %cargo-imported-modules/install
-      #:modules %cargo-modules/install
+      #:imported-modules %rust-imported-modules/copy
+      #:modules %rust-modules/copy
       #:install-source? #f
       #:phases
       #~(modify-phases %standard-phases
@@ -388,18 +337,18 @@ a C library, and as a CLI application to render static SVG files.")
               (setenv "LIBGIT2_NO_VENDOR" "1")
               (setenv "OPENSSL_NO_VENDOR" "1")
               ;; Shared steel home
-              (let ((home (string-append #$output "/lib/steel")))
+              (let ((home (in-vicinity #$output "lib/steel")))
                 (setenv "STEEL_HOME" home))))
           ;; Tests may use files in the $STEEL_HOME
           (add-after 'build 'install-home
             (lambda _
-              (let ((home  (string-append #$output "/lib/steel"))
+              (let ((home  (in-vicinity #$output "lib/steel"))
                     (steel (canonicalize-path "target/release/steel")))
                 (mkdir-p home)
                 (with-directory-excursion "cogs"
                   (invoke steel "install.scm")))))
           (replace 'install
-            #$(install-phase (release)
+            #+(rust-install-phase/copy (release)
                 `((,(release "cargo-steel-lib")
                    "bin/cargo-steel-lib")
                   (,(release "forge")
@@ -410,24 +359,24 @@ a C library, and as a CLI application to render static SVG files.")
                    "bin/steel-language-server"))))
           (add-after 'install 'patch-home
             (lambda _
-              (let ((home  (string-append #$output "/lib/steel"))
-                    (steel (string-append #$output "/bin/steel")))
-                (substitute* (string-append home "/bin/repl-connect")
+              (let ((home  (in-vicinity #$output "lib/steel"))
+                    (steel (in-vicinity #$output "bin/steel")))
+                (substitute* (in-vicinity home "bin/repl-connect")
                   (("^#!/usr/bin/env steel")
                    (string-append "#!" steel))))))
           (add-after 'patch-home 'symlink-home/bin/*->bin/*
             (lambda _
-              (let ((home (string-append #$output "/lib/steel")))
+              (let ((home (in-vicinity #$output "lib/steel")))
                 (for-each
                  (lambda (path)
                    (symlink path
                             (format #f "~a/bin/~a" #$output (basename path))))
-                 (find-files (string-append home "/bin"))))))
+                 (find-files (in-vicinity home "bin"))))))
           (add-after 'install 'install-extras
             (lambda args
-              #$(install args
+              #+(rust-install/copy args
                   '(("README.md" "share/doc/steel/README.md")))
-              (let ((steel (string-append #$output "/bin/steel")))
+              (let ((steel (in-vicinity #$output "bin/steel")))
                 (for-each
                  (lambda (item)
                    (let ((source (car item))
@@ -482,18 +431,18 @@ a C library, and as a CLI application to render static SVG files.")
       (build-system cargo-build-system)
       (arguments
        (list
-        #:imported-modules %cargo-imported-modules/install
-        #:modules %cargo-modules/install
+        #:imported-modules %rust-imported-modules/copy
+        #:modules %rust-modules/copy
         ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
         #:tests? #f
         #:install-source? #f
         #:phases
         #~(modify-phases %standard-phases
             (replace 'install
-              #$(install-phase (release)
+              #+(rust-install-phase/copy (release)
                   `((,(release "tv") "bin/tv"))))
             (add-after 'install 'install-extras
-              #$(install-phase (target)
+              #+(rust-install-phase/copy (target)
                   `((,(target "assets/tv.1")
                      "share/man/man1/tv.1")
                     ("README.md"
@@ -527,8 +476,8 @@ git repositories, environment variables, docker containers, and more.")
       (build-system cargo-build-system)
       (arguments
        (list
-        #:imported-modules %cargo-imported-modules/install
-        #:modules %cargo-modules/install
+        #:imported-modules %rust-imported-modules/copy
+        #:modules %rust-modules/copy
         #:install-source? #f
         #:phases
         #~(modify-phases %standard-phases
@@ -550,14 +499,14 @@ git repositories, environment variables, docker containers, and more.")
                         "1")
                 ;; Override jemalloc
                 (setenv "JEMALLOC_OVERRIDE"
-                        (string-append (assoc-ref inputs "jemalloc")
-                                       "/lib/libjemalloc.so"))))
+                        (in-vicinity (assoc-ref inputs "jemalloc")
+                                     "lib/libjemalloc.so"))))
             (replace 'install
-              #$(install-phase (release)
+              #+(rust-install-phase/copy (release)
                   `((,(release "yazi") "bin/yazi")
                     (,(release "ya")   "bin/ya"))))
             (add-after 'install 'install-extras
-              #$(install-phase
+              #+(rust-install-phase/copy
                   '(("yazi-boot/completions/yazi.bash"
                      "share/bash-completion/completions/yazi")
                     ("yazi-boot/completions/yazi.elv"
@@ -573,13 +522,12 @@ git repositories, environment variables, docker containers, and more.")
                     ("assets/yazi.desktop"
                      "share/applications/yazi.desktop"))))
             (add-after 'install 'install-icons
-              #$(install-icons-phase
+              #+(icons-install-phase
                   "assets/logo.png" "yazi.png"
                   '(16 24 32 48 64 128 256 512 1024))))))
       (native-inputs
-       (cons* nasm
-              pkg-config
-              %native-inputs-for-icons))
+       (list nasm
+             pkg-config))
       (inputs
        (cons* jemalloc
               oniguruma
@@ -619,15 +567,15 @@ user-friendly, and customizable file management experience.")
             (copy-recursively (assoc-ref inputs "yazi") #$output)
             ((@ (srfi srfi-2) and-let*)
                 ((package (assoc-ref inputs "imagemagick"))
-                 (source  (string-append package "/bin/convert"))
-                 (target  (string-append #$output "/libexec/yazi/magick")))
+                 (source  (in-vicinity package "bin/convert"))
+                 (target  (in-vicinity #$output "libexec/yazi/magick")))
               (mkdir-p (dirname target))
               (symlink source target))
-            (wrap-program (string-append #$output "/bin/yazi")
-              #:sh (string-append (assoc-ref inputs "bash-minimal") "/bin/bash")
+            (wrap-program (in-vicinity #$output "bin/yazi")
+              #:sh (in-vicinity (assoc-ref inputs "bash-minimal") "bin/bash")
               `("PATH" ":" prefix
                 ,`(,@(if (assoc-ref inputs "imagemagick")
-                         (list (string-append #$output "/libexec/yazi"))
+                         (list (in-vicinity #$output "libexec/yazi"))
                          '())
                    ,@((@ (srfi srfi-1) concatenate)
                       ((@ (srfi srfi-1) filter-map)
@@ -706,13 +654,13 @@ user-friendly, and customizable file management experience.")
       (build-system cargo-build-system)
       (arguments
        (list
-        #:imported-modules %cargo-imported-modules/install
-        #:modules %cargo-modules/install
+        #:imported-modules %rust-imported-modules/copy
+        #:modules %rust-modules/copy
         #:install-source? #f
         #:phases
         #~(modify-phases %standard-phases
             (add-after 'install 'install-extras
-              #$(install-phase
+              #+(rust-install-phase/copy
                   '(("README.md" "share/doc/ycwd/README.md")))))))
       (inputs (muyu-cargo-inputs 'ycwd))
       (home-page "https://github.com/blinry/ycwd")

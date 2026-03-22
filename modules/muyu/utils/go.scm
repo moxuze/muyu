@@ -1,28 +1,103 @@
 ;;; SPDX-FileCopyrightText: 2026 moxuze <moxuze@hotmail.com>
+;;; SPDX-FileCopyrightText: 2025 Hilton Chain <hako@ultrarare.space>
 ;;;
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (define-module (muyu utils go)
-  #:export (go-inputs
-            muyu-go-inputs)
+  #:export (%go-imported-modules/copy+gnu
+            %go-modules/copy+gnu
+            go-install/copy
+            go-install-license-files-phase/gnu
+            go-install-phase/copy
+            go-mod-vendor
+            go-unpack-phase/gnu)
 
-  ;; commmon
-  #:use-module ((srfi srfi-26)
-                #:select (cut))
   ;; frameworks
-  #:use-module ((guix diagnostics)
-                #:select (warning))
-  #:use-module ((guix i18n)
-                #:select (G_)))
+  #:use-module ((guix build-system copy)
+                #:select (%copy-build-system-modules))
+  #:use-module ((guix build-system gnu)
+                #:select (%default-gnu-imported-modules))
+  #:use-module ((guix build-system go)
+                #:select (%go-build-system-modules))
+  #:use-module ((guix gexp)
+                #:select (gexp
+                          gexp->derivation
+                          with-imported-modules))
+  #:use-module ((guix utils)
+                #:select (%current-system))
+  ;; packages
+  #:use-module ((gnu packages golang)
+                #:select (go)))
 
-(define* (go-inputs name #:key (module '(muyu packages go-libs)))
-  "Lookup Go inputs for NAME defined in MODULE, return an empty list if
-unavailable."
-  (let ((lookup (module-ref (resolve-interface module) 'lookup-go-inputs)))
-    (or (lookup name)
-        (begin
-          (warning (G_ "no Go inputs available for '~a'~%") name)
-          '()))))
+(define %go-imported-modules/copy+gnu
+  (append %copy-build-system-modules
+          %default-gnu-imported-modules
+          %go-build-system-modules))
 
-(define muyu-go-inputs
-  (cut go-inputs <>))
+(define %go-modules/copy+gnu
+  '(((guix build copy-build-system) #:prefix copy:)
+    ((guix build gnu-build-system) #:prefix gnu:)
+    (guix build go-build-system)
+    (guix build union)
+    (guix build utils)))
+
+(define-syntax go-unpack-phase/gnu
+  (syntax-rules ()
+    ((_ %vendored)
+     #~(lambda args
+         (unsetenv "GO111MODULE")
+         (apply (assoc-ref gnu:%standard-phases 'unpack) args)
+         (copy-recursively #+%vendored "vendor")))))
+
+(define-syntax go-install/copy
+  (syntax-rules ()
+    ((_ %args %install-plan)
+     (go-install/copy %args () %install-plan))
+    ((_ %args %available-helpers %install-plan)
+     #~(apply (assoc-ref copy:%standard-phases 'install)
+              #:install-plan %install-plan
+              %args))))
+
+(define-syntax go-install-phase/copy
+  (syntax-rules ()
+    ((_ %install-plan)
+     (go-install-phase/copy () %install-plan))
+    ((_ %available-helpers %install-plan)
+     #~(lambda args
+         #+(go-install/copy args %available-helpers %install-plan)))))
+
+(define-syntax go-install-license-files-phase/gnu
+  (syntax-rules ()
+    ((_)
+     #~(assoc-ref gnu:%standard-phases 'install-license-files))))
+
+(define* (go-mod-vendor #:key (go go))
+  (lambda* (src hash-algo hash name #:key (system (%current-system)))
+    (let ((nss-certs (module-ref (resolve-interface '(gnu packages nss))
+                                 'nss-certs)))
+      (gexp->derivation
+       name
+       (with-imported-modules %default-gnu-imported-modules
+         #~(begin
+             (use-modules (guix build gnu-build-system)
+                          (guix build utils))
+             ;; Support Unicode in file name.
+             (setlocale LC_ALL "C.UTF-8")
+             ;; For HTTPS support.
+             (setenv "SSL_CERT_DIR" (in-vicinity #+nss-certs "etc/ssl/certs"))
+             ((assoc-ref %standard-phases 'unpack) #:source #+src)
+             (invoke (in-vicinity #+go "bin/go") "mod" "vendor")
+             (copy-recursively "vendor" #$output)))
+       #:system system
+       #:hash-algo hash-algo
+       #:hash hash
+       ;; Is a directory.
+       #:recursive? #t
+       #:env-vars '(("GOCACHE" . "/tmp/go-cache")
+                    ("GOPATH" . "/tmp/go"))
+       ;; Honor the user's proxy and locale settings.
+       #:leaked-env-vars '("GOPROXY"
+                           "http_proxy" "https_proxy"
+                           "LC_ALL" "LC_MESSAGES" "LANG"
+                           "COLUMNS")
+       #:local-build? #t))))

@@ -22,7 +22,7 @@
                           origin
                           package))
   ;; packages
-  #:use-module ((muyu utils cargo)
+  #:use-module ((muyu utils rust)
                 #:select (muyu-cargo-inputs)))
 
 (define rust-nucleo-for-television
