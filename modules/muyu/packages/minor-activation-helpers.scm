@@ -27,8 +27,8 @@
    "guix-home-minor-activate"
    (with-imported-modules (source-module-closure '(guix profiles))
      #~(let ((args   (command-line))
-             (script (string-append (@ (guix profiles) %profile-directory)
-                                    "/guix-home/minor-activate")))
+             (script (in-vicinity (@ (guix profiles) %profile-directory)
+                                  "guix-home/minor-activate")))
          (cond
           (((negate file-exists?) script)
            (format #t
@@ -54,11 +54,11 @@
            #:builder
            #~(begin
                (use-modules (guix build utils))
-               (let ((bin (string-append #$output "/bin")))
+               (let ((bin (in-vicinity #$output "bin")))
                  (mkdir-p bin)
                  (copy-file #$(computed-guix-home-minor-activate-script
                                guile-3.0)
-                            (string-append bin "/guix-home-minor-activate"))))))
+                            (in-vicinity bin "guix-home-minor-activate"))))))
     (home-page #f)
     (synopsis "Activate your configured home minor environments by ID")
     (description "A helper used by @code{home-minor-activation-service-type}
