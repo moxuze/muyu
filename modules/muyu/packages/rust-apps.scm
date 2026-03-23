@@ -11,6 +11,7 @@
             television
             %yazi-available-optional-input-names
             %yazi-optional-inputs
+            wayfreeze
             wrap-yazi
             yazi
             yazi/wrapped
@@ -95,6 +96,8 @@
                 #:select (ffmpeg))
   #:use-module ((gnu packages web)
                 #:select (jq))
+  #:use-module ((gnu packages xdisorg)
+                #:select (libxkbcommon))
   #:use-module ((muyu packages rust-sources)
                 #:select (rust-steel-for-any)))
 
@@ -450,6 +453,46 @@ a C library, and as a CLI application to render static SVG files.")
 you search in real-time through any kind of data source such as files, text,
 git repositories, environment variables, docker containers, and more.")
     (license license:expat)))
+
+(define wayfreeze
+  (package
+    (name "wayfreeze")
+    (version "0.2.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/Jappie3/wayfreeze")
+          (commit version)))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0q4kv6pm3iqrgrc4i1lsjq8namvgnpbad46h5picalclc36znglg"))))
+    (build-system cargo-build-system)
+    (arguments
+     (list
+      #:imported-modules %rust-imported-modules/copy
+      #:modules %rust-modules/copy
+      #:install-source? #f
+      #:phases
+      #~(modify-phases %standard-phases
+          (replace 'install
+            #+(rust-install-phase/copy (release)
+                `((,(release "wayfreeze") "bin/wayfreeze"))))
+          (add-after 'install 'install-extras
+            #+(rust-install-phase/copy
+                `(("README.md"
+                   "share/doc/wayfreeze/README.md")))))))
+    (inputs
+     (cons* libxkbcommon
+            (muyu-cargo-inputs 'wayfreeze)))
+    (home-page "https://github.com/Jappie3/wayfreeze")
+    (synopsis "Tool to freeze the screen of a Wayland compositor")
+    (description
+     "Wayfreeze is a small CLI tool to freeze the screen of a wlroots
+compositor, this can be useful to, for example, take a screenshot.  Supports
+multiple monitors & fractional scaling.")
+    (license license:agpl3)))
 
 ;; https://codeberg.org/guix/guix/pulls/2220/commits/06ffb1c95c57a61a5c9ea62058274b599ca4db4e
 (define yazi
