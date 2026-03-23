@@ -410,53 +410,46 @@ a C library, and as a CLI application to render static SVG files.")
     (license (package-license rust-steel-for-any))))
 
 (define television
-  (let ((commit   "3681431cd4677f5c93a9c4ad9c0a0164788bc488")
-        (revision "0"))
-    (package
-      (name "television")
-      (version (git-version "0.15.3" revision commit))
-      (source
-       (origin
-         (method git-fetch)
-         (uri
-          (git-reference
-            (url "https://github.com/alexpasmantier/television")
-            (commit commit)))
-         (file-name (git-file-name name version))
-         (sha256
-          (base32 "1b2dk2zvlffly1ws9j1n9n43ds70r1xsvxcp5dqkiis57ndwjgyr"))
-         (modules '((guix build utils)))
-         (snippet
-          '(substitute* "Cargo.toml"
-             ;; https://github.com/alexpasmantier/television/blob/074dc172a599d178d8a6a8fd2e97ce93eff1137b/Cargo.toml#L41
-             (("nucleo = \\{[^}]+\\}") "nucleo = \"*\"")))))
-      (build-system cargo-build-system)
-      (arguments
-       (list
-        #:imported-modules %rust-imported-modules/copy
-        #:modules %rust-modules/copy
-        ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
-        #:tests? #f
-        #:install-source? #f
-        #:phases
-        #~(modify-phases %standard-phases
-            (replace 'install
-              #+(rust-install-phase/copy (release)
-                  `((,(release "tv") "bin/tv"))))
-            (add-after 'install 'install-extras
-              #+(rust-install-phase/copy (target)
-                  `((,(target "assets/tv.1")
-                     "share/man/man1/tv.1")
-                    ("README.md"
-                     "share/doc/television/README.md")))))))
-      (inputs (muyu-cargo-inputs 'television))
-      (home-page "https://alexpasmantier.github.io/television")
-      (synopsis "A very fast, portable and hackable fuzzy finder")
-      (description
-       "Television is a fast, portable fuzzy finder for the terminal.  It lets
+  (package
+    (name "television")
+    (version "0.15.4")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/alexpasmantier/television")
+          (commit version)))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1hz4kbrvsc860kbggsj8db6cdh8m0i4dfpqbajmix50p93lp3mnj"))))
+    (build-system cargo-build-system)
+    (arguments
+     (list
+      #:imported-modules %rust-imported-modules/copy
+      #:modules %rust-modules/copy
+      ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
+      #:tests? #f
+      #:install-source? #f
+      #:phases
+      #~(modify-phases %standard-phases
+          (replace 'install
+            #+(rust-install-phase/copy (release)
+                `((,(release "tv") "bin/tv"))))
+          (add-after 'install 'install-extras
+            #+(rust-install-phase/copy (target)
+                `((,(target "assets/tv.1")
+                   "share/man/man1/tv.1")
+                  ("README.md"
+                   "share/doc/television/README.md")))))))
+    (inputs (muyu-cargo-inputs 'television))
+    (home-page "https://alexpasmantier.github.io/television")
+    (synopsis "A very fast, portable and hackable fuzzy finder")
+    (description
+     "Television is a fast, portable fuzzy finder for the terminal.  It lets
 you search in real-time through any kind of data source such as files, text,
 git repositories, environment variables, docker containers, and more.")
-      (license license:expat))))
+    (license license:expat)))
 
 ;; https://codeberg.org/guix/guix/pulls/2220/commits/06ffb1c95c57a61a5c9ea62058274b599ca4db4e
 (define yazi

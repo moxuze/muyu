@@ -392,10 +392,6 @@
   (crate-source "bitflags" "2.11.0"
                 "1bwjibwry5nfwsfm9kjg2dqx5n5nja9xymwbfl6svnn8jsz6ff44"))
 
-(define rust-bitflags-2.6.0
-  (crate-source "bitflags" "2.6.0"
-                "1pkidwzn3hnxlsl8zizh0bncgbjnw7c41cx7bby26ncbzmiznj5h"))
-
 (define rust-bitflags-2.8.0
   (crate-source "bitflags" "2.8.0"
                 "0dixc6168i98652jxf0z9nbyn0zcis3g6hi6qdr7z5dbhcygas4g"))
@@ -454,10 +450,6 @@
 (define rust-bon-macros-3.8.2
   (crate-source "bon-macros" "3.8.2"
                 "0rgkv1if1448cnda467l8jp7jhva3ln3vvpyq2rhxv9qkhi2gv49"))
-
-(define rust-brunch-0.5.3
-  (crate-source "brunch" "0.5.3"
-                "1ranrp9qqmq8z2qkwdwxc67sl1w6mjk3kr7711xmrlw5v48dfcir"))
 
 (define rust-bstr-1.12.1
   (crate-source "bstr" "1.12.1"
@@ -942,10 +934,6 @@
   (crate-source "crossbeam-channel" "0.5.15"
                 "1cicd9ins0fkpfgvz9vhz3m9rpkh6n8d3437c3wnfsdkd3wgif42"))
 
-(define rust-crossbeam-deque-0.8.5
-  (crate-source "crossbeam-deque" "0.8.5"
-                "03bp38ljx4wj6vvy4fbhx41q8f585zyqix6pncz1mkz93z08qgv1"))
-
 (define rust-crossbeam-deque-0.8.6
   (crate-source "crossbeam-deque" "0.8.6"
                 "0l9f1saqp1gn5qy0rxvkmz4m6n7fc0b3dbm6q1r5pmgpnyvi3lcx"))
@@ -957,10 +945,6 @@
 (define rust-crossbeam-queue-0.3.12
   (crate-source "crossbeam-queue" "0.3.12"
                 "059igaxckccj6ndmg45d5yf7cm4ps46c18m21afq3pwiiz1bnn0g"))
-
-(define rust-crossbeam-utils-0.8.20
-  (crate-source "crossbeam-utils" "0.8.20"
-                "100fksq5mm1n7zj242cclkw6yf7a4a8ix3lvpfkhxvdhbda9kv12"))
 
 (define rust-crossbeam-utils-0.8.21
   (crate-source "crossbeam-utils" "0.8.21"
@@ -1041,10 +1025,6 @@
 (define rust-curve25519-dalek-derive-0.1.1
   (crate-source "curve25519-dalek-derive" "0.1.1"
                 "1cry71xxrr0mcy5my3fb502cwfxy6822k4pm19cwrilrg7hq4s7l"))
-
-(define rust-dactyl-0.7.4
-  (crate-source "dactyl" "0.7.4"
-                "0jdhmcxjr70q690xb19asnpv1vffv5m462glrzk6ncxijjmx3jky"))
 
 (define rust-darling-0.20.11
   (crate-source "darling" "0.20.11"
@@ -1229,10 +1209,6 @@
   (crate-source "ed25519-dalek" "2.2.0"
                 "1agcwij1z687hg26ngzwhnmpz29b2w56m8z1ap3pvrnfh709drvh"
                 #:snippet '(for-each delete-file-recursively '("docs" "tests"))))
-
-(define rust-either-1.13.0
-  (crate-source "either" "1.13.0"
-                "1w2c1mybrd7vljyxk77y9f4w9dyjrmp3yp82mk7bcm8848fazcb0"))
 
 (define rust-either-1.15.0
   (crate-source "either" "1.15.0"
@@ -1608,10 +1584,6 @@
 (define rust-futures-util-0.3.32
   (crate-source "futures-util" "0.3.32"
                 "1mn60lw5kh32hz9isinjlpw34zx708fk5q1x0m40n6g6jq9a971q"))
-
-(define rust-fuzzy-matcher-0.3.7
-  (crate-source "fuzzy-matcher" "0.3.7"
-                "153csv8rsk2vxagb68kpmiknvdd3bzqj03x805khckck28rllqal"))
 
 (define rust-generational-arena-0.2.9
   (crate-source "generational-arena" "0.2.9"
@@ -2372,10 +2344,6 @@
   (crate-source "lebe" "0.5.3"
                 "1f459clndzzm35nyd15vj5dlasyagfasp7hcgl6lh2b658rs6ybs"))
 
-(define rust-libc-0.2.167
-  (crate-source "libc" "0.2.167"
-                "1z06pa4y2x2arwm7si12xsaf1cj46l9pazzrvwbsh5a320p5imh9"))
-
 (define rust-libc-0.2.169
   (crate-source "libc" "0.2.169"
                 "02m253hs8gw0m1n8iyrsc4n15yzbqwhddi7w1l0ds7i92kdsiaxm"))
@@ -2615,11 +2583,6 @@
   (crate-source "md5" "0.7.0"
                 "0wcps37hrhz59fkhf8di1ppdnqld6l1w5sdy7jp7p51z0i4c8329"))
 
-(define rust-memchr-2.7.4
-  (crate-source "memchr" "2.7.4"
-                "18z32bhxrax0fnjikv475z7ii718hq457qwmaryixfxsl2qrmjkq"
-                #:snippet '(delete-file-recursively "src/tests")))
-
 (define rust-memchr-2.7.6
   (crate-source "memchr" "2.7.6"
                 "0wy29kf6pb4fbhfksjbs05jy2f32r2f3r1ga6qkmpz31k79h0azm"))
@@ -2770,15 +2733,9 @@
   (crate-source "nucleo" "0.5.0"
                 "1m1rq0cp02hk31z7jsn2inqcpy9a1j8gfvxcqm32c74jji6ayqjj"))
 
-(define rust-nucleo-0.5.0.4a5b53c
-  package:rust-nucleo-for-television)
-
 (define rust-nucleo-matcher-0.3.1
   (crate-source "nucleo-matcher" "0.3.1"
                 "11dc5kfin1n561qdcg0x9aflvw876a8vldmqjhs5l6ixfcwgacxz"))
-
-(define rust-nucleo-matcher-0.3.1.4a5b53c
-  package:rust-nucleo-for-television)
 
 (define rust-num-bigint-0.4.6
   (crate-source "num-bigint" "0.4.6"
@@ -3571,10 +3528,6 @@
   (crate-source "redox_syscall" "0.5.18"
                 "0b9n38zsxylql36vybw18if68yc9jczxmbyzdwyhb9sifmag4azd"))
 
-(define rust-redox-syscall-0.5.7
-  (crate-source "redox_syscall" "0.5.7"
-                "07vpgfr6a04k0x19zqr1xdlqm6fncik3zydbdi3f5g3l5k7zwvcv"))
-
 (define rust-redox-syscall-0.7.3
   (crate-source "redox_syscall" "0.7.3"
                 "05mys0g4faa5l7dqvl4y8395b42yshs2qlvysdvijlwhx1s0mrvc"))
@@ -4134,10 +4087,6 @@
   (crate-source "sluice" "0.5.5"
                 "1d9ywr5039ibgaby8sc72f8fs5lpp8j5y6p3npya4jplxz000x3d"))
 
-(define rust-smallvec-1.13.2
-  (crate-source "smallvec" "1.13.2"
-                "0rsw5samawl3wsw6glrsb127rx6sh89a8wyikicw6dkdcjd1lpiw"))
-
 (define rust-smallvec-1.15.1
   (crate-source "smallvec" "1.15.1"
                 "00xxdxxpgyq5vjnpljvkmy99xij5rxgh913ii1v16kzynnivgcb7"))
@@ -4352,6 +4301,14 @@
   (crate-source "target-lexicon" "0.13.4"
                 "1fnh3md1p3bsxviyydvg9qk5q9i9x5a5s5f7ygi6f84ahpmhgpdi"))
 
+(define rust-television-nucleo-0.5.0
+  (crate-source "television-nucleo" "0.5.0"
+                "09bvkmrhm5filh4dvk8ljw5ccl31gxgk06zhwihzmwvcvlinm0i3"))
+
+(define rust-television-nucleo-matcher-0.3.1
+  (crate-source "television-nucleo-matcher" "0.3.1"
+                "06sanib3ywwid8jrsvc7y8x8nljv50xa5qpbq2yq9ak6i15bbx75"))
+
 (define rust-tempfile-3.23.0
   (crate-source "tempfile" "3.23.0"
                 "05igl2gml6z6i2va1bv49f9f1wb3f752c2i63lvlb9s2vxxwfc9d"))
@@ -4440,10 +4397,6 @@
 (define rust-thiserror-impl-2.0.18
   (crate-source "thiserror-impl" "2.0.18"
                 "1mf1vrbbimj1g6dvhdgzjmn6q09yflz2b92zs1j9n3k7cxzyxi7b"))
-
-(define rust-thread-local-1.1.8
-  (crate-source "thread_local" "1.1.8"
-                "173i5lyjh011gsimk21np9jn8al18rxsrkjli20a7b8ks2xgk7lb"))
 
 (define rust-thread-local-1.1.9
   (crate-source "thread_local" "1.1.9"
@@ -6818,44 +6771,6 @@
                                  rust-zvariant-5.10.0
                                  rust-zvariant-derive-5.10.0
                                  rust-zvariant-utils-3.3.0))
-                     (rust-nucleo-for-television =>
-                                                 (list rust-bitflags-2.6.0
-                                                  rust-brunch-0.5.3
-                                                  rust-cfg-if-1.0.0
-                                                  rust-crossbeam-deque-0.8.5
-                                                  rust-crossbeam-epoch-0.9.18
-                                                  rust-crossbeam-utils-0.8.20
-                                                  rust-dactyl-0.7.4
-                                                  rust-either-1.13.0
-                                                  rust-fuzzy-matcher-0.3.7
-                                                  rust-libc-0.2.167
-                                                  rust-lock-api-0.4.14
-                                                  rust-memchr-2.7.4
-                                                  rust-once-cell-1.20.2
-                                                  rust-parking-lot-0.12.5
-                                                  rust-parking-lot-core-0.9.12
-                                                  rust-rayon-1.11.0
-                                                  rust-rayon-core-1.13.0
-                                                  rust-redox-syscall-0.5.7
-                                                  rust-same-file-1.0.6
-                                                  rust-scopeguard-1.2.0
-                                                  rust-smallvec-1.13.2
-                                                  rust-thread-local-1.1.8
-                                                  rust-unicode-segmentation-1.12.0
-                                                  rust-unicode-width-0.1.14
-                                                  rust-walkdir-2.5.0
-                                                  rust-winapi-util-0.1.9
-                                                  rust-windows-link-0.2.1
-                                                  rust-windows-sys-0.59.0
-                                                  rust-windows-targets-0.52.6
-                                                  rust-windows-aarch64-gnullvm-0.52.6
-                                                  rust-windows-aarch64-msvc-0.52.6
-                                                  rust-windows-i686-gnu-0.52.6
-                                                  rust-windows-i686-gnullvm-0.52.6
-                                                  rust-windows-i686-msvc-0.52.6
-                                                  rust-windows-x86-64-gnu-0.52.6
-                                                  rust-windows-x86-64-gnullvm-0.52.6
-                                                  rust-windows-x86-64-msvc-0.52.6))
                      (rust-steel-for-any =>
                                          (list rust-abi-stable-0.11.3
                                           rust-abi-stable-derive-0.11.3
@@ -7545,7 +7460,7 @@
                                   rust-lru-0.16.2
                                   rust-mac-address-1.1.8
                                   rust-matchers-0.2.0
-                                  rust-memchr-2.7.6
+                                  rust-memchr-2.8.0
                                   rust-memmem-0.1.1
                                   rust-memoffset-0.9.1
                                   rust-minimal-lexical-0.2.1
@@ -7557,8 +7472,6 @@
                                   rust-nom-7.1.3
                                   rust-nom-8.0.0
                                   rust-nu-ansi-term-0.50.3
-                                  rust-nucleo-0.5.0.4a5b53c
-                                  rust-nucleo-matcher-0.3.1.4a5b53c
                                   rust-num-conv-0.2.0
                                   rust-num-derive-0.4.2
                                   rust-num-traits-0.2.19
@@ -7674,6 +7587,8 @@
                                   rust-subtle-2.6.1
                                   rust-syn-1.0.109
                                   rust-syn-2.0.111
+                                  rust-television-nucleo-0.5.0
+                                  rust-television-nucleo-matcher-0.3.1
                                   rust-tempfile-3.23.0
                                   rust-terminfo-0.9.0
                                   rust-termion-4.0.6
