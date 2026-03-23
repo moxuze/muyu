@@ -47,7 +47,8 @@
   #:use-module ((guix search-paths)
                 #:select (search-path-specification))
   #:use-module ((muyu utils icons)
-                #:select (icons-install-phase))
+                #:select (%icons-native-inputs
+                          icons-install-phase))
   #:use-module ((muyu utils rust)
                 #:select (%rust-imported-modules/copy
                           %rust-modules/copy
@@ -186,7 +187,8 @@
                   "logo.png" "helix.png"
                   '(16 24 32 48 64 128 256 512 1024))))))
       (native-inputs
-       (list resvg)) ; for convert-source-icon phase
+       (cons* resvg ; for convert-source-icon phase
+              %icons-native-inputs)) ; for install-icons phase
       (inputs
        (cons bash-minimal ; for wrap-program
              (muyu-cargo-inputs 'helix/steel)))
@@ -526,8 +528,9 @@ git repositories, environment variables, docker containers, and more.")
                   "assets/logo.png" "yazi.png"
                   '(16 24 32 48 64 128 256 512 1024))))))
       (native-inputs
-       (list nasm
-             pkg-config))
+       (cons* nasm
+              pkg-config
+              %icons-native-inputs)) ; for install-icons phase
       (inputs
        (cons* jemalloc
               oniguruma

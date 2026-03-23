@@ -3,7 +3,8 @@
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (define-module (muyu utils icons)
-  #:export (icons-install-phase)
+  #:export (%icons-native-inputs
+            icons-install-phase)
 
   ;; frameworks
   #:use-module ((guix gexp)
@@ -11,6 +12,9 @@
   ;; packages
   #:use-module ((gnu packages imagemagick)
                 #:select (imagemagick)))
+
+(define %icons-native-inputs
+  (list imagemagick))
 
 (define-syntax icons-install-phase
   (syntax-rules ()
@@ -29,7 +33,7 @@
                               "~a/share/icons/hicolor/~a/apps/~a"
                               (assoc-ref outputs output) square target)))
                 (mkdir-p (dirname target))
-                (invoke (in-vicinity #+imagemagick "bin/convert")
+                (invoke "convert"
                         source
                         "-resize" square
                         "-gravity" "center"

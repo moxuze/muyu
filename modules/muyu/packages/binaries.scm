@@ -101,9 +101,9 @@
     (native-inputs
      (list patchelf-0.16))
     (inputs
-     (list `(,gcc "lib")
+     (list glibc
            perl
-           glibc))
+           (list gcc "lib")))
     (home-page "https://www.rarlab.com")
     (synopsis "Utility for RAR archives")
     (description "A command-line port of the RAR compression utility.")

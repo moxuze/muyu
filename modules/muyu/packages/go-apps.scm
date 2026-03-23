@@ -32,7 +32,8 @@
                           go-mod-vendor
                           go-unpack-phase/gnu))
   #:use-module ((muyu utils icons)
-                #:select (icons-install-phase))
+                #:select (%icons-native-inputs
+                          icons-install-phase))
   ;; packages
   #:use-module ((gnu packages linux)
                 #:select (alsa-lib))
@@ -141,8 +142,9 @@
               (base32
                "1bpm00gagrkl3xvxgg3wnkkr0ncp8z65d8gvy7nirvkckdc1sirh")))))
     (inputs
-     (list alsa-lib
-           flac))
+     (cons* alsa-lib
+            flac
+            %icons-native-inputs)) ; for install-icons phase
     (home-page "https://github.com/go-musicfox/go-musicfox")
     (synopsis "Command-line Netease Cloud Music written in Go")
     (description
