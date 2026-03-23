@@ -2,7 +2,7 @@
 ;;;
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
-(define-module (muyu utils template)
+(define-module (muyu utils templates)
   #:export (template-tools)
 
   ;; frameworks
