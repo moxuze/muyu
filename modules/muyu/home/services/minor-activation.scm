@@ -17,11 +17,11 @@
             home-minor-environment-id
             home-minor-environment-value)
 
-  ;; common
+  ;; Common
   #:use-module ((srfi srfi-1)
                 #:select (concatenate
                           fold))
-  ;; frameworks
+  ;; Frameworks
   #:use-module ((guix diagnostics)
                 #:select (leave))
   #:use-module ((guix gexp)
@@ -54,7 +54,7 @@
   #:use-module ((gnu services configuration)
                 #:select (define-configuration/no-serialization
                           list-of))
-  ;; services
+  ;; Services
   #:use-module ((gnu home)
                 #:select (home-environment
                           home-environment-derivation
@@ -66,7 +66,7 @@
                           home-environment-variables-service-type
                           home-profile-service-type
                           home-service-type))
-  ;; packages
+  ;; Packages
   #:use-module ((gnu packages guile)
                 #:select (guile-3.0))
   #:use-module ((muyu packages minor-activation-helpers)

@@ -5,13 +5,13 @@
 (define-module (muyu packages rust-crates)
   #:export (lookup-cargo-inputs)
 
-  ;; frameworks
+  ;; Frameworks
   #:use-module ((guix build-system cargo)
                 #:select (crate-source
                           define-cargo-inputs))
   #:use-module ((guix gexp)
                 #:select (gexp))
-  ;; packages
+  ;; Packages
   #:use-module ((muyu packages rust-sources)
                 #:prefix package:))
 

@@ -6,10 +6,10 @@
   #:export (%icons-native-inputs
             icons-install-phase)
 
-  ;; frameworks
+  ;; Frameworks
   #:use-module ((guix gexp)
                 #:select (gexp))
-  ;; packages
+  ;; Packages
   #:use-module ((gnu packages imagemagick)
                 #:select (imagemagick)))
 

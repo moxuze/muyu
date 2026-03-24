@@ -5,7 +5,7 @@
 (define-module (muyu packages minor-activation-helpers)
   #:export (guix-home-minor-activate)
 
-  ;; frameworks
+  ;; Frameworks
   #:use-module ((guix build-system trivial)
                 #:select (trivial-build-system))
   #:use-module ((guix gexp)
@@ -18,7 +18,7 @@
                 #:select (source-module-closure))
   #:use-module ((guix packages)
                 #:select (package))
-  ;; packages
+  ;; Packages
   #:use-module ((gnu packages guile)
                 #:select (guile-3.0)))
 

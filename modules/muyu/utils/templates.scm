@@ -5,7 +5,7 @@
 (define-module (muyu utils templates)
   #:export (template-tools)
 
-  ;; frameworks
+  ;; Frameworks
   #:use-module ((guix gexp)
                  #:select (computed-file
                            gexp

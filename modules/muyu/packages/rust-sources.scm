@@ -5,7 +5,7 @@
 (define-module (muyu packages rust-sources)
   #:export (rust-steel-for-any)
 
-  ;; frameworks
+  ;; Frameworks
   #:use-module ((guix build-system cargo)
                 #:select (cargo-build-system))
   #:use-module ((guix git-download)
@@ -20,7 +20,7 @@
                           hidden-package
                           origin
                           package))
-  ;; packages
+  ;; Packages
   #:use-module ((muyu utils rust)
                 #:select (muyu-cargo-inputs)))
 

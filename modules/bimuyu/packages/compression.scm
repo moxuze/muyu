@@ -2,10 +2,10 @@
 ;;;
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
-(define-module (muyu packages binaries)
-  #:export (rar/bin)
+(define-module (bimuyu packages compression)
+  #:export (rar)
 
-  ;; frameworks
+  ;; Frameworks
   #:use-module ((guix build-system copy)
                 #:select (copy-build-system))
   #:use-module ((guix download)
@@ -17,7 +17,7 @@
                           origin
                           package
                           this-package-input))
-  ;; packages
+  ;; Packages
   #:use-module ((gnu packages base)
                 #:select (glibc))
   #:use-module ((gnu packages bootstrap)
@@ -32,9 +32,9 @@
 (define license
   (@@ (guix licenses) license))
 
-(define rar/bin
+(define rar
   (package
-    (name "rar-bin")
+    (name "rar")
     (version "7.20")
     (source
      (origin

@@ -9,10 +9,10 @@
             rust-install/copy
             rust-install-phase/copy)
 
-  ;; commmon
+  ;; Commmon
   #:use-module ((srfi srfi-26)
                 #:select (cut))
-  ;; frameworks
+  ;; Frameworks
   #:use-module ((guix build-system cargo)
                 #:select (%cargo-build-system-modules
                           cargo-inputs))

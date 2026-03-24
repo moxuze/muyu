@@ -2,11 +2,13 @@
 ;;;
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
-(define-module (muyu packages go-apps)
-  #:export (baidupcs-go
-            go-musicfox)
+(define-module (muyu packages music)
+  #:export (go-musicfox
+            rmpc)
 
-  ;; frameworks
+  ;; Frameworks
+  #:use-module ((guix build-system cargo)
+                #:select (cargo-build-system))
   #:use-module ((guix build-system go)
                 #:select (go-build-system))
   #:use-module ((guix gexp)
@@ -14,7 +16,8 @@
   #:use-module ((guix git-download)
                 #:select (git-fetch
                           git-file-name
-                          git-reference))
+                          git-reference
+                          git-version))
   #:use-module ((guix licenses)
                 #:prefix license:)
   #:use-module ((guix packages)
@@ -34,62 +37,18 @@
   #:use-module ((muyu utils icons)
                 #:select (%icons-native-inputs
                           icons-install-phase))
-  ;; packages
+  #:use-module ((muyu utils rust)
+                #:select (%rust-imported-modules/copy
+                          %rust-modules/copy
+                          muyu-cargo-inputs
+                          rust-install-phase/copy))
+  ;; Packages
   #:use-module ((gnu packages linux)
                 #:select (alsa-lib))
   #:use-module ((gnu packages pkg-config)
                 #:select (pkg-config))
   #:use-module ((gnu packages xiph)
                 #:select (flac)))
-
-(define baidupcs-go
-  (package
-    (name "baidupcs-go")
-    (version "4.0.0")
-    (source
-     (origin
-       (method git-fetch)
-       (uri
-        (git-reference
-          (url "https://github.com/qjfoidnh/BaiduPCS-Go")
-          (commit (string-append "v" version))))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32 "01mmhfbv7xnjmkkkap682n5p99psxm51n4rav658i60rsqkdyadk"))))
-    (build-system go-build-system)
-    (arguments
-     (list
-      #:imported-modules %go-imported-modules/copy+gnu
-      #:modules %go-modules/copy+gnu
-      #:import-path "."
-      #:tests? #f
-      #:install-source? #f
-      #:phases
-      #~(modify-phases %standard-phases
-          (replace 'unpack
-            #+(go-unpack-phase/gnu
-                (this-package-native-input "vendored-go-dependencies")))
-          (replace 'install
-            (lambda _
-              (rename-file (in-vicinity #$output "bin/BaiduPCS-Go")
-                           (in-vicinity #$output "bin/baidupcs"))))
-          (add-after 'install 'install-extras
-            #+(go-install-phase/copy
-                '(("README.md" "share/doc/baidupcs-go/README.md"))))
-          (replace 'install-license-files
-            #+(go-install-license-files-phase/gnu)))))
-    (native-inputs
-     (list (origin
-             (method (go-mod-vendor))
-             (uri (package-source this-package))
-             (file-name "vendored-go-dependencies")
-             (sha256
-              (base32
-               "00dml1v89mkcd47bxhcacnn485hzph7w9yxfyhian0g94425xrm0")))))
-    (home-page "https://github.com/qjfoidnh/BaiduPCS-Go")
-    (synopsis "BaiduPCS-Go 百度网盘客户端 (加强版)")
-    (description "仿 Linux shell 文件处理命令的百度网盘命令行客户端.")
-    (license license:asl2.0)))
 
 (define go-musicfox
   (package
@@ -152,3 +111,54 @@
 UnblockNeteaseMusic, Last.fm, MPRIS 和 macOS 交互响应 (睡眠暂停,
 蓝牙耳机连接断开响应和菜单栏控制等) 等功能特性.")
     (license license:expat)))
+
+(define rmpc
+  (let ((commit   "ea0699c633c15bd9dc3e7e5a834341384f2b7f4c")
+        (revision "1"))
+    (package
+      (name "rmpc")
+      (version (git-version "0.11.0" revision commit))
+      (source
+       (origin
+         (method git-fetch)
+         (uri
+          (git-reference
+            (url "https://github.com/mierak/rmpc")
+            (commit commit)))
+         (file-name (git-file-name name version))
+         (sha256
+          (base32 "0xlasxm3wrxh7agvn0rwgvrlbycdbjr6n8y59qgzkfz88023k5jc"))))
+      (build-system cargo-build-system)
+      (arguments
+       (list
+        #:imported-modules %rust-imported-modules/copy
+        #:modules %rust-modules/copy
+        #:install-source? #f
+        #:phases
+        #~(modify-phases %standard-phases
+            (add-after 'configure 'set-env
+              (lambda _
+                ;; Version
+                (setenv "VERGEN_GIT_DESCRIBE"
+                        (format #f "GNU Guix (~a)" (substring #$commit 0 8)))))
+            (replace 'install
+              #+(rust-install-phase/copy (release)
+                  `((,(release "rmpc") "bin/rmpc"))))
+            (add-after 'install 'install-extras
+              #+(rust-install-phase/copy
+                  '(("target/completions/rmpc.bash"
+                     "share/bash-completion/completions/rmpc")
+                    ("target/completions/rmpc.fish"
+                     "share/fish/vendor_completions.d/rmpc.fish")
+                    ("target/completions/_rmpc"
+                     "share/zsh/site-functions/_rmpc")
+                    ("target/man/rmpc.1"
+                     "share/man/man1/rmpc.1")
+                    ("README.md"
+                     "share/doc/rmpc/README.md")))))))
+      (inputs (muyu-cargo-inputs 'rmpc))
+      (home-page "https://mierak.github.io/rmpc")
+      (synopsis "A beautiful and configurable TUI client for MPD")
+      (description
+       "This package provides a beautiful and configurable TUI client for MPD.")
+      (license license:bsd-3))))

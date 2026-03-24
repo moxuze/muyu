@@ -12,7 +12,7 @@
             go-mod-vendor
             go-unpack-phase/gnu)
 
-  ;; frameworks
+  ;; Frameworks
   #:use-module ((guix build-system copy)
                 #:select (%copy-build-system-modules))
   #:use-module ((guix build-system gnu)
@@ -25,7 +25,7 @@
                           with-imported-modules))
   #:use-module ((guix utils)
                 #:select (%current-system))
-  ;; packages
+  ;; Packages
   #:use-module ((gnu packages golang)
                 #:select (go)))
 
@@ -81,9 +81,9 @@
          #~(begin
              (use-modules (guix build gnu-build-system)
                           (guix build utils))
-             ;; Support Unicode in file name.
+             ;; Support Unicode in file name
              (setlocale LC_ALL "C.UTF-8")
-             ;; For HTTPS support.
+             ;; For HTTPS support
              (setenv "SSL_CERT_DIR" (in-vicinity #+nss-certs "etc/ssl/certs"))
              ((assoc-ref %standard-phases 'unpack) #:source #+src)
              (invoke (in-vicinity #+go "bin/go") "mod" "vendor")
@@ -91,11 +91,11 @@
        #:system system
        #:hash-algo hash-algo
        #:hash hash
-       ;; Is a directory.
+       ;; Is a directory
        #:recursive? #t
        #:env-vars '(("GOCACHE" . "/tmp/go-cache")
                     ("GOPATH" . "/tmp/go"))
-       ;; Honor the user's proxy and locale settings.
+       ;; Honor the user's proxy and locale settings
        #:leaked-env-vars '("GOPROXY"
                            "http_proxy" "https_proxy"
                            "LC_ALL" "LC_MESSAGES" "LANG"
