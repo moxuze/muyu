@@ -9,7 +9,7 @@
             %yazi-optional-inputs
             wrap-yazi
             yazi
-            yazi/wrapped)
+            yazi-wrapped)
 
   ;; Frameworks
   #:use-module ((guix build-system cargo)
@@ -265,7 +265,7 @@ user-friendly, and customizable file management experience.")
         ripgrep
         zoxide))
 
-(define yazi/wrapped
+(define yazi-wrapped
   (wrap-yazi))
 
 (define baidupcs-go

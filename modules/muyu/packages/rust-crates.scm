@@ -10549,7 +10549,7 @@
 ;;;
 
 (define-cargo-inputs lookup-cargo-inputs
-                     (helix/steel =>
+                     (helix-steel =>
                                   (list rust-abi-stable-0.11.3
                                    rust-abi-stable-derive-0.11.3
                                    rust-abi-stable-shared-0.11.0

@@ -3,7 +3,7 @@
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (define-module (muyu packages text-editors)
-  #:export (helix/steel)
+  #:export (helix-steel)
 
   ;; Frameworks
   #:use-module ((guix build-system cargo)
@@ -35,7 +35,7 @@
   #:use-module ((muyu packages image)
                 #:select (resvg)))
 
-(define helix/steel
+(define helix-steel
   (let ((commit   "54d5e18640de547a5a36a41a4ebe096ab3637047")
         (revision "3"))
     (package
@@ -128,7 +128,7 @@
               %icons-native-inputs)) ; for install-icons phase
       (inputs
        (cons bash-minimal ; for wrap-program
-             (muyu-cargo-inputs 'helix/steel)))
+             (muyu-cargo-inputs 'helix-steel)))
       (home-page "https://helix-editor.com")
       (synopsis "Post-modern modal text editor")
       (description "A Kakoune / Neovim inspired editor, written in Rust.")
