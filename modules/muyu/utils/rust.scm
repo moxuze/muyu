@@ -3,7 +3,9 @@
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (define-module (muyu utils rust)
-  #:export (%rust-imported-modules/copy
+  #:export (%rust-imported-modules
+            %rust-imported-modules/copy
+            %rust-modules
             %rust-modules/copy
             muyu-cargo-inputs
             rust-install/copy
@@ -21,14 +23,20 @@
   #:use-module ((guix gexp)
                 #:select (gexp)))
 
+(define %rust-imported-modules
+  %cargo-build-system-modules)
+
 (define %rust-imported-modules/copy
   (append %cargo-build-system-modules
           %copy-build-system-modules))
 
-(define %rust-modules/copy
+(define %rust-modules
   '((guix build cargo-build-system)
-    ((guix build copy-build-system) #:prefix copy:)
     (guix build utils)))
+
+(define %rust-modules/copy
+  (cons '((guix build copy-build-system) #:prefix copy:)
+        %rust-modules))
 
 (define-syntax rust-install/copy
   (syntax-rules ()

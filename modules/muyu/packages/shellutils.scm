@@ -4,6 +4,7 @@
 
 (define-module (muyu packages shellutils)
   #:export (mise
+            pixi
             television)
 
   ;; Frameworks
@@ -25,7 +26,8 @@
                 #:select (%rust-imported-modules/copy
                           %rust-modules/copy
                           muyu-cargo-inputs
-                          rust-install-phase/copy))
+                          rust-install-phase/copy
+                          rust-install/copy))
   ;; Packages
   #:use-module ((gnu packages compression)
                 #:select (zstd))
@@ -100,6 +102,91 @@ manage multiple versions of Node.js, Python, Ruby, Go, etc.  on the same
 machine.")
     (license license:expat)))
 
+(define pixi
+  (package
+    (name "pixi")
+    (version "0.66.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/prefix-dev/pixi")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1lsjly77kv0d9r0dz20pdz9d1dl60zlkj7d2mgnj3x2swhd31nnn"))
+       (modules
+        '((guix build utils)
+          (ice-9 regex)
+          (ice-9 textual-ports)))
+       (snippet
+        #~(begin
+            (for-each
+             delete-file
+             (find-files "crates/uv-trampoline/trampolines" "\\.exe$"))
+            (substitute* "Cargo.toml"
+              (("(.* = \\{) git = \"[^,]+\", tag = \"[^ ]+\"" all prefix)
+               (string-append prefix " version = \"*\""))
+              (("(.* = \\{) git = \"[^,]+\", rev = \"[^ ]+\"" all prefix)
+               (string-append prefix " version = \"*\"")))
+            (substitute* "Cargo.toml"
+              (("(reqwest-middleware.* version = )\"\\*\"" all prefix)
+               (string-append prefix "\"=0.4.2\""))
+              (("(reqwest-retry.* version = )\"\\*\"" all prefix)
+               (string-append prefix "\"=0.7.0\"")))
+            (with-atomic-file-replacement "Cargo.toml"
+              (lambda (in out)
+                (regexp-substitute/global
+                  out
+                  "\\[patch\\.crates-io\\][^\\[]*"
+                  (get-string-all in)
+                  'pre 'post)))))))
+    (build-system cargo-build-system)
+    (arguments
+     (list
+      #:imported-modules %rust-imported-modules/copy
+      #:modules %rust-modules/copy
+      ;; As the version is updated, the number of failed tests continues to grow
+      ;; https://github.com/NixOS/nixpkgs/blob/46db2e09e1d3f113a13c0d7b81e2f221c63b8ce9/pkgs/by-name/pi/pixi/package.nix#L43
+      #:tests? #f
+      #:install-source? #f
+      #:phases
+      #~(modify-phases %standard-phases
+          (replace 'install
+            #+(rust-install-phase/copy (release)
+                `((,(release "pixi") "bin/pixi"))))
+          (add-after 'install 'install-extras
+            (lambda args
+              (let ((pixi (in-vicinity #$output "bin/pixi")))
+                (for-each
+                 (lambda (item)
+                   (let ((source (car item))
+                         (target (format #f "~a/~a" #$output (cadr item))))
+                     (mkdir-p (dirname target))
+                     (with-output-to-file target
+                       (lambda ()
+                         (invoke pixi "completion" "--shell" source)))))
+                 '(("bash"    "share/bash-completion/completions/pixi")
+                   ("elvish"  "share/elvish/lib/pixi")
+                   ("fish"    "share/fish/vendor_completions.d/pixi.fish")
+                   ("nushell" "share/nushell/vendor/autoload/pixi")
+                   ("zsh"     "share/zsh/site-functions/_pixi"))))
+              #+(rust-install/copy args
+                  '(("README.md" "share/doc/pixi/README.md"))))))))
+    (native-inputs (list pkg-config))
+    (inputs
+     (cons* (list zstd "lib")
+            (muyu-cargo-inputs 'pixi)))
+    (home-page "https://pixi.sh")
+    (synopsis "A package management and workflow tool")
+    (description
+     "Pixi is a cross-platform, multi-language package manager and workflow
+tool built on the foundation of the conda ecosystem.  It provides developers
+with an exceptional experience similar to popular package managers like Cargo
+or NPM, but for any language.")
+    (license license:bsd-3)))
+
 (define television
   (package
     (name "television")
@@ -119,6 +206,8 @@ machine.")
      (list
       #:imported-modules %rust-imported-modules/copy
       #:modules %rust-modules/copy
+      ;; Investigate selectively disabling some tests, or fixing them
+      ;; https://github.com/NixOS/nixpkgs/pull/423662#issuecomment-3156362941
       ;; https://github.com/NixOS/nixpkgs/blob/2fc6539b481e1d2569f25f8799236694180c0993/pkgs/by-name/te/television/package.nix#L40
       #:tests? #f
       #:install-source? #f

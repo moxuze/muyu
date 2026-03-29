@@ -129,7 +129,6 @@
               #+(rust-install/copy args
                   '(("README.md" "share/doc/steel/README.md"))))))))
     (native-inputs (list pkg-config))
-    ;; https://github.com/NixOS/nixpkgs/blob/dd9b079222d43e1943b6ebd802f04fd959dc8e61/pkgs/by-name/st/steel/package.nix#L41
     (inputs
      (modify-inputs (package-inputs rust-steel-for-any)
        (prepend libgit2
