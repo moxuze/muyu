@@ -3,11 +3,14 @@
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (define-module (muyu packages image)
-  #:export (resvg)
+  #:export (imagemagick-next
+            resvg)
 
   ;; Frameworks
   #:use-module ((guix build-system cargo)
                 #:select (cargo-build-system))
+  #:use-module ((guix download)
+                #:select (url-fetch))
   #:use-module ((guix gexp)
                 #:select (gexp))
   #:use-module ((guix git-download)
@@ -19,12 +22,27 @@
   #:use-module ((guix packages)
                 #:select (base32
                           origin
-                          package))
+                          package
+                          package/inherit))
   #:use-module ((muyu utils rust)
                 #:select (%rust-imported-modules/copy
                           %rust-modules/copy
                           muyu-cargo-inputs
-                          rust-install-phase/copy)))
+                          rust-install-phase/copy))
+  ;; Packages
+  #:use-module ((gnu packages imagemagick)
+                #:select (imagemagick)))
+
+(define imagemagick-next
+  (package/inherit imagemagick
+    (version "7.1.2-18")
+    (source
+     (origin
+       (method url-fetch)
+       (uri
+        (string-append "mirror://imagemagick/ImageMagick-" version ".tar.xz"))
+       (sha256
+        (base32 "10ir1b4pbvpzal6zigx8g3a5b2kps9x9qqiis0bxzz861zs5vf5b"))))))
 
 (define resvg
   (package
