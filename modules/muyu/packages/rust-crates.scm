@@ -2161,7 +2161,8 @@
 
 (define rust-der-0.8.0
   (crate-source "der" "0.8.0"
-                "06s1pqid080n2fg446akx01vjiq1pafrxrb481q9kiid1dk8kzbi"))
+                "06s1pqid080n2fg446akx01vjiq1pafrxrb481q9kiid1dk8kzbi"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-der-derive-0.7.3
   (crate-source "der_derive" "0.7.3"
@@ -2252,7 +2253,8 @@
 
 (define rust-digest-0.11.1
   (crate-source "digest" "0.11.1"
-                "0hvjkm8583wf5y1c9s8ajdkpi5cv65lwq55w2vhv7dncfsk46mr8"))
+                "0hvjkm8583wf5y1c9s8ajdkpi5cv65lwq55w2vhv7dncfsk46mr8"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-directories-6.0.0
   (crate-source "directories" "6.0.0"
@@ -5806,7 +5808,8 @@
 
 (define rust-pem-rfc7468-1.0.0
   (crate-source "pem-rfc7468" "1.0.0"
-                "1nck8ig71axy21lsick2f9vcw7329mlx2hs88d382wz7w0im8c56"))
+                "1nck8ig71axy21lsick2f9vcw7329mlx2hs88d382wz7w0im8c56"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-pep440-rs-0.7.3
   (crate-source "pep440_rs" "0.7.3"
@@ -5968,7 +5971,8 @@
 
 (define rust-pkcs1-0.8.0-rc.4
   (crate-source "pkcs1" "0.8.0-rc.4"
-                "13h813hfymmlrvrvqy7azas525sf37chy5lg0km9dbvr4yajwvcq"))
+                "13h813hfymmlrvrvqy7azas525sf37chy5lg0km9dbvr4yajwvcq"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-pkcs5-0.7.1
   (crate-source "pkcs5" "0.7.1"
@@ -5982,7 +5986,8 @@
 
 (define rust-pkcs8-0.11.0-rc.11
   (crate-source "pkcs8" "0.11.0-rc.11"
-                "0xs5r1l3zfm3l4js1prqmxj2i8mawdhm2yrdn10vfvn0jri2p4hj"))
+                "0xs5r1l3zfm3l4js1prqmxj2i8mawdhm2yrdn10vfvn0jri2p4hj"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-pkcs8-0.9.0
   (crate-source "pkcs8" "0.9.0"
@@ -7814,7 +7819,8 @@
 
 (define rust-sha1-0.11.0-rc.5
   (crate-source "sha1" "0.11.0-rc.5"
-                "02kmrfgyimqgvfrw802r8h0hz5868x69qqr6i46vw9n1yd9745iv"))
+                "02kmrfgyimqgvfrw802r8h0hz5868x69qqr6i46vw9n1yd9745iv"
+                #:snippet '(delete-file-recursively "tests")))
 
 (define rust-sha1-checked-0.10.0
   (crate-source "sha1-checked" "0.10.0"
@@ -8590,7 +8596,8 @@
 
 (define rust-termwiz-0.23.3
   (crate-source "termwiz" "0.23.3"
-                "1xzq6l7rx285ax57dz8gdh44kp1790x0knvfynmimgfc89rb6xj6"))
+                "1xzq6l7rx285ax57dz8gdh44kp1790x0knvfynmimgfc89rb6xj6"
+                #:snippet '(for-each delete-file '("data/wezterm" "data/xterm-256color"))))
 
 (define rust-test-case-3.3.1
   (crate-source "test-case" "3.3.1"
