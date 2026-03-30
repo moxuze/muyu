@@ -67,8 +67,6 @@
                 #:select (file))
   #:use-module ((gnu packages image-viewers)
                 #:select (chafa))
-  #:use-module ((gnu packages imagemagick)
-                #:select (imagemagick))
   #:use-module ((gnu packages jemalloc)
                 #:select (jemalloc))
   #:use-module ((gnu packages pdf)
@@ -86,7 +84,9 @@
   #:use-module ((gnu packages video)
                 #:select (ffmpeg))
   #:use-module ((gnu packages web)
-                #:select (jq)))
+                #:select (jq))
+  #:use-module ((muyu packages image)
+                #:select (imagemagick-next)))
 
 ;; https://codeberg.org/guix/guix/pulls/2220/commits/06ffb1c95c57a61a5c9ea62058274b599ca4db4e
 (define yazi
@@ -193,37 +193,26 @@ user-friendly, and customizable file management experience.")
       #~(list
          (cons
           'install
-          ;; XXX: Remove /libexec and this phase when imagemagick >= 7.1.1
-          ;; https://codeberg.org/guix/guix/src/commit/8499852a40b7ead6bb232921a2d8a03da9d42fbf/gnu/packages/imagemagick.scm#L65
           (lambda* (#:key inputs #:allow-other-keys)
             (mkdir-p #$output)
             (copy-recursively (assoc-ref inputs "yazi") #$output)
-            ((@ (srfi srfi-2) and-let*)
-                ((package (assoc-ref inputs "imagemagick"))
-                 (source  (in-vicinity package "bin/convert"))
-                 (target  (in-vicinity #$output "libexec/yazi/magick")))
-              (mkdir-p (dirname target))
-              (symlink source target))
             (wrap-program (in-vicinity #$output "bin/yazi")
               #:sh (in-vicinity (assoc-ref inputs "bash-minimal") "bin/bash")
               `("PATH" ":" prefix
-                ,`(,@(if (assoc-ref inputs "imagemagick")
-                         (list (in-vicinity #$output "libexec/yazi"))
-                         '())
-                   ,@((@ (srfi srfi-1) concatenate)
-                      ((@ (srfi srfi-1) filter-map)
-                       (lambda (name)
-                         ((@ (srfi srfi-2) and-let*)
-                            ((input (assoc-ref inputs name))
-                             (paths (or (assoc-ref '#$paths name) "bin"))
-                             (paths (if (string? paths) (list paths) paths))
-                             (paths (map
-                                     (lambda (path)
-                                       (format #f "~a/~a" input path))
-                                     paths))
-                             (paths (filter directory-exists? paths)))
-                           paths))
-                       '#$available-optional-input-names))))))))))
+                ,((@ (srfi srfi-1) concatenate)
+                  ((@ (srfi srfi-1) filter-map)
+                   (lambda (name)
+                     ((@ (srfi srfi-2) and-let*)
+                        ((input (assoc-ref inputs name))
+                         (paths (or (assoc-ref '#$paths name) "bin"))
+                         (paths (if (string? paths) (list paths) paths))
+                         (paths (map
+                                 (lambda (path)
+                                   (format #f "~a/~a" input path))
+                                 paths))
+                         (paths (filter directory-exists? paths)))
+                       paths))
+                   '#$available-optional-input-names)))))))))
     (inputs
      (cons* bash-minimal ; for wrap-program
             yazi
@@ -258,7 +247,7 @@ user-friendly, and customizable file management experience.")
         ffmpeg
         file
         fzf
-        imagemagick
+        imagemagick-next
         jq
         poppler
         resvg

@@ -10,11 +10,11 @@
   #:use-module ((guix gexp)
                 #:select (gexp))
   ;; Packages
-  #:use-module ((gnu packages imagemagick)
-                #:select (imagemagick)))
+  #:use-module ((muyu packages image)
+                #:select (imagemagick-next)))
 
 (define %icons-native-inputs
-  (list imagemagick))
+  (list imagemagick-next))
 
 (define-syntax icons-install-phase
   (syntax-rules ()
@@ -33,7 +33,7 @@
                               "~a/share/icons/hicolor/~a/apps/~a"
                               (assoc-ref outputs output) square target)))
                 (mkdir-p (dirname target))
-                (invoke "convert"
+                (invoke "magick"
                         source
                         "-resize" square
                         "-gravity" "center"
