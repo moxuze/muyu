@@ -20,11 +20,17 @@
                 #:select (base32
                           origin
                           package))
+  #:use-module ((muyu utils icons)
+                #:select (%icons-native-inputs
+                          icons-install-phase))
   #:use-module ((muyu utils rust)
                 #:select (%rust-imported-modules/copy
                           %rust-modules/copy
                           muyu-cargo-inputs
-                          rust-install-phase/copy)))
+                          rust-install-phase/copy))
+  ;; Packages
+  #:use-module ((muyu packages image)
+                #:select (resvg)))
 
 (define bandwhich
   (package
@@ -75,7 +81,22 @@
                   ("assets/bandwhich.1"
                    "share/man/man1/bandwhich.1")
                   ("README.md"
-                   "share/doc/bandwhich/README.md")))))))
+                   "share/doc/bandwhich/README.md")
+                  ("res/bandwhich.svg"
+                   "share/icons/hicolor/scalable/apps/bandwhich.svg"))))
+            (add-after 'install-extras 'convert-source-icon
+              (lambda _
+                (invoke "resvg"
+                        "res/bandwhich.svg"
+                        "--height" "1024"
+                        "logo.png")))
+            (add-after 'convert-source-icon 'install-icons
+              #+(icons-install-phase
+                  "logo.png" "bandwhich.png"
+                  '(16 24 32 48 64 128 256 512 1024))))))
+    (native-inputs
+     (cons* resvg ; for convert-source-icon phase
+            %icons-native-inputs)) ; for install-icons phase
     (inputs (muyu-cargo-inputs 'bandwhich))
     (home-page "https://github.com/imsnif/bandwhich")
     (synopsis "Terminal bandwidth utilization tool")
