@@ -3,13 +3,16 @@
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (define-module (muyu packages shellutils)
-  #:export (mise
+  #:export (jd
+            mise
             pixi
             television)
 
   ;; Frameworks
   #:use-module ((guix build-system cargo)
                 #:select (cargo-build-system))
+  #:use-module ((guix build-system go)
+                #:select (go-build-system))
   #:use-module ((guix gexp)
                 #:select (gexp))
   #:use-module ((guix git-download)
@@ -21,7 +24,20 @@
   #:use-module ((guix packages)
                 #:select (base32
                           origin
-                          package))
+                          package
+                          package-source
+                          this-package
+                          this-package-native-input))
+  #:use-module ((muyu utils go)
+                #:select (%go-imported-modules/copy+gnu
+                          %go-modules/copy+gnu
+                          go-install-license-files-phase/gnu
+                          go-install-phase/copy
+                          go-mod-vendor
+                          go-unpack-phase/gnu))
+  #:use-module ((muyu utils icons)
+                #:select (%icons-native-inputs
+                          icons-install-phase))
   #:use-module ((muyu utils rust)
                 #:select (%rust-imported-modules/copy
                           %rust-modules/copy
@@ -35,6 +51,60 @@
                 #:select (pkg-config))
   #:use-module ((gnu packages tls)
                 #:select (openssl)))
+
+(define jd
+  (package
+    (name "jd")
+    (version "2.5.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://github.com/josephburnett/jd")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0l05wchxixjcfzxxxxkznar0y49zwpbs3iyfl4ik5dx7xg0ryzjq"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:imported-modules %go-imported-modules/copy+gnu
+      #:modules %go-modules/copy+gnu
+      #:import-path "."
+      #:install-source? #f
+      #:phases
+      #~(modify-phases %standard-phases
+          (replace 'unpack
+            #+(go-unpack-phase/gnu
+                (this-package-native-input "vendored-go-dependencies")))
+          (add-after 'install 'install-extras
+            #+(go-install-phase/copy
+                '(("README.md" "share/doc/jd/README.md"))))
+          (add-after 'install 'install-icons
+            #+(icons-install-phase
+                "logo.png"
+                "jd.png"
+                '(16 24 32 48 64 128 256)))
+          (replace 'install-license-files
+            #+(go-install-license-files-phase/gnu)))))
+    (native-inputs
+     (cons* pkg-config
+            (origin
+              (method (go-mod-vendor))
+              (uri (package-source this-package))
+              (file-name "vendored-go-dependencies")
+              (sha256
+               (base32
+                "18i2nr1fj01n16cj0p2bnhi7bd2qqix6ndrl8igyxm78sd0p2apf")))
+            %icons-native-inputs)) ; for install-icons phase
+    (home-page "https://github.com/josephburnett/jd")
+    (synopsis "JSON diff and patch")
+    (description
+     "Jd is a commandline utility and Go library for diffing and patching JSON
+and YAML values.  It supports a native jd format (similar to unified format) as
+well as JSON Merge Patch (RFC 7386) and a subset of JSON Patch (RFC 6902).")
+    (license license:expat)))
 
 (define mise
   (package
