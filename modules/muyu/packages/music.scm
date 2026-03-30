@@ -92,18 +92,18 @@
           (replace 'install-license-files
             #+(go-install-license-files-phase/gnu)))))
     (native-inputs
-     (list pkg-config
-           (origin
-             (method (go-mod-vendor))
-             (uri (package-source this-package))
-             (file-name "vendored-go-dependencies")
-             (sha256
-              (base32
-               "1bpm00gagrkl3xvxgg3wnkkr0ncp8z65d8gvy7nirvkckdc1sirh")))))
-    (inputs
-     (cons* alsa-lib
-            flac
+     (cons* pkg-config
+            (origin
+              (method (go-mod-vendor))
+              (uri (package-source this-package))
+              (file-name "vendored-go-dependencies")
+              (sha256
+               (base32
+                "1bpm00gagrkl3xvxgg3wnkkr0ncp8z65d8gvy7nirvkckdc1sirh")))
             %icons-native-inputs)) ; for install-icons phase
+    (inputs
+     (list alsa-lib
+           flac))
     (home-page "https://github.com/go-musicfox/go-musicfox")
     (synopsis "Command-line Netease Cloud Music written in Go")
     (description
