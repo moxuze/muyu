@@ -67,6 +67,7 @@
         #:imported-modules %rust-imported-modules/copy
         #:modules %rust-modules/copy
         #:install-source? #f
+        #:features ''("steel")
         #:phases
         #~(modify-phases %standard-phases
             (add-after 'configure 'set-env
