@@ -21,17 +21,43 @@
                 #:prefix license:)
   #:use-module ((guix packages)
                 #:select (base32
+                          modify-inputs
                           origin
                           package
+                          package-arguments
+                          package-inputs
                           package/inherit))
+  #:use-module ((guix utils)
+                #:select (substitute-keyword-arguments))
   #:use-module ((muyu utils rust)
                 #:select (%rust-imported-modules/copy
                           %rust-modules/copy
                           muyu-cargo-inputs
                           rust-install-phase/copy))
   ;; Packages
+  #:use-module ((gnu packages algebra)
+                #:select (fftw))
+  #:use-module ((gnu packages autotools)
+                #:select (libltdl))
+  #:use-module ((gnu packages compression)
+                #:select (libzip
+                          zstd))
+  #:use-module ((gnu packages djvu)
+                #:select (djvulibre))
+  #:use-module ((gnu packages fontutils)
+                #:select (libraqm))
+  #:use-module ((gnu packages graphics)
+                #:select (openexr))
+  #:use-module ((gnu packages gnome)
+                #:select (librsvg))
+  #:use-module ((gnu packages image)
+                #:select (libheif
+                          libjxl
+                          openjpeg))
   #:use-module ((gnu packages imagemagick)
-                #:select (imagemagick)))
+                #:select (imagemagick))
+  #:use-module ((gnu packages photo)
+                #:select (libraw)))
 
 (define imagemagick-next
   (package/inherit imagemagick
@@ -42,7 +68,29 @@
        (uri
         (string-append "mirror://imagemagick/ImageMagick-" version ".tar.xz"))
        (sha256
-        (base32 "10ir1b4pbvpzal6zigx8g3a5b2kps9x9qqiis0bxzz861zs5vf5b"))))))
+        (base32 "10ir1b4pbvpzal6zigx8g3a5b2kps9x9qqiis0bxzz861zs5vf5b"))))
+    ;; Without: dmr jbig lqr perl uhdr wmf
+    (arguments
+     (substitute-keyword-arguments (package-arguments imagemagick)
+       ((#:configure-flags flags #~'())
+        #~(cons* "--with-fftw"
+                 "--with-modules"
+                 "--with-rsvg"
+                 #$flags))))
+    (inputs
+     (modify-inputs (package-inputs imagemagick)
+       (append djvulibre
+               fftw
+               libheif
+               libjxl
+               libltdl
+               libraqm
+               libraw
+               librsvg
+               libzip
+               openexr
+               openjpeg
+               (list zstd "lib"))))))
 
 (define resvg
   (package
