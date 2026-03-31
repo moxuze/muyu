@@ -37,8 +37,7 @@
                           package-source
                           package-synopsis
                           package-version
-                          this-package
-                          this-package-native-input))
+                          this-package))
   #:use-module ((muyu packages image)
                 #:select (resvg))
   #:use-module ((muyu utils go)
@@ -282,8 +281,7 @@ user-friendly, and customizable file management experience.")
       #:phases
       #~(modify-phases %standard-phases
           (replace 'unpack
-            #+(go-unpack-phase/gnu
-                (this-package-native-input "vendored-go-dependencies")))
+            #+(go-unpack-phase/gnu "vendored-go-dependencies"))
           (replace 'install
             (lambda _
               (rename-file (in-vicinity #$output "bin/BaiduPCS-Go")

@@ -25,8 +25,7 @@
                           origin
                           package
                           package-source
-                          this-package
-                          this-package-native-input))
+                          this-package))
   #:use-module ((muyu utils go)
                 #:select (%go-imported-modules/copy+gnu
                           %go-modules/copy+gnu
@@ -75,8 +74,7 @@
       #:phases
       #~(modify-phases %standard-phases
           (replace 'unpack
-            #+(go-unpack-phase/gnu
-                (this-package-native-input "vendored-go-dependencies")))
+            #+(go-unpack-phase/gnu "vendored-go-dependencies"))
           (replace 'install
             (lambda _
               (rename-file (in-vicinity #$output "bin/cmd")

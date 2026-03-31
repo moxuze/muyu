@@ -51,11 +51,13 @@
 
 (define-syntax go-unpack-phase/gnu
   (syntax-rules ()
-    ((_ %vendored)
+    ((_ %vendored-input)
      #~(lambda args
          (unsetenv "GO111MODULE")
          (apply (assoc-ref gnu:%standard-phases 'unpack) args)
-         (copy-recursively #+%vendored "vendor")))))
+         (copy-recursively (assoc-ref (cadr (memq #:inputs args))
+                                      %vendored-input)
+                           "vendor")))))
 
 (define-syntax go-install/copy
   (syntax-rules ()
