@@ -72,17 +72,18 @@
                       "-s" "1"
                       "rar.1.pod" "rar.1")))
           (add-after 'install 'patch-elf
-            (lambda _
+            (lambda* (#:key inputs #:allow-other-keys)
               (let* ((ld.so
-                      (string-append #$(this-package-input "glibc")
-                                     #$(glibc-dynamic-linker)))
+                      (search-input-file inputs #$(glibc-dynamic-linker)))
                      (rpath
                       (string-join
-                       (list (in-vicinity (ungexp (this-package-input "gcc")
-                                                  "lib")
-                                          "lib")
-                             (in-vicinity #$(this-package-input "glibc")
-                                          "lib"))
+                       (list (search-input-directory
+                              (filter
+                               (lambda (entry)
+                                 (equal? "gcc" (car entry)))
+                               inputs)
+                              "lib")
+                             (in-vicinity (assoc-ref inputs "glibc") "lib"))
                        ":"))
                      (patch-elf
                       (lambda (file)
