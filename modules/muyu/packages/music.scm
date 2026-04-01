@@ -52,7 +52,7 @@
 (define go-musicfox
   (package
     (name "go-musicfox")
-    (version "4.8.0")
+    (version "4.8.1")
     (source
      (origin
        (method git-fetch)
@@ -62,7 +62,7 @@
           (commit (string-append "v" version))))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "1nxdyhd0c07fcscr9k11fhvaymnd76k2zq4j6f677f06471i7r7l"))))
+        (base32 "1mfrgkfy9pa06dbqdbj8isq8v76rnfc9g4zg5yyi30ijdaspq0qk"))))
     (build-system go-build-system)
     (arguments
      (list
