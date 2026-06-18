@@ -11,7 +11,7 @@
             rust-install/copy
             rust-install-phase/copy)
 
-  ;; Commmon
+  ;; Common
   #:use-module ((srfi srfi-26)
                 #:select (cut))
   ;; Frameworks

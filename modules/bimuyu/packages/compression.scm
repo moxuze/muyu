@@ -78,10 +78,9 @@
                      (rpath
                       (string-join
                        (list (search-input-directory
-                              (filter
-                               (lambda (entry)
-                                 (equal? "gcc" (car entry)))
-                               inputs)
+                              (filter (lambda (entry)
+                                        (equal? "gcc" (car entry)))
+                                      inputs)
                               "lib")
                              (in-vicinity (assoc-ref inputs "glibc") "lib"))
                        ":"))
@@ -92,12 +91,11 @@
                           (invoke "patchelf" "--set-interpreter" ld.so file))
                         (invoke "patchelf" "--set-rpath" rpath file)
                         (format #t " done~%"))))
-                (for-each
-                 (lambda (file)
-                   (patch-elf (format #f "~a/~a" #$output file)))
-                 '("bin/rar"
-                   "bin/unrar"
-                   "lib/default.sfx"))))))))
+                (for-each (lambda (file)
+                            (patch-elf (format #f "~a/~a" #$output file)))
+                          '("bin/rar"
+                            "bin/unrar"
+                            "lib/default.sfx"))))))))
     (supported-systems '("x86_64-linux"))
     (native-inputs
      (list patchelf-0.16))

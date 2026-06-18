@@ -34,7 +34,8 @@ Remember not to install the `guix-home-minor-activate' package directly.~%"
         ((memv (length args) '(1 2))
          (apply system* script (cdr args)))
         (else
-         (format #t "Usage: guix-home-minor-activate [home-minor-environment-id]~%"))))
+         (format #t "Usage: guix-home-minor-activate \
+[home-minor-environment-id]~%"))))
    #:guile guile))
 
 (define guix-home-minor-activate

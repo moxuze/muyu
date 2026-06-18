@@ -205,11 +205,10 @@ machine.")
                (string-append prefix "\"=0.7.0\"")))
             (with-atomic-file-replacement "Cargo.toml"
               (lambda (in out)
-                (regexp-substitute/global
-                  out
-                  "\\[patch\\.crates-io\\][^\\[]*"
-                  (get-string-all in)
-                  'pre 'post)))))))
+                (regexp-substitute/global out
+                                          "\\[patch\\.crates-io\\][^\\[]*"
+                                          (get-string-all in)
+                                          'pre 'post)))))))
     (build-system cargo-build-system)
     (arguments
      (list

@@ -84,14 +84,14 @@
                    "share/doc/bandwhich/README.md")
                   ("res/bandwhich.svg"
                    "share/icons/hicolor/scalable/apps/bandwhich.svg"))))
-            (add-after 'install-extras 'convert-source-icon
-              (lambda _
-                (invoke "resvg"
-                        "res/bandwhich.svg"
-                        "--height" "1024"
-                        "logo.png")))
-            (add-after 'convert-source-icon 'install-icons
-              #+(icon-install-phase
+          (add-after 'install-extras 'convert-source-icon
+            (lambda _
+              (invoke "resvg"
+                      "res/bandwhich.svg"
+                      "--height" "1024"
+                      "logo.png")))
+          (add-after 'convert-source-icon 'install-icons
+            #+(icon-install-phase
                   "logo.png" "bandwhich.png"
                   '(16 24 32 48 64 128 256 512 1024))))))
     (native-inputs

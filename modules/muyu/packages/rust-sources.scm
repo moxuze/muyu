@@ -48,8 +48,8 @@
           (method git-fetch)
           (uri
            (git-reference
-            (url "https://github.com/mattwparas/steel")
-            (commit commit)))
+             (url "https://github.com/mattwparas/steel")
+             (commit commit)))
           (file-name (git-file-name name version))
           (sha256
            (base32 "1shzz7kvw7iqbmgj8aii7kajp9jxn5fs549171m87alkfrzfx1bm"))
@@ -91,8 +91,8 @@ virtual machine.")
           (method git-fetch)
           (uri
            (git-reference
-            (url "https://github.com/astral-sh/pubgrub")
-            (commit commit)))
+             (url "https://github.com/astral-sh/pubgrub")
+             (commit commit)))
           (file-name (git-file-name name version))
           (sha256
            (base32 "0n6fw10n6z7fsgy1a1zxpzg8f9vhmgqwhd1z1g82jf8qw9cdf3g8"))))
@@ -121,8 +121,8 @@ virtual machine.")
           (method git-fetch)
           (uri
            (git-reference
-            (url "https://github.com/astral-sh/reqwest-middleware")
-            (commit commit)))
+             (url "https://github.com/astral-sh/reqwest-middleware")
+             (commit commit)))
           (file-name (git-file-name name version))
           (sha256
            (base32 "049827n52y16dkn6v4s6kjqp1mc0iyyspvp4haxnpbdmzb22p6hr"))))
@@ -153,8 +153,8 @@ client middleware chains.")
           (method git-fetch)
           (uri
            (git-reference
-            (url "https://github.com/astral-sh/uv")
-            (commit commit)))
+             (url "https://github.com/astral-sh/uv")
+             (commit commit)))
           (file-name (git-file-name name version))
           (sha256
            (base32 "1rd76q1amn7rkmhj3s1x6bdvl8wpws18n8rc10bziqxqlg6vdki6"))
@@ -220,7 +220,7 @@ client middleware chains.")
                          (invoke "tar" "xzf" crate "-C" vendor-dir))
                        (find-files "target/package" "\\.crate$"))
                       ((@@ (guix build cargo-build-system)
-                       patch-cargo-checksums)
+                           patch-cargo-checksums)
                        #:vendor-dir vendor-dir))
                     cargo-package-crates)
                    (when (directory-exists? "target/package/tmp-crate")
@@ -232,11 +232,12 @@ client middleware chains.")
                         (delete-file crate)
                         (let ((dir
                                (car (scandir "."
-                                     (lambda (file)
-                                       (and (not (member file '("." "..")))
-                                            (not (string-suffix?
-                                                  ".crate"
-                                                  file))))))))
+                                             (lambda (file)
+                                               (and (not (member file
+                                                                 '("." "..")))
+                                                    (not (string-suffix?
+                                                          ".crate"
+                                                          file))))))))
                           (for-each
                            (lambda (file)
                              (let ((stat (lstat file)))

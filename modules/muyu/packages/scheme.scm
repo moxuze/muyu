@@ -150,26 +150,29 @@ interfaces for converting between TOML and native Scheme data.")
           (add-after 'patch-home 'symlink-home/bin/*->bin/*
             (lambda _
               (let ((home (in-vicinity #$output "lib/steel")))
-                (for-each
-                 (lambda (path)
-                   (symlink path
-                            (format #f "~a/bin/~a" #$output (basename path))))
-                 (find-files (in-vicinity home "bin"))))))
+                (for-each (lambda (path)
+                            (symlink path
+                                     (format #f "~a/bin/~a"
+                                             #$output (basename path))))
+                          (find-files (in-vicinity home "bin"))))))
           (add-after 'install 'install-extras
             (lambda args
-              (let ((steel (in-vicinity #$output "bin/steel")))
-                (for-each
-                 (lambda (item)
-                   (let ((source (car item))
-                         (target (format #f "~a/~a" #$output (cadr item))))
-                     (mkdir-p (dirname target))
-                     (with-output-to-file target
-                       (lambda ()
-                         (invoke steel "completions" source)))))
-                 '(("bash"   "share/bash-completion/completions/steel")
-                   ("elvish" "share/elvish/lib/steel")
-                   ("fish"   "share/fish/vendor_completions.d/steel.fish")
-                   ("zsh"    "share/zsh/site-functions/_steel"))))
+              (let ((steel
+                     (in-vicinity #$output "bin/steel"))
+                    (completions
+                     '(("bash"   "share/bash-completion/completions/steel")
+                       ("elvish" "share/elvish/lib/steel")
+                       ("fish"   "share/fish/vendor_completions.d/steel.fish")
+                       ("zsh"    "share/zsh/site-functions/_steel"))))
+                (for-each (lambda (item)
+                            (let ((source (car item))
+                                  (target (format #f "~a/~a"
+                                                  #$output (cadr item))))
+                              (mkdir-p (dirname target))
+                              (with-output-to-file target
+                                (lambda ()
+                                  (invoke steel "completions" source)))))
+                          completions))
               #+(rust-install/copy args
                   '(("README.md" "share/doc/steel/README.md"))))))))
     (native-inputs (list pkg-config))
@@ -182,8 +185,8 @@ interfaces for converting between TOML and native Scheme data.")
                 zlib)))
     (native-search-paths
      (list (search-path-specification
-            (variable "STEEL_SEARCH_PATHS")
-            (files '("lib/steel/cogs")))))
+             (variable "STEEL_SEARCH_PATHS")
+             (files '("lib/steel/cogs")))))
     (home-page (package-home-page rust-steel-for-any))
     (synopsis (package-synopsis rust-steel-for-any))
     (description (package-description rust-steel-for-any))

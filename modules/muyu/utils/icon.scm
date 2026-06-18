@@ -26,18 +26,20 @@
                (target %target)
                (sizes  %sizes)
                (output %output))
-           (for-each
-            (lambda (size)
-              (let* ((square (format #f "~ax~a" size size))
-                     (target (format #f
-                              "~a/share/icons/hicolor/~a/apps/~a"
-                              (assoc-ref outputs output) square target)))
-                (mkdir-p (dirname target))
-                (invoke "magick"
-                        source
-                        "-resize" square
-                        "-gravity" "center"
-                        "-background" "transparent"
-                        "-extent" square
-                        target)))
-            sizes))))))
+           (for-each (lambda (size)
+                       (let* ((square
+                               (format #f "~ax~a" size size))
+                              (target
+                               (format #f "~a/share/icons/hicolor/~a/apps/~a"
+                                       (assoc-ref outputs output)
+                                       square
+                                       target)))
+                         (mkdir-p (dirname target))
+                         (invoke "magick"
+                                 source
+                                 "-resize" square
+                                 "-gravity" "center"
+                                 "-background" "transparent"
+                                 "-extent" square
+                                 target)))
+                     sizes))))))

@@ -165,9 +165,8 @@ Set to @code{#f} to disable ID environment variables."))
                 (let ((id (home-minor-environment-id hme))
                       (he (home-minor-environment-value hme)))
                   (if (hash-ref seen id)
-                      (leave
-                       (G_ "Duplicate home minor environment IDs detected: ~s.~%")
-                       id)
+                      (leave (G_ "Duplicate home minor environment IDs: ~s.~%")
+                             id)
                       (hash-set! seen id #t))))
               hmes))
   #t)
@@ -231,7 +230,8 @@ Set to @code{#f} to disable ID environment variables."))
                  (activation (assoc-ref activations id)))
             (if activation
                 (activate activation)
-                (format #t "Invalid home minor environment ID: ~s~%Available IDs: ~s~%"
+                (format #t "Invalid home minor environment ID: ~s~%Available \
+IDs: ~s~%"
                         id ids))))
          (else
           (format #t "Usage: minor-activate [home-minor-environment-id]~%"))))

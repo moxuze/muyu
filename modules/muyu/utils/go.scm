@@ -29,7 +29,8 @@
                 #:select (%current-system))
   ;; Packages
   #:use-module ((gnu packages golang)
-                #:select (go)))
+                #:select (go))
+  #:autoload (gnu packages nss) (nss-certs))
 
 (define %go-imported-modules
   %go-build-system-modules)
@@ -83,31 +84,29 @@
 
 (define* (go-mod-vendor #:key (go go))
   (lambda* (src hash-algo hash name #:key (system (%current-system)))
-    (let ((nss-certs (module-ref (resolve-interface '(gnu packages nss))
-                                 'nss-certs)))
-      (gexp->derivation
-       name
-       (with-imported-modules %default-gnu-imported-modules
-         #~(begin
-             (use-modules (guix build gnu-build-system)
-                          (guix build utils))
-             ;; Support Unicode in file name
-             (setlocale LC_ALL "C.UTF-8")
-             ;; For HTTPS support
-             (setenv "SSL_CERT_DIR" (in-vicinity #+nss-certs "etc/ssl/certs"))
-             ((assoc-ref %standard-phases 'unpack) #:source #+src)
-             (invoke (in-vicinity #+go "bin/go") "mod" "vendor")
-             (copy-recursively "vendor" #$output)))
-       #:system system
-       #:hash-algo hash-algo
-       #:hash hash
-       ;; Is a directory
-       #:recursive? #t
-       #:env-vars '(("GOCACHE" . "/tmp/go-cache")
-                    ("GOPATH" . "/tmp/go"))
-       ;; Honor the user's proxy and locale settings
-       #:leaked-env-vars '("GOPROXY"
-                           "http_proxy" "https_proxy"
-                           "LC_ALL" "LC_MESSAGES" "LANG"
-                           "COLUMNS")
-       #:local-build? #t))))
+    (gexp->derivation
+     name
+     (with-imported-modules %default-gnu-imported-modules
+       #~(begin
+           (use-modules (guix build gnu-build-system)
+                        (guix build utils))
+           ;; Support Unicode in file name
+           (setlocale LC_ALL "C.UTF-8")
+           ;; For HTTPS support
+           (setenv "SSL_CERT_DIR" (in-vicinity #+nss-certs "etc/ssl/certs"))
+           ((assoc-ref %standard-phases 'unpack) #:source #+src)
+           (invoke (in-vicinity #+go "bin/go") "mod" "vendor")
+           (copy-recursively "vendor" #$output)))
+     #:system system
+     #:hash-algo hash-algo
+     #:hash hash
+     ;; Is a directory
+     #:recursive? #t
+     #:env-vars '(("GOCACHE" . "/tmp/go-cache")
+                  ("GOPATH" . "/tmp/go"))
+     ;; Honor the user's proxy and locale settings
+     #:leaked-env-vars '("GOPROXY"
+                         "http_proxy" "https_proxy"
+                         "LC_ALL" "LC_MESSAGES" "LANG"
+                         "COLUMNS")
+     #:local-build? #t)))
