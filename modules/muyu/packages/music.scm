@@ -33,9 +33,9 @@
                           go-install-phase/copy
                           go-mod-vendor
                           go-unpack-phase/gnu))
-  #:use-module ((muyu utils icons)
-                #:select (%icons-native-inputs
-                          icons-install-phase))
+  #:use-module ((muyu utils icon)
+                #:select (%icon-native-inputs
+                          icon-install-phase))
   #:use-module ((muyu utils rust)
                 #:select (%rust-imported-modules/copy
                           %rust-modules/copy
@@ -83,7 +83,7 @@
             #+(go-install-phase/copy
                 '(("README.md" "share/doc/go-musicfox/README.md"))))
           (add-after 'install 'install-icons
-            #+(icons-install-phase
+            #+(icon-install-phase
                 "previews/logo.png"
                 "musicfox.png"
                 '(16 24 32 48 64 128 256 512 1024)))
@@ -98,7 +98,7 @@
               (sha256
                (base32
                 "1bpm00gagrkl3xvxgg3wnkkr0ncp8z65d8gvy7nirvkckdc1sirh")))
-            %icons-native-inputs)) ; for install-icons phase
+            %icon-native-inputs)) ; for install-icons phase
     (inputs
      (list alsa-lib
            flac))

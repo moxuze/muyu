@@ -34,9 +34,9 @@
                           go-install-phase/copy
                           go-mod-vendor
                           go-unpack-phase/gnu))
-  #:use-module ((muyu utils icons)
-                #:select (%icons-native-inputs
-                          icons-install-phase))
+  #:use-module ((muyu utils icon)
+                #:select (%icon-native-inputs
+                          icon-install-phase))
   #:use-module ((muyu utils rust)
                 #:select (%rust-imported-modules/copy
                           %rust-modules/copy
@@ -80,7 +80,7 @@
             #+(go-install-phase/copy
                 '(("README.md" "share/doc/jd/README.md"))))
           (add-after 'install 'install-icons
-            #+(icons-install-phase
+            #+(icon-install-phase
                 "logo.png"
                 "jd.png"
                 '(16 24 32 48 64 128 256)))
@@ -95,7 +95,7 @@
               (sha256
                (base32
                 "18i2nr1fj01n16cj0p2bnhi7bd2qqix6ndrl8igyxm78sd0p2apf")))
-            %icons-native-inputs)) ; for install-icons phase
+            %icon-native-inputs)) ; for install-icons phase
     (home-page "https://github.com/josephburnett/jd")
     (synopsis "JSON diff and patch")
     (description

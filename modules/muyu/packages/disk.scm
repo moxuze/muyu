@@ -47,9 +47,9 @@
                           go-install-phase/copy
                           go-mod-vendor
                           go-unpack-phase/gnu))
-  #:use-module ((muyu utils icons)
-                #:select (%icons-native-inputs
-                          icons-install-phase))
+  #:use-module ((muyu utils icon)
+                #:select (%icon-native-inputs
+                          icon-install-phase))
   #:use-module ((muyu utils rust)
                 #:select (%rust-imported-modules/copy
                           %rust-modules/copy
@@ -153,13 +153,13 @@
                     ("assets/yazi.desktop"
                      "share/applications/yazi.desktop"))))
             (add-after 'install 'install-icons
-              #+(icons-install-phase
+              #+(icon-install-phase
                   "assets/logo.png" "yazi.png"
                   '(16 24 32 48 64 128 256 512 1024))))))
       (native-inputs
        (cons* nasm
               pkg-config
-              %icons-native-inputs)) ; for install-icons phase
+              %icon-native-inputs)) ; for install-icons phase
       (inputs
        (cons* jemalloc
               oniguruma

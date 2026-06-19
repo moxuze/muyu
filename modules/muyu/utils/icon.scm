@@ -2,9 +2,9 @@
 ;;;
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
-(define-module (muyu utils icons)
-  #:export (%icons-native-inputs
-            icons-install-phase)
+(define-module (muyu utils icon)
+  #:export (%icon-native-inputs
+            icon-install-phase)
 
   ;; Frameworks
   #:use-module ((guix gexp)
@@ -13,13 +13,13 @@
   #:use-module ((muyu packages image)
                 #:select (imagemagick-next)))
 
-(define %icons-native-inputs
+(define %icon-native-inputs
   (list imagemagick-next))
 
-(define-syntax icons-install-phase
+(define-syntax icon-install-phase
   (syntax-rules ()
     ((_ %source %target %sizes)
-     (icons-install-phase %source %target %sizes "out"))
+     (icon-install-phase %source %target %sizes "out"))
     ((_ %source %target %sizes %output)
      #~(lambda* (#:key outputs #:allow-other-keys)
          (let ((source %source)

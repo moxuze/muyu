@@ -21,9 +21,9 @@
                 #:select (base32
                           origin
                           package))
-  #:use-module ((muyu utils icons)
-                #:select (%icons-native-inputs
-                          icons-install-phase))
+  #:use-module ((muyu utils icon)
+                #:select (%icon-native-inputs
+                          icon-install-phase))
   #:use-module ((muyu utils rust)
                 #:select (%rust-imported-modules/copy
                           %rust-modules/copy
@@ -121,12 +121,12 @@
                         "--height" "1024"
                         "logo.png")))
             (add-after 'convert-source-icon 'install-icons
-              #+(icons-install-phase
+              #+(icon-install-phase
                   "logo.png" "helix.png"
                   '(16 24 32 48 64 128 256 512 1024))))))
       (native-inputs
        (cons* resvg ; for convert-source-icon phase
-              %icons-native-inputs)) ; for install-icons phase
+              %icon-native-inputs)) ; for install-icons phase
       (inputs
        (cons bash-minimal ; for wrap-program
              (muyu-cargo-inputs 'helix-steel)))
