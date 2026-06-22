@@ -3,17 +3,26 @@
 ;;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (define-module (muyu packages scheme)
-  #:export (steel)
+  #:export (guile-toml
+            steel)
 
   ;; Frameworks
   #:use-module ((guix build-system cargo)
                 #:select (cargo-build-system))
+  #:use-module ((guix build-system gnu)
+                #:select (gnu-build-system))
+  #:use-module ((guix git-download)
+                #:select (git-fetch
+                          git-file-name
+                          git-reference))
   #:use-module ((guix gexp)
                 #:select (gexp))
   #:use-module ((guix licenses)
                 #:prefix license:)
   #:use-module ((guix packages)
-                #:select (modify-inputs
+                #:select (base32
+                          origin
+                          modify-inputs
                           package
                           package-description
                           package-home-page
@@ -31,10 +40,15 @@
                           rust-install/copy
                           rust-install-phase/copy))
   ;; Packages
+  #:use-module ((gnu packages autotools)
+                #:select (autoconf
+                          automake))
   #:use-module ((gnu packages c)
                 #:select (mimalloc))
   #:use-module ((gnu packages compression)
                 #:select (zlib))
+  #:use-module ((gnu packages guile)
+                #:select (guile-3.0))
   #:use-module ((gnu packages pkg-config)
                 #:select (pkg-config))
   #:use-module ((gnu packages ssh)
@@ -45,6 +59,36 @@
                 #:select (libgit2))
   #:use-module ((muyu packages rust-sources)
                 #:select (rust-steel-for-any)))
+
+(define guile-toml
+  (package
+    (name "guile-toml")
+    (version "0.4.2")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+          (url "https://codeberg.org/dariqq/guile-toml")
+          (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1i4hdqyjqgrdk1j5386z0yd6gqd28lkbn6b4h91yw8fjlfjhk5pv"))))
+    (build-system gnu-build-system)
+    (native-inputs
+     (list autoconf
+           automake
+           pkg-config
+           guile-3.0))
+    (inputs
+     (list guile-3.0))
+    (home-page "https://codeberg.org/dariqq/guile-toml")
+    (synopsis "TOML parser and serializer for Guile")
+    (description
+     "Guile-TOML provides TOML parsing and serialization for Guile.
+It supports TOML 1.1.0, including array-of-tables syntax, and exposes Scheme
+interfaces for converting between TOML and native Scheme data.")
+    (license license:gpl3+)))
 
 (define steel
   (package
