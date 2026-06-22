@@ -10,37 +10,31 @@
                 #:select (trivial-build-system))
   #:use-module ((guix gexp)
                 #:select (gexp
-                          program-file
-                          with-imported-modules))
+                          program-file))
   #:use-module ((guix licenses)
                 #:prefix license:)
-  #:use-module ((guix modules)
-                #:select (source-module-closure))
   #:use-module ((guix packages)
                 #:select (package))
   ;; Packages
   #:use-module ((gnu packages guile)
-                #:select (guile-3.0)))
+                #:select (guile-3.0.11)))
 
 (define (computed-guix-home-minor-activate-script guile)
   (program-file
    "guix-home-minor-activate"
-   (with-imported-modules (source-module-closure '(guix profiles))
-     #~(let ((args   (command-line))
-             (script (in-vicinity (@ (guix profiles) %profile-directory)
-                                  "guix-home/minor-activate")))
-         (cond
-          (((negate file-exists?) script)
-           (format #t
-            "It seems like ~s does not exist.
-  Did you configure `home-minor-activation-service-type' in `home-environment'?
-  Remember not to install the `guix-home-minor-activate' package directly.~%"
-            script))
-          ((memv (length args) '(1 2))
-           (apply system* script (cdr args)))
-          (else
-           (format #t
-            "Usage: guix-home-minor-activate [home-minor-environment-id]~%")))))
+   #~(let ((args   (command-line))
+           (script (in-vicinity (@ (guix profiles) %profile-directory)
+                                "guix-home/minor-activate")))
+       (cond
+        (((negate file-exists?) script)
+         (format #t "It seems like ~s does not exist.
+Did you configure `home-minor-activation-service-type' in `home-environment'?
+Remember not to install the `guix-home-minor-activate' package directly.~%"
+                 script))
+        ((memv (length args) '(1 2))
+         (apply system* script (cdr args)))
+        (else
+         (format #t "Usage: guix-home-minor-activate [home-minor-environment-id]~%"))))
    #:guile guile))
 
 (define guix-home-minor-activate
@@ -57,7 +51,7 @@
                (let ((bin (in-vicinity #$output "bin")))
                  (mkdir-p bin)
                  (copy-file #$(computed-guix-home-minor-activate-script
-                               guile-3.0)
+                               guile-3.0.11)
                             (in-vicinity bin "guix-home-minor-activate"))))))
     (home-page #f)
     (synopsis "Activate your configured home minor environments by ID")
